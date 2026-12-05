@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#eef5fb">
+  <title>Проверка знаний — Компьютерные курсы</title>
+  <link rel="stylesheet" href="../../catalog/style.css">
+  <link rel="stylesheet" href="style.css">
+  <script defer src="questions.js"></script>
+  <script defer src="practice.js"></script>
+</head>
+<body class="computer-skills">
+  <main class="practice-page">
+    <nav aria-label="Компьютерные курсы">
+      <a class="back" href="index.html#program"><span aria-hidden="true">←</span> К программе курса</a>
+    </nav>
+
+    <header>
+      <p class="eyebrow">Проверка знаний</p>
+      <h1 id="practice-title">Компьютерные курсы</h1>
+    </header>
+
+    <section class="track" id="practice" aria-label="Задания" hidden>
+      <label class="progress-label" for="progress" id="progress-label"></label>
+      <progress id="progress" value="0"></progress>
+
+      <form id="question-form">
+        <fieldset id="question">
+          <legend id="prompt" tabindex="-1"></legend>
+          <div id="response"></div>
+        </fieldset>
+        <p id="feedback" role="status"></p>
+        <button type="submit" class="action" id="submit-answer">Проверить ответ</button>
+      </form>
+
+      <div id="result" hidden>
+        <h2 tabindex="-1">Проверка пройдена</h2>
+        <p>Вы верно ответили на все вопросы по этой теме.</p>
+        <button type="button" class="action" id="restart">Пройти заново</button>
+      </div>
+    </section>
+
+    <p id="missing-topic" hidden>Выберите тему в программе курса, чтобы начать проверку.</p>
+    <noscript><p>Чтобы отвечать на вопросы, включите JavaScript в браузере.</p></noscript>
+  </main>
+</body>
+</html>
