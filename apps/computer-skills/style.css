@@ -1,0 +1,92 @@
+.computer-skills {
+  color: #172f49;
+  background: #eef5fb;
+}
+
+.computer-skills nav { margin-bottom: 24px; }
+.back, .phone { color: #174e82; font-weight: 700; text-underline-offset: .22em; }
+.back { display: inline-flex; gap: .55em; }
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  border: 1px solid #cfe0ee;
+  border-radius: 26px;
+  background: #fff;
+}
+
+.hero-text { align-self: center; padding: clamp(24px, 4vw, 48px); }
+.eyebrow, .audience { color: #285d88; font-weight: 700; }
+.eyebrow { margin: 0 0 14px; }
+.computer-skills h1 { font-size: clamp(2.15rem, 4.65vw, 4.25rem); }
+.intro, .section-intro, .track > p, .enrollment p { line-height: 1.6; }
+.intro { max-width: 39ch; margin: 18px 0 24px; font-size: 1.1rem; }
+.hero img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  gap: .8em;
+  min-height: 46px;
+  border-radius: 12px;
+  padding: 8px 16px;
+  color: #fff;
+  background: #17588c;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.action:hover { background: #113f67; }
+.computer-skills :is(a, summary):focus-visible { outline: 3px solid #17588c; outline-offset: 3px; }
+#program { scroll-margin-top: 24px; }
+.section-intro { margin: 12px 0 22px; }
+.tracks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+
+.track, .enrollment {
+  border: 1px solid #cfe0ee;
+  border-radius: 22px;
+  background: #fff;
+  padding: clamp(20px, 3vw, 32px);
+}
+
+.track h3 { margin: 0; font-size: 1.32rem; line-height: 1.15; }
+.track .audience { margin: 6px 0 0; font-size: .925rem; }
+.track > p { margin: 12px 0 18px; }
+.lesson { border-top: 1px solid #d6e3ef; }
+.lesson > summary { padding: 12px 0; }
+.lesson > summary span { display: block; margin: 4px 0 0 17px; color: #405670; font-size: .925rem; }
+.lesson summary { cursor: pointer; }
+.lesson summary::marker { color: #17588c; }
+.exercise { padding: 0 0 14px; line-height: 1.55; }
+.exercise ol { margin: 0 0 12px; padding-left: 1.35em; }
+.exercise li + li { margin-top: .5em; }
+.exercise code { overflow-wrap: anywhere; }
+.answer { padding: 10px 12px; border-radius: 10px; background: #eef5fb; }
+.answer summary { color: #174e82; font-weight: 700; }
+.answer p { margin: .55em 0 0; }
+
+.enrollment {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: center;
+  margin-top: 28px;
+  background: #deedf9;
+}
+
+.enrollment h2 { font-size: clamp(1.7rem, 3.5vw, 2.4rem); }
+.enrollment p { margin: 12px 0 0; max-width: 54ch; }
+.enrollment address { margin-bottom: 12px; font-style: normal; font-weight: 700; }
+.phone { display: block; width: fit-content; margin-top: 12px; }
+.phone span { white-space: nowrap; }
+
+@media (max-width: 880px) {
+  .tracks { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 640px) {
+  .hero, .enrollment { grid-template-columns: 1fr; }
+  .hero img { height: auto; aspect-ratio: 16 / 9; }
+  .enrollment { gap: 18px; }
+}
