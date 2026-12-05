@@ -6,7 +6,7 @@
   }
 
   const { title, questions } = practiceTopics[topicId];
-  const storageKey = 'computer-skills:progress:v1:' + topicId;
+  const storageKey = () => Classroom.dataKey('computer-skills:progress:v1:' + topicId);
   const panel = document.getElementById('practice');
   const form = document.getElementById('question-form');
   const fieldset = document.getElementById('question');
@@ -22,7 +22,7 @@
 
   function readProgress() {
     try {
-      const saved = Number(localStorage.getItem(storageKey));
+      const saved = Number(localStorage.getItem(storageKey()));
       if (Number.isInteger(saved) && saved >= 0 && saved <= questions.length) return saved;
     } catch {
       // The practice still works when browser storage is unavailable.
@@ -32,7 +32,7 @@
 
   function saveProgress(value) {
     try {
-      localStorage.setItem(storageKey, String(value));
+      localStorage.setItem(storageKey(), String(value));
     } catch {
       // Keep the current attempt in memory.
     }

@@ -241,5 +241,8 @@
     Q.showHome();
   }
   Q.fmtMin = fmtMin; Q.fmtDate = fmtDate;
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
+  Q.boot = boot;
+  if (!window.ClassroomBootManaged) {
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
+  }
 })();

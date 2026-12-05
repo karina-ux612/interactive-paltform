@@ -1,0 +1,39 @@
+.classroom-pending body > :not(.account-screen):not(noscript) { display:none !important; }
+html.classroom-pending, .classroom-pending body, body[data-teacher] { background:#eff4f1; color:#183a36; }
+.classroom-pending body { display:block; margin:0; width:auto; height:auto; overflow:auto; }
+.account-screen, .account-bar, .teacher-main { font: 16px/1.5 system-ui,sans-serif; color:#183a36; box-sizing:border-box; }
+.account-screen *, .teacher-main * { box-sizing:border-box; }
+.account-screen { margin:clamp(20px,8vh,80px) auto; background:#fff; border:1px solid #c9d8d1; border-radius:18px; width:min(440px,calc(100% - 24px)); padding:clamp(18px,4vw,36px); }
+.account-screen h1,.teacher-main h1 { font:700 clamp(28px,5vw,44px)/1.1 system-ui,sans-serif; letter-spacing:-.04em; margin:8px 0 16px; }
+.account-screen > p:first-child { font-size:14px; color:#426958; font-weight:650; }
+.account-screen label,.teacher-main label { display:grid; gap:4px; font-size:15px; font-weight:650; margin:12px 0; }
+.account-screen input,.teacher-main input { display:block; width:100%; min-height:42px; padding:8px 11px; border:1px solid #8da49a; border-radius:6px; background:white; color:#163b31; font:inherit; }
+.account-screen button,.teacher-main button,.account-bar button { border:0; border-radius:7px; color:white; background:#255d47; padding:9px 16px; cursor:pointer; font:600 15px/1.4 system-ui,sans-serif; }
+.account-screen button:disabled,.teacher-main button:disabled { opacity:.58; }
+.account-screen a,.teacher-main a,.account-bar a { color:#215d49; text-decoration:underline; text-underline-offset:3px; }
+.account-screen > a { display:inline-block; margin:8px; }
+.account-screen dl { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.account-screen dd { margin:0; font:600 16px/1.5 monospace; }
+.account-screen :focus-visible,.teacher-main :focus-visible,.account-bar :focus-visible { outline:3px solid #0a7194; outline-offset:2px; }
+.account-bar { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; padding:5px 16px; gap:12px; background:#fff; border-bottom:1px solid #c9d8d1; position:relative; }
+.account-school-bar { position:fixed; z-index:12; left:0; bottom:0; font-size:12px; border-radius:0 10px 0 0; padding:2px 6px; gap:6px; }
+.account-school-bar button { font-size:12px; padding:3px 8px; }
+.teacher-main { margin:24px auto 64px; max-width:900px; padding:0 18px; }
+.teacher-main h1 { margin-top:20px; }
+.teacher-main h2 { font-size:21px; margin:0 0 12px; }
+.teacher-main section,.management { padding:18px; margin:16px 0; border:1px solid #c9d8d1; border-radius:12px; background:white; }
+.teacher-main table { width:100%; border-collapse:collapse; text-align:left; font-size:15px; }
+.teacher-main td,.teacher-main th { padding:8px 5px; border-bottom:1px solid #dfe9e3; overflow-wrap:anywhere; }
+.teacher-main #roster button { text-align:left; padding:5px 9px; }
+.teacher-main button[aria-pressed=true] { background:#112e22; outline:2px solid #659477; }
+.teacher-main .fields { max-width:420px; }
+.teacher-main label:has(input[type=checkbox]) { display:flex; gap:8px; align-items:center; }
+.teacher-main input[type=checkbox] { width:18px; min-height:18px; }
+.teacher-main summary { font-weight:650; cursor:pointer; }
+.teacher-main p[role=status]:empty { display:none; }
+@media (max-width:550px) { .teacher-main section { padding:10px; } .teacher-main table { font-size:13px; } }
+@media print { .account-bar,.account-screen button,.account-screen a { display:none!important; } }
+.account-school-bar { left:auto; right:0; border-radius:10px 0 0 0; }
+.teacher-main td:first-child { width:32%; }
+.account-screen > details { margin-top:16px; }
+.account-screen summary { color:#215d49; font-weight:600; cursor:pointer; }

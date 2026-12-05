@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ru" class="classroom-pending">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кабинет учителя · Учебная платформа</title>
+  <link rel="stylesheet" href="catalog/accounts/account.css">
+  <script defer src="catalog/accounts/store.js"></script>
+  <script defer src="catalog/accounts/access.js"></script>
+</head>
+<body data-teacher data-school="apps/school-discoveries/index.html">
+  <noscript>Включите JavaScript для входа.</noscript>
+  <main class="teacher-main">
+    <a href="index.html">← Каталог курсов</a>
+    <h1>Кабинет учителя</h1>
+    <p>Выберите участника, чтобы посмотреть результаты или изменить доступ.</p>
+    <section id="roster" aria-label="Учётные записи"></section>
+    <section id="account-detail" aria-live="polite"></section>
+    <details class="management"><summary>Копия класса для другого компьютера</summary>
+      <p>Семь учётных записей, их результаты и доступ учителя будут сохранены в зашифрованном файле. На другом компьютере выберите перенос класса при первом запуске. Для открытия нужен пароль учителя на момент скачивания.</p>
+      <form class="fields" id="class-copy"><label>Подтвердите пароль учителя<input type="password" autocomplete="current-password" required></label>
+        <button>Скачать копию класса</button><p role="status"></p></form>
+    </details>
+    <details class="management"><summary>Настройки учителя и прежние результаты</summary><div id="teacher-settings"></div></details>
+  </main>
+  <script type="text/plain" data-classroom-src="apps/computer-skills/questions.js"></script>
+  <script type="text/plain" data-classroom-src="apps/computer-skills/workshops/common.js"></script>
+  <script type="text/plain" data-classroom-src="apps/computer-skills/workshops/excel.js"></script>
+  <script type="text/plain" data-classroom-src="apps/computer-skills/workshops/office.js"></script>
+  <script type="text/plain" data-classroom-src="apps/computer-skills/workshops/scratch.js"></script>
+  <script type="text/plain" data-classroom-src="apps/computer-skills/workshops/ai.js"></script>
+  <script type="text/plain" data-classroom-src="catalog/accounts/teacher.js"></script>
+</body>
+</html>

@@ -18,9 +18,12 @@ await cp(join(root, 'catalog'), join(output, 'catalog'), { recursive: true });
 const catalog = await readFile(join(root, 'index.html'), 'utf8');
 await writeFile(join(output, 'index.html'), catalog.replace('apps/school-discoveries/index.html', schoolFolder + '/index.html'));
 
+const teacher = await readFile(join(root, 'teacher.html'), 'utf8');
+await writeFile(join(output, 'teacher.html'), teacher.replace('apps/school-discoveries/index.html', schoolFolder + '/index.html'));
+
 await cp(join(root, 'apps', 'computer-skills'), join(output, 'apps', 'computer-skills'), { recursive: true });
 await cp(join(root, 'apps', 'school-discoveries'), school, { recursive: true });
 await cp(join(root, 'packages', 'engine'), join(school, 'core'), { recursive: true });
 const entry = join(school, 'index.html');
 const course = await readFile(entry, 'utf8');
-await writeFile(entry, course.replaceAll('../../packages/engine/', 'core/').replace('data-catalog="../../index.html"', 'data-catalog="../index.html"'));
+await writeFile(entry, course.replaceAll('../../packages/engine/', 'core/').replaceAll('../../catalog/accounts/', '../catalog/accounts/').replace('data-catalog="../../index.html"', 'data-catalog="../index.html"'));

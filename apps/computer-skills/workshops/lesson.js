@@ -6,11 +6,11 @@
     byId('missing').hidden = false;
     return;
   }
-  const key = 'computer-skills:workshop:v1:' + id;
+  const key = () => Classroom.dataKey('computer-skills:workshop:v1:' + id);
   let step = 0;
   let model = lab.start();
   try {
-    const saved = JSON.parse(localStorage.getItem(key));
+    const saved = JSON.parse(localStorage.getItem(key()));
     if (saved && Number.isInteger(saved.step) && saved.step >= 0 && saved.step <= lab.steps.length &&
         saved.model && typeof saved.model === 'object') {
       step = saved.step;
@@ -19,7 +19,7 @@
   } catch { /* Storage is optional for offline use. */ }
 
   function save() {
-    try { localStorage.setItem(key, JSON.stringify({ step, model })); } catch { /* Continue in memory. */ }
+    try { localStorage.setItem(key(), JSON.stringify({ step, model })); } catch { /* Continue in memory. */ }
   }
 
   const workspace = byId('workspace');

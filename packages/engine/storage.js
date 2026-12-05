@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   var P = window.PROGRAM, Q = window.Q = window.Q || {};
-  var key = 'eduquest_' + P.id, backupKey = key + '_backups', activeKey = key + '_active';
+  var plainKey = 'eduquest_' + P.id;
+  var key = typeof Classroom === 'undefined' ? plainKey : Classroom.dataKey(plainKey), backupKey = key + '_backups', activeKey = key + '_active';
   var storageOk = true, lastAuto = 0;
   var settingsDefaults = Object.assign({ autoSpeak: P.autoSpeak !== false, sound: true, rate: 0.9, voice: '', unlockAll: false }, P.settings);
   var profileDefaults = Object.assign({ grade: 1, level: 2, avatar: 'kot', look: { skin: 'sk2', hair: 'h1', hairc: 'hc1', outfit: 'o1', acc: '', bg: 'b1' } }, P.profileDefaults);
@@ -66,6 +67,7 @@
     return { v: 2, profiles: copy(data.profiles).map(fixProfile), cur: data.cur || null, settings: settings, migrated: data.migrated };
   }
   function readStored() {
+    if (typeof Classroom !== 'undefined' && Classroom.dataKey(plainKey) !== key) throw Error('Сеанс изменился.');
     var raw = localStorage.getItem(key);
     if (!raw) return defaults();
     var data;
@@ -75,7 +77,7 @@
     return data;
   }
   function migrate(data) {
-    if (data.migrated || !P.migrateKeys) return;
+    if (key !== plainKey || data.migrated || !P.migrateKeys) return;
     P.migrateKeys.forEach(function (entry) {
       try {
         var old = decode(JSON.parse(localStorage.getItem(entry.key)));
