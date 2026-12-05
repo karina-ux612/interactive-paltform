@@ -1,0 +1,245 @@
+/* Ядро образовательной игры: экраны, прогресс, голос, звуки, достижения, отчёты.
+   Работает полностью офлайн, без внешних ресурсов. */
+(function () {
+  'use strict';
+  var P = window.PROGRAM, ART = window.ART;
+  var Q = window.Q = window.Q || {};
+  var stage, scale = 1;
+
+  /* ================= утилиты ================= */
+  function el(html) { var d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstChild; }
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function norm(s) { return String(s == null ? '' : s).toUpperCase().replace(/Ё/g, 'Е').replace(/\s+/g, ' ').trim(); }
+  function stripTags(s) { return String(s || '').replace(/<[^>]+>/g, ''); }
+  function now() { return Date.now(); }
+  function fmtDate(t) { if (!t) return '—'; var d = new Date(t); function z(n) { return (n < 10 ? '0' : '') + n; } return z(d.getDate()) + '.' + z(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); }
+  function fmtMin(sec) { sec = Math.round(sec || 0); var m = Math.floor(sec / 60), s = sec % 60; return m + ' мин ' + (s < 10 ? '0' : '') + s + ' с'; }
+  Q.u = { el: el, $: $, $$: $$, esc: esc, shuffle: shuffle, pick: pick, norm: norm, stripTags: stripTags };
+
+  /* ================= голос ================= */
+  var Voice = Q.Voice = {
+    ok: 'speechSynthesis' in window, list: [], voice: null, speaking: false,
+    init: function () {
+      if (!this.ok) return;
+      var self = this;
+      function upd() {
+        var all = speechSynthesis.getVoices() || [];
+        self.list = all.filter(function (v) { return /^ru/i.test(v.lang); });
+        self.choose();
+      }
+      upd();
+      if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', upd); else speechSynthesis.onvoiceschanged = upd;
+    },
+    choose: function () {
+      var want = Q.DB().settings.voice, L = this.list, v = null;
+      if (want) v = L.filter(function (x) { return x.name === want; })[0];
+      if (!v) v = L.filter(function (x) { return x.localService && /irina|svetlana|milena|dariya|anna|katya|female/i.test(x.name); })[0];
+      if (!v) v = L.filter(function (x) { return x.localService; })[0];
+      if (!v) v = L[0] || null;
+      this.voice = v;
+    },
+    /* подготовка текста к чтению: заглавные слоги и слова читаются как слова, а не по буквам */
+    keepCaps: { 'РФ': 'эр эф', 'СССР': 'эс эс эс эр', 'МЧС': 'эм чэ эс', 'ПДД': 'пэ дэ дэ' },
+    fixes: [[/ − /g, ' минус '], [/ \+ /g, ' плюс '], [/ = /g, ' равно '], [/ × | · /g, ' умножить на '], [/ : /g, ' разделить на '], [/ > /g, ' больше, чем '], [/ < /g, ' меньше, чем '], [/_+/g, ' пропуск '], [/\?{1}(?=\s|$)/g, '?']],
+    prep: function (text) {
+      var self = this;
+      var t = stripTags(text).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, ' и ').replace(/«|»|"/g, '').replace(/—|–/g, ',').replace(/́/g, '');
+      t = t.replace(/[А-ЯЁ]{2,}/g, function (w) { return self.keepCaps[w] || w.toLowerCase(); });
+      this.fixes.forEach(function (f) { t = t.replace(f[0], f[1]); });
+      return t.replace(/\s+/g, ' ').trim();
+    },
+    say: function (text, onend) {
+      if (!this.ok || !text) { if (onend) onend(); return; }
+      var self = this, my = ++this.seq;
+      try {
+        speechSynthesis.cancel();
+        var t = this.prep(text);
+        // длинный текст читаем по предложениям — так голос не обрывается
+        var parts = (t.match(/[^.!?…]+[.!?…]*/g) || [t]).map(function (x) { return x.trim(); }).filter(Boolean);
+        var chunks = [], cur = '';
+        parts.forEach(function (p) { if ((cur + ' ' + p).length > 180 && cur) { chunks.push(cur); cur = p; } else cur = cur ? cur + ' ' + p : p; });
+        if (cur) chunks.push(cur);
+        var i = 0;
+        (function next() {
+          if (my !== self.seq) return;
+          if (i >= chunks.length) { self.speaking = false; document.body.classList.remove('talking'); if (onend) onend(); return; }
+          var u = new SpeechSynthesisUtterance(chunks[i++]);
+          u.lang = 'ru-RU'; if (self.voice) u.voice = self.voice;
+          u.rate = Q.DB().settings.rate || 0.9; u.pitch = 1.05;
+          u.onstart = function () { self.speaking = true; document.body.classList.add('talking'); };
+          u.onend = next; u.onerror = function () { self.speaking = false; document.body.classList.remove('talking'); if (my === self.seq && onend) onend(); };
+          speechSynthesis.speak(u);
+        })();
+      } catch (e) { if (onend) onend(); }
+    },
+    seq: 0,
+    stop: function () { this.seq++; if (this.ok) try { speechSynthesis.cancel(); } catch (e) { } document.body.classList.remove('talking'); }
+  };
+  var LETTER_NAME = { 'А': 'а', 'Б': 'бэ', 'В': 'вэ', 'Г': 'гэ', 'Д': 'дэ', 'Е': 'е', 'Ё': 'ё', 'Ж': 'жэ', 'З': 'зэ', 'И': 'и', 'Й': 'и краткое', 'К': 'ка', 'Л': 'эль', 'М': 'эм', 'Н': 'эн', 'О': 'о', 'П': 'пэ', 'Р': 'эр', 'С': 'эс', 'Т': 'тэ', 'У': 'у', 'Ф': 'эф', 'Х': 'ха', 'Ц': 'цэ', 'Ч': 'че', 'Ш': 'ша', 'Щ': 'ща', 'Ъ': 'твёрдый знак', 'Ы': 'ы', 'Ь': 'мягкий знак', 'Э': 'э', 'Ю': 'ю', 'Я': 'я' };
+  Q.letterName = function (L) { return LETTER_NAME[String(L).toUpperCase()] || String(L).toLowerCase(); };
+
+  /* ================= звуки (синтез, без файлов) ================= */
+  var AC = null;
+  function ac() { if (!AC) { try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { AC = null; } } if (AC && AC.state === 'suspended') AC.resume(); return AC; }
+  function tone(f, t0, dur, type, vol) {
+    var a = ac(); if (!a) return;
+    var o = a.createOscillator(), g = a.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(f, a.currentTime + t0);
+    g.gain.setValueAtTime(0.0001, a.currentTime + t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.18, a.currentTime + t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + t0 + dur);
+    o.connect(g); g.connect(a.destination); o.start(a.currentTime + t0); o.stop(a.currentTime + t0 + dur + 0.05);
+  }
+  var SFX = Q.SFX = {
+    play: function (k) {
+      if (!Q.DB().settings.sound) return;
+      try {
+        if (k === 'ok') { tone(784, 0, .18, 'triangle'); tone(988, .09, .2, 'triangle'); tone(1319, .18, .32, 'triangle', .14); }
+        else if (k === 'bad') { tone(330, 0, .16, 'sine', .12); tone(262, .12, .24, 'sine', .1); }
+        else if (k === 'tick') { tone(1200, 0, .06, 'square', .05); }
+        else if (k === 'pop') { tone(660, 0, .08, 'sine', .14); tone(990, .05, .1, 'sine', .1); }
+        else if (k === 'star') { tone(1568, 0, .12, 'triangle', .1); tone(2093, .08, .18, 'triangle', .08); }
+        else if (k === 'win') { [523, 659, 784, 1047, 784, 1047, 1319].forEach(function (f, i) { tone(f, i * .11, .26, 'triangle', .13); }); }
+        else if (k === 'whoosh') { tone(400, 0, .25, 'sawtooth', .03); tone(800, .05, .2, 'sine', .05); }
+      } catch (e) { }
+    }
+  };
+
+  /* ================= сцена и масштаб ================= */
+  function fit() {
+    var w = window.innerWidth, h = window.innerHeight;
+    scale = Math.min(w / 1600, h / 900);
+    stage.style.transform = 'scale(' + scale + ')';
+    stage.style.left = ((w - 1600 * scale) / 2) + 'px';
+    stage.style.top = ((h - 900 * scale) / 2) + 'px';
+  }
+  Q.toStage = function (cx, cy) { var r = stage.getBoundingClientRect(); return { x: (cx - r.left) / scale, y: (cy - r.top) / scale }; };
+  Q.rectIn = function (e) { var r = e.getBoundingClientRect(), s = stage.getBoundingClientRect(); return { x: (r.left - s.left) / scale, y: (r.top - s.top) / scale, w: r.width / scale, h: r.height / scale }; };
+  Q.stage = function () { return stage; };
+  Q.scale = function () { return scale; };
+
+  /* ================= эффекты ================= */
+  var COLORS = ['#FF6B8B', '#FFC531', '#3FD0B4', '#5B6CFF', '#FF8A3D', '#B98CFF'];
+  function fx() { return $('.fx-layer', stage) || stage.appendChild(el('<div class="fx-layer"></div>')); }
+  Q.sparkle = function (target, n) {
+    var r = target ? Q.rectIn(target) : { x: 760, y: 420, w: 80, h: 80 };
+    var L = fx(), cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+    for (var i = 0; i < (n || 14); i++) {
+      var s = el('<div class="spark"></div>'), a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 90;
+      s.style.left = cx + 'px'; s.style.top = cy + 'px'; s.style.background = pick(COLORS);
+      s.style.setProperty('--dx', Math.cos(a) * d + 'px'); s.style.setProperty('--dy', Math.sin(a) * d + 'px');
+      s.style.animation = 'spark .8s ease-out forwards'; if (i % 3 === 0) s.style.borderRadius = '50%';
+      L.appendChild(s); setTimeout(function (x) { x.remove(); }.bind(null, s), 900);
+    }
+  };
+  Q.confetti = function (n) {
+    var L = fx();
+    for (var i = 0; i < (n || 70); i++) {
+      var c = el('<div class="confetti"></div>');
+      c.style.left = Math.random() * 1600 + 'px'; c.style.background = pick(COLORS);
+      c.style.animationDuration = (1.6 + Math.random() * 1.6) + 's'; c.style.animationDelay = (Math.random() * .5) + 's';
+      L.appendChild(c); setTimeout(function (x) { x.remove(); }.bind(null, c), 3800);
+    }
+  };
+  Q.flyStar = function (from) {
+    var box = $('.starbox', stage); if (!box) return;
+    var a = from ? Q.rectIn(from) : { x: 760, y: 400, w: 60, h: 60 }, b = Q.rectIn(box);
+    var s = el('<div class="flystar">' + ART.icon('star') + '</div>');
+    s.style.left = (a.x + a.w / 2 - 35) + 'px'; s.style.top = (a.y + a.h / 2 - 35) + 'px';
+    fx().appendChild(s);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { s.style.left = (b.x + 8) + 'px'; s.style.top = (b.y + 4) + 'px'; s.style.transform = 'scale(.6)'; }); });
+    setTimeout(function () { s.remove(); box.classList.remove('bump'); void box.offsetWidth; box.classList.add('bump'); SFX.play('star'); }, 950);
+  };
+  Q.toast = function (t, ms) {
+    var x = el('<div class="toast">' + esc(t) + '</div>'); stage.appendChild(x);
+    setTimeout(function () { x.remove(); }, ms || 2200);
+  };
+
+  /* ================= навигация экранов ================= */
+  Q.clearStage = function () { clearStage(); };
+  function clearStage() { var tp = document.querySelector('.panel'); if (tp) tp.remove(); Voice.stop(); Q.stopLesson && Q.stopLesson(); stage.innerHTML = ''; }
+
+  /* ================= запуск занятия ================= */
+  function startLesson(idx, mode) {
+    var p = Q.prof(); if (!p) { Q.showProfiles(); return; }
+    var L = P.lessons[idx], st = Q.lstate(p, L.id);
+    if (mode === 'restart' || st.status !== 'progress') {
+      // повторное прохождение: старые результаты сохраняются в истории
+      if (st.status === 'done') { p.log.push({ lesson: L.id, finished: st.finished, firstRate: st.firstRate, time: st.time }); if (p.log.length > 300) p.log = p.log.slice(-300); }
+      st.status = 'progress'; st.pos = 0; st.res = {}; st.started = now(); st.finished = 0; st.time = 0; st.stars = 0; st.hints = 0; st.clues = []; st.runs = (st.runs || 0) + 1;
+      if (idx > 0) adaptLevel(p, idx);
+    }
+    if (L.passages || P.basePassages) P.passages = Object.assign({}, P.basePassages || {}, L.passages || {});
+    Q.save();
+    clearStage();
+    Q.runLesson(idx);
+  }
+  Q.startLesson = startLesson;
+  function adaptLevel(p, idx) {
+    var prev = p.lessons[P.lessons[idx - 1].id];
+    if (!prev || !(prev.status === 'done' || prev.everDone) || p.levelLocked || P.noAdapt) return;
+    var r = prev.firstRate || 0;
+    if (r > .85 && p.level < 3) p.level++;
+    else if (r < .5 && p.level > 1) p.level--;
+  }
+
+  /* ================= итоги, медали ================= */
+  function skillStats(res) {
+    var sk = {};
+    Object.keys(res || {}).forEach(function (k) {
+      var r = res[k]; if (!r || !r.skill || r.info || r.diag) return;
+      (Array.isArray(r.skill) ? r.skill : [r.skill]).forEach(function (s) {
+        var o = sk[s] = sk[s] || { n: 0, ft: 0, e: 0, h: 0, steps: 0 };
+        o.n += r.n || 0; o.ft += r.ft || 0; o.e += r.e || 0; o.h += r.h || 0; o.steps++;
+      });
+    });
+    return sk;
+  }
+  Q.skillStats = skillStats;
+  function lessonRate(res) { var n = 0, ft = 0; Object.keys(res || {}).forEach(function (k) { var r = res[k]; if (r && !r.info && !r.diag) { n += r.n || 0; ft += r.ft || 0; } }); return n ? ft / n : 0; }
+  Q.lessonRate = lessonRate;
+  Q.awardMedal = function (p, id) { if (!p.medals[id]) { p.medals[id] = now(); return true; } return false; };
+  Q.checkMedals = function (p, st) {
+    var got = [];
+    if (p.persist >= 5 && Q.awardMedal(p, 'persist')) got.push('persist');
+    if (p.bestStreak >= 8 && Q.awardMedal(p, 'attentive')) got.push('attentive');
+    if (st && st.status === 'done' && (st.hints || 0) <= 1 && Q.awardMedal(p, 'independent')) got.push('independent');
+    if (p.stars >= 50 && Q.awardMedal(p, 'stars50')) got.push('stars50');
+    if (p.stars >= 150 && Q.awardMedal(p, 'stars150')) got.push('stars150');
+    return got;
+  };
+
+  function download(name, text, type) {
+    try {
+      var b = new Blob([text], { type: type || 'text/html;charset=utf-8' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    } catch (e) { Q.toast('Не удалось сохранить файл'); }
+  }
+  Q.download = download;
+  Q.safeName = function (s) { return String(s).replace(/[\\/:*?"<>|]+/g, '_'); };
+
+  /* ---------- Диплом ---------- */
+  Q.diplomaHtml = function (p) {
+    var sk = {}; P.lessons.forEach(function (L) { var st = p.lessons[L.id]; if (st) Object.keys(st.res || {}).forEach(function (k) { sk[L.id + k] = st.res[k]; }); });
+    var ss = skillStats(sk), good = Object.keys(ss).filter(function (k) { return ss[k].n && ss[k].ft / ss[k].n >= .7; }).map(function (k) { return P.skillsKid[k] || P.skills[k]; }).filter(Boolean);
+    return '<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Диплом — ' + esc(p.name) + '</title><style>body{font-family:Arial,sans-serif;margin:0;display:flex;justify-content:center}.d{width:1000px;height:700px;margin:20px;border:14px double #333;border-radius:30px;padding:40px;text-align:center;box-sizing:border-box;position:relative}h1{font-size:64px;margin:10px 0}h2{font-size:44px;margin:10px 0}p{font-size:24px}.s{position:absolute;bottom:40px;left:0;right:0;font-size:18px}.m{width:160px;height:160px;margin:0 auto}@media print{button{display:none}.d{margin:0}}</style></head><body><div><button onclick="print()" style="font-size:18px;padding:8px 18px;margin:10px">Печать</button><div class="d"><div class="m">' + ART.medal('#FFC531', 'trophy', true) + '</div><h1>ДИПЛОМ</h1><p>вручается</p><h2>' + esc(p.name) + '</h2><p>за прохождение приключения<br><b>«' + esc(P.title) + '»</b></p>' + (good.length ? '<p>Особенно хорошо получается: ' + esc(good.slice(0, 4).join(', ')) + '.</p>' : '') + '<p>Собрано звёзд: ' + p.stars + ' &nbsp; Медалей: ' + Object.keys(p.medals).length + '</p><div class="s">' + new Date().toLocaleDateString('ru-RU') + ' &nbsp;&nbsp;&nbsp; Учитель: ____________________</div></div></div></body></html>';
+  };
+
+  /* ================= старт ================= */
+  function boot() {
+    stage = document.getElementById('stage');
+    fit(); window.addEventListener('resize', fit);
+    Voice.init();
+    document.addEventListener('pointerdown', function () { ac(); }, { once: true });
+    document.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    document.title = P.title;
+    Q.showHome();
+  }
+  Q.fmtMin = fmtMin; Q.fmtDate = fmtDate;
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else setTimeout(boot, 0);
+})();

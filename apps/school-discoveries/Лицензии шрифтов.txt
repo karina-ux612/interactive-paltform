@@ -1,0 +1,10 @@
+Шрифты в папке assets (встроены в fonts.css):
+- Montserrat — Copyright The Montserrat Project Authors
+- Fira Sans — Copyright Mozilla Foundation, Telefonica S.A., Carrois Corporate
+- Discovery Serif — Lora с новым именем семейства, Copyright The Lora Project Authors
+
+Все шрифты распространяются по лицензии SIL Open Font License, Version 1.1 (https://openfontlicense.org).
+Полный текст лицензии и исходные уведомления об авторских правах находятся в OFL.txt.
+
+Иллюстрации, персонажи, фоны и иконки созданы специально для этой программы (векторная графика SVG) и не заимствованы из сторонних источников.
+Звуки синтезируются программой (Web Audio). Озвучка — встроенный синтезатор речи операционной системы.
