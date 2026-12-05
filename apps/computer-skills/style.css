@@ -137,3 +137,8 @@
   .hero img { height: auto; aspect-ratio: 16 / 9; }
   .enrollment { gap: 18px; }
 }
+
+.lab-link { display: flex; width: fit-content; margin-top: 12px; }
+.independent { margin-top: 12px; }
+.independent > summary { color: #405670; }
+.independent[open] > summary { margin-bottom: 8px; }

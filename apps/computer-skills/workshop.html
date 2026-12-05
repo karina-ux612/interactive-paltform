@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Практикум — Компьютерные курсы</title>
+  <link rel="stylesheet" href="../../catalog/style.css">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="workshops/workshop.css">
+  <script defer src="workshops/common.js"></script>
+  <script defer src="workshops/excel.js"></script>
+  <script defer src="workshops/docx.js"></script>
+  <script defer src="workshops/office.js"></script>
+  <script defer src="workshops/ai.js"></script>
+  <script defer src="workshops/scratch.js"></script>
+  <script defer src="workshops/lesson.js"></script>
+</head>
+<body class="computer-skills lab-page">
+  <main>
+    <nav><a class="back" href="index.html#program">← К программе курса</a></nav>
+    <header><p class="eyebrow" id="subject">Компьютерные курсы</p><h1 id="title">Практикум</h1></header>
+    <p id="missing" hidden>Выберите тему в программе курса.</p>
+    <noscript>Включите JavaScript для работы с тренажёром.</noscript>
+    <section class="workbench" id="workbench" hidden>
+      <aside class="brief">
+        <p id="counter"></p><progress id="progress" aria-label="Выполнено шагов"></progress>
+        <h2 tabindex="-1" id="step-title"></h2><p id="instruction"></p>
+        <details id="hint"><summary>Подсказка</summary><p></p></details>
+        <button class="action" id="check">Проверить шаг</button>
+        <p id="feedback" role="status"></p>
+      </aside>
+      <section id="workspace" class="workspace" aria-label="Рабочая область"></section>
+    </section>
+    <section id="done" class="brief" hidden>
+      <h2 tabindex="-1">Практика пройдена</h2><p id="takeaway"></p>
+      <a class="action" id="quiz">Перейти к проверке знаний →</a>
+      <button id="review">Посмотреть работу</button>
+      <button id="repeat">Пройти заново</button>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,0 +1,91 @@
+.lab-page { --ink: #173d5e; --rule: #c9d9e3; --muted: #4b6578; }
+.lab-page [hidden] { display: none !important; }
+.lab-page main { max-width: 1230px; }
+.lab-page header { margin: 0 0 26px; }
+.lab-page header .eyebrow { margin-bottom: 8px; }
+.lab-page h1 { font-size: clamp(2rem, 4vw, 3.4rem); }
+.workbench { display: grid; grid-template-columns: minmax(230px, .75fr) minmax(0, 1.8fr); gap: 20px; align-items: start; }
+.workbench:has(.brief[hidden]) { display: block; }
+.brief, .workspace { min-width: 0; padding: clamp(16px, 2.4vw, 28px); border: 1px solid var(--rule); border-radius: 18px; background: white; }
+.brief { line-height: 1.55; }
+.brief h2 { font-size: clamp(1.35rem, 2.4vw, 1.85rem); line-height: 1.15; }
+.brief progress { display: block; width: 100%; height: 7px; margin: 6px 0 18px; accent-color: #1c7081; }
+#counter { margin: 0; font-size: .9rem; font-weight: 700; color: var(--muted); }
+.brief details { margin-bottom: 18px; }
+.lab-page summary { cursor: pointer; color: var(--ink); font-weight: 650; }
+.lab-page button, .lab-page select, .lab-page input, .lab-page textarea { color: inherit; font: inherit; }
+.lab-page button, .lab-page select { min-height: 38px; padding: 6px 10px; border: 1px solid #aebfce; border-radius: 7px; background: #fff; cursor: pointer; }
+.lab-page select { max-width: 100%; }
+.lab-page button:hover:enabled, .lab-page button[aria-pressed=true] { border-color: #39728b; background: #e4f2f6; }
+.lab-page button:disabled { opacity: .48; cursor: default; }
+.lab-page button.action { color: white; background: #17588c; border-color: #17588c; padding: 10px 15px; }
+.lab-page button.action:hover { background: #113f67; }
+.lab-page :is(textarea, [tabindex]):focus-visible { outline: 3px solid #17588c; outline-offset: 2px; }
+.workspace { background: #f7fafc; }
+.workspace h3 { margin: 0 0 14px; color: var(--ink); font-size: 1.12rem; }
+.workspace h4 { margin: 20px 0 8px; }
+.toolbar, .palette { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
+.toolbar button { max-width: 100%; overflow-wrap: anywhere; }
+.work-note, .readout { color: var(--muted); font-size: .92rem; }
+.lab-field { display: grid; gap: 6px; margin: 10px 0; font-weight: 600; }
+.lab-field :is(input,textarea), .formula-bar input, .block input { min-width: 0; border: 1px solid #a9bdcb; border-radius: 5px; background: white; padding: 8px; font-weight: 400; }
+.lab-field textarea { min-height: 5em; resize: vertical; }
+.formula-bar { flex-wrap: nowrap; }
+.address { min-width: 3ch; color: #17684d; }
+.formula-bar input { flex: 1; }
+.sheet { width: 100%; table-layout: fixed; border-collapse: collapse; background: white; }
+.sheet th, .sheet td { border: 1px solid #c3d2d7; }
+.sheet th { font-size: .85rem; background: #e3ede8; color: #305446; }
+.sheet th:first-child { width: 28px; }
+.sheet th { padding: 5px; }
+.sheet td { padding: 0; }
+.sheet td.selected { box-shadow: inset 0 0 0 2px #147341; }
+.sheet input { width: 100%; height: 38px; padding: 5px; background: transparent; border: none; }
+.sheet input:focus-visible { outline: 2px solid #137345; outline-offset: -2px; }
+.sheet tbody tr:first-child input { font-weight: 700; }
+.paper, .slide { padding: clamp(14px, 3vw, 32px); background: white; border: 1px solid var(--rule); box-shadow: 0 4px 12px #163a5710; }
+.paper { min-height: 225px; }
+.paragraph { display: flex; align-items: center; border-bottom: 1px dashed transparent; }
+.paragraph.current { border-color: #95aec1; }
+.paragraph input { width: 100%; min-width: 0; border: none; background: transparent; padding: 8px 4px; }
+.paragraph.heading input { color: #194f80; font-size: 1.4rem; font-weight: 700; }
+.paragraph.bullet::before { content: '•'; padding-left: 12px; }
+.print-copy { display: none; }
+.slide { border-top: 5px solid #a54824; min-height: 190px; }
+.slide h4 { font-size: 1.5rem; }
+.slide :is(h4,p) { overflow-wrap: anywhere; white-space: pre-wrap; }
+.chart { margin: 12px 0; }
+.chart-row { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
+.chart-row small { min-width: 55px; }
+.chart-row span { background: #285d78; color: white; padding: 2px 6px; }
+.reply { white-space: pre-wrap; line-height: 1.5; }
+blockquote { border-left: 3px solid #41738c; margin: 16px 0; padding: 8px 12px; background: #eaf2f6; }
+.stage { height: 100px; position: relative; overflow: hidden; border: 1px solid #aac5d5; border-radius: 10px; background: linear-gradient(#def4ff 0 76%, #a9d8bb 76%); }
+.stage::before { content:''; position: absolute; left: 50%; height: 100%; border-left: 1px dashed #85a9bc; }
+.sprite,.star { position: absolute; bottom: 20%; transform: translateX(-50%); font-size: 1.8rem; }
+.star { color: #956006; }
+.readout { font-variant-numeric: tabular-nums; margin: 6px 0; }
+.stack { margin-top: 8px; padding: 12px; border-radius: 10px; border: 1px dashed #a8b8c5; background: white; }
+.stack small { display: block; margin-bottom: 6px; }
+.event-block { display: block; width: fit-content; border-radius: 14px 14px 5px 5px; background: #ffda7c; color: #563600; padding: 8px 12px; }
+.block { display: flex; align-items: center; flex-wrap: wrap; gap: 5px; width: fit-content; padding: 4px 8px; margin-top: 2px; border-radius: 6px; }
+.block.motion { background: #daedff; color: #153f68; }
+.block.variable { background: #ffe3c3; color: #683908; }
+.block.looks { background: #eedff8; color: #55356e; }
+.block.control { background: #ffedb9; color: #654700; }
+.block input { width: 5em; padding: 4px; }
+.block button { min-width: 30px; min-height: 32px; padding: 2px 6px; }
+#done { margin: 16px 0; }
+#done button { margin: 5px; }
+@media (max-width: 800px) {
+  .workbench { grid-template-columns: 1fr; gap: 12px; }
+  .lab-page main { padding: 20px 12px 48px; }
+  .brief h2 { margin-top: 4px; }
+  .brief progress { margin-bottom: 10px; }
+  .sheet input { font-size: .85rem; }
+}
+@media print {
+  .lab-page :is(nav, header, .brief, #done), .workspace > :not(.print-copy) { display: none !important; }
+  .lab-page :is(main, .workbench, .workspace, .print-copy) { display: block; border: 0; padding: 0; background: white; }
+  .print-copy { white-space: pre-wrap; overflow-wrap: anywhere; }
+}
