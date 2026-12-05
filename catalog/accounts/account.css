@@ -7,7 +7,7 @@ html.classroom-pending, .classroom-pending body, body[data-teacher] { background
 .account-screen h1,.teacher-main h1 { font:700 clamp(28px,5vw,44px)/1.1 system-ui,sans-serif; letter-spacing:-.04em; margin:8px 0 16px; }
 .account-screen > p:first-child { font-size:14px; color:#426958; font-weight:650; }
 .account-screen label,.teacher-main label { display:grid; gap:4px; font-size:15px; font-weight:650; margin:12px 0; }
-.account-screen input,.teacher-main input { display:block; width:100%; min-height:42px; padding:8px 11px; border:1px solid #8da49a; border-radius:6px; background:white; color:#163b31; font:inherit; }
+.account-screen input,.teacher-main input,.account-screen select,.teacher-main select { display:block; width:100%; min-height:42px; padding:8px 11px; border:1px solid #8da49a; border-radius:6px; background:white; color:#163b31; font:inherit; }
 .account-screen button,.teacher-main button,.account-bar button { border:0; border-radius:7px; color:white; background:#255d47; padding:9px 16px; cursor:pointer; font:600 15px/1.4 system-ui,sans-serif; }
 .account-screen button:disabled,.teacher-main button:disabled { opacity:.58; }
 .account-screen a,.teacher-main a,.account-bar a { color:#215d49; text-decoration:underline; text-underline-offset:3px; }

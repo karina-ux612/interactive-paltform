@@ -13,15 +13,23 @@
   <main class="teacher-main">
     <a href="index.html">← Каталог курсов</a>
     <h1>Кабинет учителя</h1>
-    <p>Выберите участника, чтобы посмотреть результаты или изменить доступ.</p>
+    <details class="management" id="new-account"><summary>Добавить аккаунт</summary>
+      <form class="fields">
+        <label for="create-role">Роль</label><select name="role" id="create-role"><option value="student">Ученик</option><option value="teacher">Учитель</option></select>
+        <label>Имя для входа<input name="login" maxlength="32" autocomplete="off" required></label>
+        <label>Пароль<input name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" required></label>
+        <p class="role-note">Для ученика — от 6 символов.</p>
+        <button>Создать аккаунт</button><p role="status"></p>
+      </form>
+    </details>
     <section id="roster" aria-label="Учётные записи"></section>
     <section id="account-detail" aria-live="polite"></section>
     <details class="management"><summary>Копия класса для другого компьютера</summary>
-      <p>Семь учётных записей, их результаты и доступ учителя будут сохранены в зашифрованном файле. На другом компьютере выберите перенос класса при первом запуске. Для открытия нужен пароль учителя на момент скачивания.</p>
+      <p>Список учителей и учеников и результаты участников будут сохранены в зашифрованном файле. На другом компьютере выберите перенос класса при первом запуске. Для открытия нужен пароль учителя, скачавшего копию, на момент её создания.</p>
       <form class="fields" id="class-copy"><label>Подтвердите пароль учителя<input type="password" autocomplete="current-password" required></label>
         <button>Скачать копию класса</button><p role="status"></p></form>
     </details>
-    <details class="management"><summary>Настройки учителя и прежние результаты</summary><div id="teacher-settings"></div></details>
+    <details class="management"><summary>Прежние результаты</summary><div id="teacher-settings"></div></details>
   </main>
   <script type="text/plain" data-classroom-src="apps/computer-skills/questions.js"></script>
   <script type="text/plain" data-classroom-src="apps/computer-skills/workshops/common.js"></script>

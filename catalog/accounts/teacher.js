@@ -3,7 +3,8 @@
   const el = (tag, text) => { const n = document.createElement(tag); n.textContent = text ?? ''; return n; };
   const school = document.body.dataset.school;
   const roster = document.getElementById('roster'), detail = document.getElementById('account-detail');
-  let selected = 'seat-1';
+  const me = Classroom.teacher().id;
+  let selected = Classroom.read().users.find(u => u.role === 'student')?.id || me;
   function schoolLink(id, label) {
     const link = el('a', label);
     const url = new URL(school, location.href);
@@ -40,9 +41,9 @@
     const name = field('Имя для входа', 'text', user.name);
     name.maxLength = 32; name.required = true;
     const password = field('Новый пароль (оставьте пустым, чтобы сохранить текущий)', 'password', '');
-    password.autocomplete = 'new-password'; password.minLength = user.id === 'teacher' ? 10 : 6; password.maxLength = 128;
+    password.autocomplete = 'new-password'; password.minLength = Classroom.isTeacher(user) ? 10 : 6; password.maxLength = 128;
     let blocked;
-    if (user.id !== 'teacher') {
+    if (user.id !== me) {
       blocked = field('Приостановить доступ', 'checkbox', '');
       blocked.checked = Boolean(user.disabled);
     }
@@ -53,7 +54,7 @@
       e.preventDefault(); submit.disabled = true;
       try {
         await Classroom.update(user.id, name.value, password.value, Boolean(blocked?.checked));
-        if (user.id === 'teacher' && password.value) { await Classroom.logout(); return; }
+        if (user.id === me && password.value) { await Classroom.logout(); return; }
         password.value = '';
         refreshed();
         msg.textContent = 'Изменения сохранены.';
@@ -64,14 +65,16 @@
   }
   function list() {
     Classroom.teacher();
-    const t = table(['Участник','Доступ','Уроки пройдены','Практикумы']);
+    const t = table(['Имя','Роль','Доступ','Уроки пройдены','Практикумы']);
     const body = t.createTBody();
-    for (const user of Classroom.read().users.filter(u => u.id !== 'teacher')) {
+    for (const user of Classroom.read().users) {
       const row = body.insertRow(), b = el('button', user.name);
       b.setAttribute('aria-pressed',selected === user.id);
       b.onclick = () => { selected = user.id; list(); show(); detail.querySelector('h2').focus(); };
       row.insertCell().append(b);
+      row.insertCell().textContent = Classroom.isTeacher(user) ? 'Учитель' : 'Ученик';
       row.insertCell().textContent = user.disabled ? 'Приостановлен' : 'Открыт';
+      if (Classroom.isTeacher(user)) { row.insertCell().colSpan = 2; continue; }
       try {
         const p = progress(user.id);
         row.insertCell().textContent = p.passed;
@@ -84,6 +87,16 @@
     Classroom.teacher();
     const user = Classroom.read().users.find(u => u.id === selected);
     const h = el('h2', user.name); h.tabIndex = -1;
+    if (Classroom.isTeacher(user)) {
+      detail.replaceChildren(h, el('p','Учитель может управлять аккаунтами и просматривать результаты всего класса.'),
+        manage(user, () => {
+          const updated = Classroom.read().users.find(u => u.id === user.id);
+          h.textContent = updated.name;
+          if (user.id === me) document.querySelector('.account-bar strong').textContent = updated.name;
+          list();
+        }));
+      return;
+    }
     detail.replaceChildren(h, schoolLink(user.id,'Открыть профиль, отчёт и настройки школьного курса'));
     try {
       const t = table(['Компьютерный курс','Шаги практикума','Вопросы теста']), body = t.createTBody();
@@ -117,6 +130,27 @@
     }
     detail.append(manage(user, () => { list(); h.textContent = Classroom.read().users.find(u => u.id === selected).name; }));
   }
+  const create = document.querySelector('#new-account form');
+  const role = create.elements.role, password = create.elements.password;
+  role.onchange = () => {
+    password.minLength = role.value === 'teacher' ? 10 : 6;
+    create.querySelector('.role-note').textContent = role.value === 'teacher' ?
+      'От 10 символов. Учитель получит доступ к управлению классом.' : 'Для ученика — от 6 символов.';
+  };
+  create.onsubmit = async e => {
+    e.preventDefault();
+    const submit = create.querySelector('button'), msg = create.querySelector('[role=status]');
+    submit.disabled = true;
+    try {
+      const name = create.elements.login.value;
+      selected = await Classroom.addAccount(role.value, name, password.value);
+      create.elements.login.value = ''; password.value = '';
+      list(); show();
+      msg.textContent = 'Аккаунт создан: ' + name.trim() + '.';
+      create.elements.login.focus();
+    } catch (error) { msg.textContent = error.message; }
+    finally { submit.disabled = false; }
+  };
   list(); show();
   const backup = document.getElementById('class-copy');
   backup.onsubmit = async e => {
@@ -133,6 +167,5 @@
   };
   const settings = document.getElementById('teacher-settings');
   settings.append(schoolLink('teacher', 'Открыть школьные профили, созданные до появления аккаунтов'),
-    el('p','Прежние тесты и практикумы компьютерного курса доступны при входе в каталог под именем учителя.'),
-    manage(Classroom.teacher(), () => { document.querySelector('.account-bar strong').textContent = Classroom.teacher().name; }));
+    el('p','Прежние общие тесты и практикумы доступны в каталоге первого учителя класса.'));
 })();

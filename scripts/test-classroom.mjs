@@ -22,16 +22,22 @@ function tab(localStorage, search = '') {
 }
 test('roles, per-seat records, revocation, legacy assignment and portable class', async () => {
   const local = new Storage(), staff = tab(local), adminPassword = webcrypto.randomUUID();
-  const cards = await staff.setup('Учитель', adminPassword);
-  assert.equal(cards.length, 7);
-  assert.equal(new Set(cards.map(c => c.password)).size, 7);
+  await staff.setup('Учитель', adminPassword);
+  assert.equal(staff.read().users.length,1);
+  const cards = [];
+  for (const name of ['Ученик 1','Ученик 2']) {
+    const password = webcrypto.randomUUID();
+    cards.push({ id:await staff.addAccount('student',name,password), name, password });
+  }
+  const secondPassword = webcrypto.randomUUID();
+  const second = await staff.addAccount('teacher','Второй учитель',secondPassword);
   assert.ok(cards.every(c => !local.getItem(staff.rosterKey).includes(c.password)));
   const legacy = {profiles:[{id:'p1', name:'Имя из архива', grade:2},{id:'p2', name:'Другой ученик', grade:1}]};
   local.setItem('eduquest_platform', JSON.stringify(legacy));
   await staff.assignSchoolProfile(cards[0].id, 'p1');
   await assert.rejects(staff.assignSchoolProfile(cards[0].id, 'p2'));
   assert.equal(JSON.parse(local.getItem('eduquest_platform')).profiles.length,2);
-  const learner = tab(local, '?student=seat-2');
+  const learner = tab(local, '?student=' + cards[1].id);
   await assert.rejects(learner.login(cards[0].name, cards[0].password, true));
   await learner.login(cards[0].name, cards[0].password, false);
   assert.throws(() => staff.teacher());
@@ -39,26 +45,67 @@ test('roles, per-seat records, revocation, legacy assignment and portable class'
   assert.equal(JSON.parse(local.getItem(learner.dataKey('eduquest_platform'))).profiles.length,1);
   const topic = 'computer-skills:progress:v1:excel';
   local.setItem(learner.dataKey(topic), 2);
-  await assert.rejects(learner.update('seat-2','Чужая запись','',false));
+  await assert.rejects(learner.update(cards[1].id,'Чужая запись','',false));
   const other = tab(local);
   await other.login(cards[1].name,cards[1].password,false);
   assert.equal(local.getItem(other.dataKey(topic)),null);
   assert.throws(() => learner.dataKey(topic));
   await staff.login('учитель',adminPassword,true);
-  await assert.rejects(staff.update('seat-1','ученик 2','',false));
+  await assert.rejects(staff.update(cards[0].id,'ученик 2','',false));
   const replacement = webcrypto.randomUUID();
-  await staff.update('seat-1','Анна',replacement,false);
-  await staff.update('seat-2','Ученик 2','',true);
+  await staff.update(cards[0].id,'Анна',replacement,false);
+  await staff.update(cards[1].id,'Ученик 2','',true);
   await assert.rejects(other.login('Ученик 2',cards[1].password,false));
   await assert.rejects(learner.login('Анна',cards[0].password,false));
-  const file = new Blob([await staff.exportClass(adminPassword)]);
+  await staff.login('Второй учитель',secondPassword,true);
+  assert.equal(staff.teacher().id,second);
+  await assert.rejects(staff.update(second,'Второй учитель','',true));
+  await assert.rejects(staff.addAccount('teacher','Ещё учитель','short'));
+  await assert.rejects(staff.addAccount('student',' АННА ',replacement));
+  await assert.rejects(learner.addAccount('teacher','Обход',replacement));
+  await staff.addAccount('student','Третий ученик',replacement);
+  const file = new Blob([await staff.exportClass(secondPassword)]);
   assert.ok(!(await file.text()).includes('Анна'));
   const restoredStorage = new Storage(), restored = tab(restoredStorage);
   await assert.rejects(restored.importClass(file,'ошибка'));
   assert.equal(restoredStorage.size,0);
-  await restored.importClass(file,adminPassword);
-  await assert.rejects(restored.importClass(file,adminPassword));
+  await restored.importClass(file,secondPassword);
+  await assert.rejects(restored.importClass(file,secondPassword));
+  assert.equal(restored.teacher().id,second);
   await restored.login('анна',replacement,false);
   assert.equal(restoredStorage.getItem(restored.dataKey(topic)),'2');
   assert.equal(restoredStorage.getItem('eduquest_platform'),null);
+});
+
+test('existing rosters retain names, progress keys and teacher permissions', async () => {
+  const local = new Storage(), staff = tab(local), pw = webcrypto.randomUUID();
+  await staff.setup('Первый',pw);
+  await staff.addAccount('student','Зоя',pw);
+  const db = staff.read();
+  db.users[1].id = 'seat-7';
+  for (const u of db.users) delete u.role;
+  local.setItem(staff.rosterKey, JSON.stringify(db));
+  const key = staff.rosterKey + ':seat-7:computer-skills:progress:v1:excel';
+  local.setItem(key, '2');
+  await staff.login('Зоя',pw,false);
+  assert.equal(staff.dataKey('computer-skills:progress:v1:excel'),key);
+  await assert.rejects(staff.login('Зоя',pw,true));
+  await staff.login('Первый',pw,true);
+  await staff.addAccount('teacher','Новый учитель',pw);
+  assert.equal(local.getItem(key),'2');
+  assert.equal(staff.read().users.length,3);
+});
+
+test('roster supports thirty teachers and thirty students', async () => {
+  const staff = tab(new Storage()), pw = webcrypto.randomUUID();
+  await staff.setup('Учитель 1',pw);
+  for (let i = 1; i <= 30; i++) {
+    await staff.addAccount('student','Ученик ' + i,pw);
+    if (i > 1) await staff.addAccount('teacher','Учитель ' + i,pw);
+  }
+  await staff.login('Учитель 30',pw,true);
+  const users = staff.read().users;
+  assert.equal(users.filter(staff.isTeacher).length,30);
+  assert.equal(users.filter(u => u.role === 'student').length,30);
+  assert.equal(new Set(users.map(u => u.id)).size,60);
 });

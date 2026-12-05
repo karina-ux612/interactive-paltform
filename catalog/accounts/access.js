@@ -18,10 +18,18 @@
   function showGate(setup) {
     const box = panel();
     box.append(el('p', 'Учебная платформа'), el('h1', setup ? 'Настроить класс' : teacherPage ? 'Вход для учителя' : 'Вход в курсы'));
-    box.append(el('p', setup ? 'Первую настройку выполняет учитель на этом компьютере. Задайте своё имя и пароль, затем получите семь отдельных записей для участников.' :
-      teacherPage ? 'Введите имя и пароль учителя этого класса.' : 'Введите имя и пароль, которые выдал учитель.'));
+    box.append(el('p', setup ? 'Первую настройку выполняет учитель на этом компьютере. Задайте своё имя и пароль. В кабинете вы сможете добавить других учителей и учеников.' :
+      teacherPage ? 'Выберите своё имя и введите пароль.' : 'Введите имя и пароль, которые выдал учитель.'));
     const form = el('form');
-    const name = input(form, setup ? 'Имя учителя' : 'Имя', 'text', 'username', 1);
+    let name;
+    if (teacherPage && !setup) {
+      const label = el('label', 'Учитель');
+      name = el('select'); name.required = true; name.id = 'teacher-login'; label.htmlFor = name.id;
+      for (const u of accounts.read().users.filter(u => accounts.isTeacher(u) && !u.disabled)) name.add(new Option(u.name, u.name));
+      form.append(label, name);
+    } else {
+      name = input(form, setup ? 'Имя учителя' : 'Имя', 'text', 'username', 1);
+    }
     if (setup) name.value = 'Учитель';
     const pw = input(form, setup ? 'Пароль учителя (от 10 символов)' : 'Пароль', 'password', setup ? 'new-password' : 'current-password', setup ? 10 : 1);
     const confirmation = setup ? input(form, 'Повторите пароль', 'password', 'new-password', 10) : null;
@@ -50,18 +58,8 @@
       try {
         if (setup) {
           if (pw.value !== confirmation.value) throw Error('Пароли различаются. Введите их ещё раз.');
-          feedback.textContent = 'Готовим учётные записи…';
-          const cards = await accounts.setup(name.value, pw.value);
-          // Passwords exist only on this sheet, until the teacher leaves the page.
-          window.addEventListener('storage', () => { if (!accounts.current()) { box.replaceChildren(); location.reload(); } });
-          window.addEventListener('pagehide', () => box.replaceChildren(), { once:true });
-          window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
-          box.replaceChildren(el('h1', 'Доступ для участников'), el('p', 'Раздайте каждому только его строку. Сохраните или распечатайте лист сейчас. Позже пароль можно заменить в кабинете.'));
-          const list = el('dl');
-          for (const c of cards) list.append(el('dt', c.name), el('dd', c.password));
-          const print = el('button', 'Распечатать'); print.onclick = () => window.print();
-          const done = el('a', 'Открыть кабинет учителя'); done.href = accounts.adminURL;
-          box.append(list, print, done);
+          await accounts.setup(name.value, pw.value);
+          location.replace(accounts.adminURL);
         } else {
           await accounts.login(name.value, pw.value, teacherPage);
           location.reload();
@@ -80,7 +78,7 @@
       await accounts.logout();
     };
     nav.append(el('strong', user.name));
-    if (user.id === 'teacher' && !teacherPage) nav.append(link);
+    if (accounts.isTeacher(user) && !teacherPage) nav.append(link);
     nav.append(out);
     if (school) { nav.classList.add('account-school-bar'); }
     document.body.prepend(nav);
@@ -89,7 +87,7 @@
     if (!window.crypto?.subtle) throw Error('Для входа откройте платформу с флешки в актуальном Chrome или Edge либо используйте сайт по HTTPS.');
     await accounts.restore();
     const user = accounts.current();
-    if (!user || (teacherPage && user.id !== 'teacher')) { showGate(!accounts.read()); return; }
+    if (!user || (teacherPage && !accounts.isTeacher(user))) { showGate(!accounts.read()); return; }
     function checkSession() {
       if (!accounts.current()) { document.documentElement.classList.add('classroom-pending'); location.reload(); }
     }
@@ -112,7 +110,7 @@
     if (!accounts.current()) { location.reload(); return; }
     if (window.Q?.boot) {
       Q.boot();
-      if (user.id === 'teacher' && new URLSearchParams(location.search).get('panel') === 'teacher') await Q.showTeacher();
+      if (accounts.isTeacher(user) && new URLSearchParams(location.search).get('panel') === 'teacher') await Q.showTeacher();
     }
     addBar(user);
     document.documentElement.classList.remove('classroom-pending');

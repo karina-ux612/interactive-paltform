@@ -12,8 +12,19 @@ const Classroom = (() => {
   const bytes = s => new TextEncoder().encode(s);
   function read() {
     const raw = localStorage.getItem(rosterKey);
-    return raw === null ? null : JSON.parse(raw);
+    if (raw === null) return null;
+    const db = JSON.parse(raw);
+    upgradeRoles(db.users);
+    return db;
   }
+  // Legacy rosters have stable IDs and no role field. Keep their progress keys intact.
+  function upgradeRoles(users) {
+    for (const u of users) {
+      if (u.role === undefined && u.id === 'teacher') u.role = 'teacher';
+      if (u.role === undefined && /^seat-\d+$/.test(u.id)) u.role = 'student';
+    }
+  }
+  function isTeacher(user) { return user?.role === 'teacher'; }
   function serialized(action) {
     if (navigator.locks) return navigator.locks.request(rosterKey, action);
     // Keep read/modify/write atomic across tabs on browsers without Web Locks.
@@ -54,7 +65,7 @@ const Classroom = (() => {
   }
   function teacher(db = read()) {
     const user = current(db);
-    if (!user || user.id !== 'teacher') throw Error('Войдите под именем учителя.');
+    if (!isTeacher(user)) throw Error('Войдите под именем учителя.');
     return user;
   }
   async function restore() {
@@ -74,22 +85,34 @@ const Classroom = (() => {
   }
   async function setup(name, password) {
     validName(name); validPassword(password, 10);
-    const cards = Array.from({ length: 7 }, (_, i) => ({ id: 'seat-' + (i + 1), name: 'Ученик ' + (i + 1), password: random(5) }));
-    if (cards.some(c => normalize(c.name) === normalize(name))) throw Error('Выберите отдельное имя для учителя.');
-    const users = [];
-    for (const card of cards) users.push({ id: card.id, name: card.name, ...await credentials(card.password) });
     const salt = random(16), secret = await derive(password, salt);
-    const admin = { id: 'teacher', name: name.trim(), salt, hash: await digest(secret) };
+    const admin = { id: 'teacher', role: 'teacher', name: name.trim(), salt, hash: await digest(secret) };
     return serialized(() => {
       if (read()) throw Error('Класс уже создан. Обновите страницу для входа.');
-      setSession({ users: [admin, ...users] }, admin, secret);
-      return cards;
+      setSession({ users: [admin] }, admin, secret);
+    });
+  }
+  function uniqueName(users, name, except) {
+    if (users.some(u => u.id !== except && normalize(u.name) === normalize(name))) throw Error('Это имя уже занято.');
+  }
+  async function addAccount(role, name, password) {
+    teacher();
+    if (!['teacher','student'].includes(role)) throw Error('Выберите роль.');
+    validName(name); validPassword(password, role === 'teacher' ? 10 : 6);
+    const credential = await credentials(password);
+    return serialized(() => {
+      const db = read(); teacher(db);
+      uniqueName(db.users, name);
+      const id = 'user-' + random(16);
+      db.users.push({ id, role, name: name.trim(), ...credential });
+      localStorage.setItem(rosterKey, JSON.stringify(db));
+      return id;
     });
   }
   async function login(name, password, teacherOnly) {
     const u = read()?.users.find(u => normalize(u.name) === normalize(name));
     const message = 'Проверьте имя и пароль или обратитесь к учителю.';
-    if (!u || u.disabled || (teacherOnly && u.id !== 'teacher')) throw Error(message);
+    if (!u || u.disabled || (teacherOnly && !isTeacher(u))) throw Error(message);
     const secret = await derive(password, u.salt);
     if (await digest(secret) !== u.hash) throw Error(message);
     return serialized(() => {
@@ -109,13 +132,15 @@ const Classroom = (() => {
   }
   async function update(id, name, password, disabled) {
     teacher(); validName(name);
+    const user = read().users.find(u => u.id === id);
+    if (!user) throw Error('Учётная запись не найдена.');
     let next;
-    if (password) { validPassword(password, id === 'teacher' ? 10 : 6); next = await credentials(password); }
+    if (password) { validPassword(password, isTeacher(user) ? 10 : 6); next = await credentials(password); }
     return serialized(() => {
-      const db = read(); teacher(db);
+      const db = read(), editor = teacher(db);
       const u = db.users.find(u => u.id === id);
-      if (!u || (id === 'teacher' && disabled)) throw Error('Недопустимая учётная запись.');
-      if (db.users.some(v => v.id !== id && normalize(v.name) === normalize(name))) throw Error('Это имя уже занято.');
+      if (id === editor.id && disabled) throw Error('Нельзя приостановить собственный доступ.');
+      uniqueName(db.users, name, id);
       Object.assign(u, { name: name.trim(), disabled }, next);
       localStorage.setItem(rosterKey, JSON.stringify(db));
     });
@@ -126,7 +151,7 @@ const Classroom = (() => {
     const u = current();
     if (!u) throw Error('Сеанс завершён. Войдите снова.');
     const target = new URLSearchParams(location.search).get('student');
-    if (u.id === 'teacher' && target && read().users.some(v => v.id === target)) return prefix(target) + key;
+    if (isTeacher(u) && target && read().users.some(v => v.id === target)) return prefix(target) + key;
     return prefix(u.id) + key;
   }
   // An encrypted class copy can initialize a second offline computer. Active sessions
@@ -141,23 +166,26 @@ const Classroom = (() => {
     return crypto.subtle.deriveKey({ name:'PBKDF2', hash:'SHA-256', iterations:600000, salt:bytes(salt) },
       k, { name:'AES-GCM', length:256 }, false, ['encrypt','decrypt']);
   }
-  function studentDataKey(key) {
-    const suffix = key.slice((rosterKey + ':').length);
-    return key.startsWith(rosterKey + ':') && /^seat-[1-7]:(eduquest_platform(?:_backups)?|computer-skills:(?:progress|workshop):v1:(?:word|excel|powerpoint|ai|scratch-move|scratch-score))$/.test(suffix);
+  function accountDataKey(key, ids) {
+    if (!key.startsWith(rosterKey + ':')) return false;
+    const suffix = key.slice(rosterKey.length + 1);
+    const end = suffix.indexOf(':');
+    if (!ids.has(suffix.slice(0, end))) return false;
+    return /^(eduquest_platform(?:_backups)?|computer-skills:(?:progress|workshop):v1:(?:word|excel|powerpoint|ai|scratch-move|scratch-score))$/.test(suffix.slice(end + 1));
   }
   async function exportClass(password) {
     const admin = teacher();
     if (await digest(await derive(password, admin.salt)) !== admin.hash) throw Error('Проверьте пароль учителя.');
     const db = read(); teacher(db);
-    const data = {};
+    const data = {}, ids = new Set(db.users.map(u => u.id));
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (studentDataKey(key)) data[key] = localStorage.getItem(key);
+      if (accountDataKey(key, ids)) data[key] = localStorage.getItem(key);
     }
     const salt = random(16), iv = random(12);
     const cipher = await crypto.subtle.encrypt({ name:'AES-GCM', iv:unhex(iv) }, await encryptionKey(password,salt),
-      bytes(JSON.stringify({ users: db.users, data })));
-    return JSON.stringify({ format:'classroom-1', salt, iv, ciphertext:hex(cipher) });
+      bytes(JSON.stringify({ users: db.users, exporterId: admin.id, data })));
+    return JSON.stringify({ format:'classroom-2', salt, iv, ciphertext:hex(cipher) });
   }
   async function importClass(file, password) {
     if (read()) throw Error('В этом браузере уже настроен класс.');
@@ -165,16 +193,25 @@ const Classroom = (() => {
     let db;
     try {
       const f = JSON.parse(await file.text());
-      if (f.format !== 'classroom-1' || !/^[a-f0-9]{32}$/.test(f.salt) || !/^[a-f0-9]{24}$/.test(f.iv) ||
+      if (!['classroom-1','classroom-2'].includes(f.format) || !/^[a-f0-9]{32}$/.test(f.salt) || !/^[a-f0-9]{24}$/.test(f.iv) ||
           typeof f.ciphertext !== 'string' || !/^[a-f0-9]+$/.test(f.ciphertext) || f.ciphertext.length % 2) throw Error();
       const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv:unhex(f.iv) }, await encryptionKey(password,f.salt),unhex(f.ciphertext));
       db = JSON.parse(new TextDecoder().decode(plain));
-      const ids = new Set(['teacher', ...Array.from({ length:7 }, (_,i) => 'seat-' + (i+1))]);
-      if (db.users.length !== 8 || !db.users.every(u => ids.delete(u.id) && typeof u.name === 'string' &&
-        /^[a-f0-9]{32}$/.test(u.salt) && /^[a-f0-9]{64}$/.test(u.hash))) throw Error();
-      if (!db.data || !Object.entries(db.data).every(([k,v]) => studentDataKey(k) && typeof v === 'string')) throw Error();
+      if (!Array.isArray(db.users)) throw Error();
+      upgradeRoles(db.users);
+      const ids = new Set(), names = new Set();
+      for (const u of db.users) {
+        if (!/^(teacher|seat-\d+|user-[a-f0-9]{32})$/.test(u.id) || ids.has(u.id) ||
+            !['student','teacher'].includes(u.role) || (u.id === 'teacher' && !isTeacher(u)) ||
+            typeof u.name !== 'string' || !u.name.trim() || u.name.length > 32 || names.has(normalize(u.name)) ||
+            !/^[a-f0-9]{32}$/.test(u.salt) || !/^[a-f0-9]{64}$/.test(u.hash)) throw Error();
+        ids.add(u.id); names.add(normalize(u.name));
+      }
+      if (f.format === 'classroom-1') db.exporterId = 'teacher';
+      if (!db.users.some(u => u.id === db.exporterId && isTeacher(u) && !u.disabled)) throw Error();
+      if (!db.data || !Object.entries(db.data).every(([k,v]) => accountDataKey(k, ids) && typeof v === 'string')) throw Error();
     } catch { throw Error('Проверьте файл класса и пароль учителя на момент создания копии.'); }
-    const admin = db.users.find(u => u.id === 'teacher'), secret = await derive(password, admin.salt);
+    const admin = db.users.find(u => u.id === db.exporterId), secret = await derive(password, admin.salt);
     if (await digest(secret) !== admin.hash) throw Error('Пароль копии не совпадает с паролем учителя.');
     await serialized(() => {
       if (read()) throw Error('В этом браузере уже настроен класс.');
@@ -191,7 +228,7 @@ const Classroom = (() => {
   async function assignSchoolProfile(id, profileId) {
     return serialized(() => {
       const db = read(); teacher(db);
-      if (id === 'teacher' || !db.users.some(u => u.id === id)) throw Error('Выберите участника.');
+      if (!db.users.some(u => u.id === id && u.role === 'student')) throw Error('Выберите участника.');
       const key = prefix(id) + 'eduquest_platform';
       const target = JSON.parse(localStorage.getItem(key) || '{}');
       if (target.profiles?.length) throw Error('У участника уже есть школьный профиль.');
@@ -201,5 +238,5 @@ const Classroom = (() => {
       localStorage.setItem(key, JSON.stringify({ ...target, v:2, cur:profile.id, profiles:[profile], settings:target.settings || archive.settings || {} }));
     });
   }
-  return { assignSchoolProfile, exportClass, importClass, adminURL, homeURL, rosterKey, read, current, teacher, restore, setup, login, logout, update, prefix, dataKey };
+  return { isTeacher, addAccount, assignSchoolProfile, exportClass, importClass, adminURL, homeURL, rosterKey, read, current, teacher, restore, setup, login, logout, update, prefix, dataKey };
 })();

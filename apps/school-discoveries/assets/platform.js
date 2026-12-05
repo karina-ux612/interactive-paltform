@@ -67,7 +67,7 @@
     var pl = el('<div class="player"></div>');
     if (p) {
       var chip = el('<button class="chip" title="Сменить ученика"><span class="ava kidava">' + ART.kid(p.look) + '</span>' + esc(p.name) + ' · ' + p.grade + ' кл.</button>');
-      if (Classroom.current()?.id !== 'teacher') { chip.title = 'Ваш профиль'; chip.disabled = true; }
+      if (!Classroom.isTeacher(Classroom.current())) { chip.title = 'Ваш профиль'; chip.disabled = true; }
       chip.onclick = function () { Q.SFX.play('tick'); showProfiles(); };
       pl.appendChild(chip);
     } else {
@@ -80,7 +80,7 @@
     parent.appendChild(pl);
   }
   function teacherLink(parent) {
-    if (Classroom.current()?.id !== 'teacher') return;
+    if (!Classroom.isTeacher(Classroom.current())) return;
     var tl = el('<button class="teacher-link">' + ART.icon('teacher') + 'Раздел учителя</button>');
     tl.onclick = function () { showTeacher(); };
     parent.appendChild(tl);
@@ -249,7 +249,7 @@
 
   /* ================= ПРОФИЛИ ================= */
   async function showProfiles() {
-    if (Classroom.current()?.id !== 'teacher' && Q.prof()) return;
+    if (!Classroom.isTeacher(Classroom.current()) && Q.prof()) return;
     await Q.refreshData();
     if ($('.profile-modal', stage())) return;
     var DB = Q.DB();
@@ -298,7 +298,7 @@
       var nr = el('<div style="display:flex;gap:16px;align-items:center"></div>');
       var inp = el('<input class="namebox" maxlength="24" placeholder="Имя">'); nr.appendChild(inp);
       var account = Classroom.current();
-      if (account && account.id !== 'teacher') { inp.value = account.name; inp.readOnly = true; }
+      if (account && !Classroom.isTeacher(account)) { inp.value = account.name; inp.readOnly = true; }
       var ok = el('<button class="btn green">' + ART.icon('check') + 'Готово</button>');
       ok.onclick = function () {
         if (!grade) { Q.toast('Выбери класс: 1, 2 или 3'); Q.Voice.say('Сначала выбери свой класс.'); return; }
@@ -478,7 +478,7 @@
   }
 
   async function showTeacher(selId) {
-    if (Classroom.current()?.id !== 'teacher') return;
+    if (!Classroom.isTeacher(Classroom.current())) return;
     Q.Voice.stop();
     await Q.refreshData();
     var DB = Q.DB();
