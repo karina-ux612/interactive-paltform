@@ -5,7 +5,7 @@ window.PlatformCloud = (() => {
   'use strict';
 
   // Ссылка на ваше веб-приложение Google Apps Script (вставляется 1 раз после развёртывания)
-  const DEFAULT_ENDPOINT = '';
+  const DEFAULT_ENDPOINT = 'https://script.google.com/macros/s/AKfycby3dhxi8ChXWCPcozhVuhMzGKWdXxkla-S1wp_I2GWfOhcTx-l6MPy63HXtKFRxGMRgtw/exec';
   const ENDPOINT_KEY = 'interactive-paltform:cloud-endpoint';
   const PENDING_KEY = 'interactive-paltform:cloud-pending';
   const ROSTER_KEY = 'interactive-paltform:classroom:v1';
@@ -96,7 +96,22 @@ window.PlatformCloud = (() => {
       if (!json || !json.ok || !json.data) return false;
 
       const pending = readPending();
-      for (const [k, rec] of Object.entries(json.data)) {
+      const remoteEntries = Object.entries(json.data);
+
+      // Если таблица на Google Диске ещё пустая, а на этом компьютере уже есть аккаунты — сразу выгружаем их в облако
+      if (!json.data[ROSTER_KEY] && localStorage.getItem(ROSTER_KEY)) {
+        for (let i = 0; i < localStorage.length; i++) {
+          const lk = localStorage.key(i);
+          if (isSyncableKey(lk)) {
+            const lv = localStorage.getItem(lk);
+            if (lv !== null) queuePush(lk, lv);
+          }
+        }
+        await flush();
+        return true;
+      }
+
+      for (const [k, rec] of remoteEntries) {
         if (!isSyncableKey(k) || !rec || !rec.value) continue;
         if (Object.prototype.hasOwnProperty.call(pending, k)) continue;
         if (k === ROSTER_KEY) {
