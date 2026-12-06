@@ -13,12 +13,14 @@
   <main class="teacher-main">
     <a href="index.html">← Каталог курсов</a>
     <h1>Кабинет учителя</h1>
-    <details class="management" id="new-account"><summary>Добавить аккаунт</summary>
+    <details class="management" id="new-account" open><summary>Добавить ученика или учителя</summary>
       <form class="fields">
         <label for="create-role">Роль</label><select name="role" id="create-role"><option value="student">Ученик</option><option value="teacher">Учитель</option></select>
-        <label>Имя для входа<input name="login" maxlength="32" autocomplete="off" required></label>
-        <label>Пароль<input name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password" required></label>
-        <p class="role-note">Для ученика — от 6 символов.</p>
+        <label>Фамилия и имя (ФИО)<input name="login" maxlength="64" placeholder="Например: Алина Некрасова" autocomplete="off" required></label>
+        <label class="student-only">Класс для «Школы открытий»<select name="grade"><option value="1">1 класс</option><option value="2">2 класс</option><option value="3">3 класс</option></select></label>
+        <label class="student-only fio-toggle"><input name="fioLogin" type="checkbox" checked><span>Вход по ФИО (фамилия и имя будут и логином, и паролем)</span></label>
+        <label class="password-row">Пароль<input name="password" type="password" minlength="6" maxlength="128" autocomplete="new-password"></label>
+        <p class="role-note">Ученик сможет зайти, введя свои фамилию и имя в оба поля («Фамилия и имя» и «Пароль»). Весь прогресс сохранится за ним.</p>
         <button>Создать аккаунт</button><p role="status"></p>
       </form>
     </details>

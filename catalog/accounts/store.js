@@ -8,7 +8,8 @@ const Classroom = (() => {
   let active, proof, nonce;
   const hex = bytes => Array.from(new Uint8Array(bytes), x => x.toString(16).padStart(2, '0')).join('');
   const random = size => hex(crypto.getRandomValues(new Uint8Array(size)));
-  const normalize = s => s.normalize('NFKC').trim().toLocaleLowerCase('ru');
+  const normalize = s => String(s ?? '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLocaleLowerCase('ru');
+  const wordSignature = s => normalize(s).split(' ').filter(Boolean).sort().join(' ');
   const bytes = s => new TextEncoder().encode(s);
   function read() {
     const raw = localStorage.getItem(rosterKey);
@@ -78,10 +79,26 @@ const Classroom = (() => {
     }
   }
   function validName(name) {
-    if (!name.trim() || name.trim().length > 32) throw Error('Введите имя длиной от 1 до 32 символов.');
+    const clean = String(name ?? '').trim();
+    if (!clean || clean.length > 64) throw Error('Введите имя длиной от 1 до 64 символов.');
   }
   function validPassword(password, min) {
     if (password.length < min || password.length > 128) throw Error('Длина пароля — от ' + min + ' до 128 символов.');
+  }
+  function defaultSchoolProfile(name, grade) {
+    const g = [1, 2, 3].includes(Number(grade)) ? Number(grade) : 1;
+    const pid = 'p' + random(16);
+    const look = { skin: 'sk2', hair: 'h1', hairc: 'hc1', outfit: 'o1', acc: '', bg: 'b1' };
+    return {
+      v: 2,
+      cur: pid,
+      profiles: [{
+        id: pid, name: name.trim(), created: Date.now(), grade: g, level: 2, avatar: 'kot', look,
+        stars: 0, spent: 0, streak: 0, bestStreak: 0, persist: 0,
+        awarded: {}, owned: {}, lessons: {}, medals: {}, collection: {}, diag: {}, log: []
+      }],
+      settings: {}
+    };
   }
   async function setup(name, password) {
     validName(name); validPassword(password, 10);
@@ -95,26 +112,64 @@ const Classroom = (() => {
   function uniqueName(users, name, except) {
     if (users.some(u => u.id !== except && normalize(u.name) === normalize(name))) throw Error('Это имя уже занято.');
   }
-  async function addAccount(role, name, password) {
+  async function addAccount(role, name, password, options) {
     teacher();
     if (!['teacher','student'].includes(role)) throw Error('Выберите роль.');
-    validName(name); validPassword(password, role === 'teacher' ? 10 : 6);
-    const credential = await credentials(password);
+    validName(name);
+    const opts = options || {};
+    const fioLogin = role === 'student' && Boolean(opts.fioLogin);
+    const cleanName = name.trim().replace(/\s+/g, ' ');
+    let effectivePassword = password;
+    if (fioLogin) {
+      effectivePassword = normalize(cleanName);
+      if (effectivePassword.length < 2) throw Error('Введите фамилию и имя (минимум 2 символа).');
+    } else {
+      validPassword(password, role === 'teacher' ? 10 : 6);
+    }
+    const credential = await credentials(effectivePassword);
     return serialized(() => {
       const db = read(); teacher(db);
-      uniqueName(db.users, name);
+      uniqueName(db.users, cleanName);
       const id = 'user-' + random(16);
-      db.users.push({ id, role, name: name.trim(), ...credential });
+      const record = { id, role, name: cleanName, ...credential };
+      if (fioLogin) record.fioLogin = true;
+      db.users.push(record);
       localStorage.setItem(rosterKey, JSON.stringify(db));
+      if (role === 'student' && [1, 2, 3].includes(Number(opts.grade))) {
+        const schoolKey = prefix(id) + 'eduquest_platform';
+        if (localStorage.getItem(schoolKey) === null) {
+          localStorage.setItem(schoolKey, JSON.stringify(defaultSchoolProfile(cleanName, opts.grade)));
+        }
+      }
       return id;
     });
   }
+  function findUserForLogin(users, name, teacherOnly) {
+    const normName = normalize(name);
+    const exact = users.find(u => normalize(u.name) === normName);
+    if (exact || teacherOnly) return exact;
+    const sig = wordSignature(name);
+    if (!sig.includes(' ')) return null;
+    const matches = users.filter(u => u.fioLogin && !u.disabled && wordSignature(u.name) === sig);
+    return matches.length === 1 ? matches[0] : null;
+  }
   async function login(name, password, teacherOnly) {
-    const u = read()?.users.find(u => normalize(u.name) === normalize(name));
+    const db0 = read();
+    const u = db0 ? findUserForLogin(db0.users, name, teacherOnly) : null;
     const message = 'Проверьте имя и пароль или обратитесь к учителю.';
     if (!u || u.disabled || (teacherOnly && !isTeacher(u))) throw Error(message);
-    const secret = await derive(password, u.salt);
-    if (await digest(secret) !== u.hash) throw Error(message);
+    let secret = await derive(password, u.salt);
+    let ok = await digest(secret) === u.hash;
+    if (!ok && u.fioLogin) {
+      const normPass = normalize(password);
+      secret = await derive(normPass, u.salt);
+      ok = await digest(secret) === u.hash;
+      if (!ok && wordSignature(password) === wordSignature(u.name)) {
+        secret = await derive(normalize(u.name), u.salt);
+        ok = await digest(secret) === u.hash;
+      }
+    }
+    if (!ok) throw Error(message);
     return serialized(() => {
       const db = read(), next = db.users.find(v => v.id === u.id);
       if (next.disabled || next.hash !== u.hash || next.name !== u.name) throw Error(message);
@@ -130,19 +185,49 @@ const Classroom = (() => {
     });
     location.replace(homeURL);
   }
-  async function update(id, name, password, disabled) {
+  async function update(id, name, password, disabled, options) {
     teacher(); validName(name);
     const user = read().users.find(u => u.id === id);
     if (!user) throw Error('Учётная запись не найдена.');
+    const opts = options || {};
+    const cleanName = name.trim().replace(/\s+/g, ' ');
+    const wantFio = !isTeacher(user) && (opts.fioLogin !== undefined ? Boolean(opts.fioLogin) : (Boolean(user.fioLogin) && !password));
     let next;
-    if (password) { validPassword(password, isTeacher(user) ? 10 : 6); next = await credentials(password); }
+    if (wantFio) {
+      const normName = normalize(cleanName);
+      if (normName.length < 2) throw Error('Введите фамилию и имя (минимум 2 символа).');
+      if (!user.fioLogin || normalize(user.name) !== normName) next = await credentials(normName);
+    } else if (password) {
+      validPassword(password, isTeacher(user) ? 10 : 6);
+      next = await credentials(password);
+    } else if (user.fioLogin && opts.fioLogin === false) {
+      throw Error('Задайте новый пароль (от 6 символов), чтобы отключить вход по ФИО.');
+    }
     return serialized(() => {
       const db = read(), editor = teacher(db);
       const u = db.users.find(u => u.id === id);
       if (id === editor.id && disabled) throw Error('Нельзя приостановить собственный доступ.');
-      uniqueName(db.users, name, id);
-      Object.assign(u, { name: name.trim(), disabled }, next);
+      uniqueName(db.users, cleanName, id);
+      const prevName = u.name;
+      Object.assign(u, { name: cleanName, disabled }, next);
+      if (!isTeacher(u)) {
+        if (wantFio) u.fioLogin = true;
+        else delete u.fioLogin;
+      }
       localStorage.setItem(rosterKey, JSON.stringify(db));
+      if (!isTeacher(u) && prevName !== cleanName) {
+        const schoolKey = prefix(id) + 'eduquest_platform';
+        try {
+          const raw = localStorage.getItem(schoolKey);
+          if (raw) {
+            const sd = JSON.parse(raw);
+            if (Array.isArray(sd.profiles) && sd.profiles.length === 1) {
+              sd.profiles[0].name = cleanName;
+              localStorage.setItem(schoolKey, JSON.stringify(sd));
+            }
+          }
+        } catch { /* ignore */ }
+      }
     });
   }
   // Old unassigned progress remains in the teacher's archive.
@@ -203,7 +288,7 @@ const Classroom = (() => {
       for (const u of db.users) {
         if (!/^(teacher|seat-\d+|user-[a-f0-9]{32})$/.test(u.id) || ids.has(u.id) ||
             !['student','teacher'].includes(u.role) || (u.id === 'teacher' && !isTeacher(u)) ||
-            typeof u.name !== 'string' || !u.name.trim() || u.name.length > 32 || names.has(normalize(u.name)) ||
+            typeof u.name !== 'string' || !u.name.trim() || u.name.length > 64 || names.has(normalize(u.name)) ||
             !/^[a-f0-9]{32}$/.test(u.salt) || !/^[a-f0-9]{64}$/.test(u.hash)) throw Error();
         ids.add(u.id); names.add(normalize(u.name));
       }

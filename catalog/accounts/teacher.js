@@ -38,10 +38,22 @@
       input.type = type; input.value = value; label.append(input); form.append(label);
       return input;
     }
-    const name = field('Имя для входа', 'text', user.name);
-    name.maxLength = 32; name.required = true;
+    const name = field('Фамилия и имя (логин)', 'text', user.name);
+    name.maxLength = 64; name.required = true;
+    let fioCheck = null;
+    if (!Classroom.isTeacher(user)) {
+      fioCheck = field('Вход по ФИО (фамилия и имя = логин и пароль)', 'checkbox', '');
+      fioCheck.checked = Boolean(user.fioLogin);
+    }
     const password = field('Новый пароль (оставьте пустым, чтобы сохранить текущий)', 'password', '');
     password.autocomplete = 'new-password'; password.minLength = Classroom.isTeacher(user) ? 10 : 6; password.maxLength = 128;
+    const pwLabel = password.closest('label');
+    function syncManagePw() {
+      if (!fioCheck) return;
+      pwLabel.hidden = fioCheck.checked;
+      if (fioCheck.checked) password.value = '';
+    }
+    if (fioCheck) { fioCheck.onchange = syncManagePw; syncManagePw(); }
     let blocked;
     if (user.id !== me) {
       blocked = field('Приостановить доступ', 'checkbox', '');
@@ -53,7 +65,8 @@
     form.onsubmit = async e => {
       e.preventDefault(); submit.disabled = true;
       try {
-        await Classroom.update(user.id, name.value, password.value, Boolean(blocked?.checked));
+        const opts = fioCheck ? { fioLogin: fioCheck.checked } : undefined;
+        await Classroom.update(user.id, name.value, password.value, Boolean(blocked?.checked), opts);
         if (user.id === me && password.value) { await Classroom.logout(); return; }
         password.value = '';
         refreshed();
@@ -131,22 +144,40 @@
     detail.append(manage(user, () => { list(); h.textContent = Classroom.read().users.find(u => u.id === selected).name; }));
   }
   const create = document.querySelector('#new-account form');
-  const role = create.elements.role, password = create.elements.password;
-  role.onchange = () => {
-    password.minLength = role.value === 'teacher' ? 10 : 6;
-    create.querySelector('.role-note').textContent = role.value === 'teacher' ?
-      'От 10 символов. Учитель получит доступ к управлению классом.' : 'Для ученика — от 6 символов.';
-  };
+  const role = create.elements.role, password = create.elements.password, fioLogin = create.elements.fioLogin, grade = create.elements.grade;
+  const studentOnly = create.querySelectorAll('.student-only'), passwordRow = create.querySelector('.password-row');
+  function syncCreateForm() {
+    const isStudent = role.value === 'student';
+    studentOnly.forEach(node => { node.hidden = !isStudent; });
+    const useFio = isStudent && Boolean(fioLogin?.checked);
+    if (passwordRow) passwordRow.hidden = useFio;
+    password.required = !useFio;
+    password.minLength = isStudent ? 6 : 10;
+    if (useFio) password.value = '';
+    create.querySelector('.role-note').textContent = !isStudent
+      ? 'От 10 символов. Учитель получит доступ к управлению классом.'
+      : useFio
+        ? 'Ученик сможет зайти, введя свои фамилию и имя в оба поля («Фамилия и имя» и «Пароль»). Весь прогресс сохранится за ним.'
+        : 'Для ученика с отдельным паролем — от 6 символов.';
+  }
+  role.onchange = syncCreateForm;
+  if (fioLogin) fioLogin.onchange = syncCreateForm;
+  syncCreateForm();
   create.onsubmit = async e => {
     e.preventDefault();
     const submit = create.querySelector('button'), msg = create.querySelector('[role=status]');
     submit.disabled = true;
     try {
       const name = create.elements.login.value;
-      selected = await Classroom.addAccount(role.value, name, password.value);
+      const isStudent = role.value === 'student';
+      const useFio = isStudent && Boolean(fioLogin?.checked);
+      const opts = isStudent ? { fioLogin: useFio, grade: Number(grade?.value || 1) } : undefined;
+      selected = await Classroom.addAccount(role.value, name, password.value, opts);
       create.elements.login.value = ''; password.value = '';
       list(); show();
-      msg.textContent = 'Аккаунт создан: ' + name.trim() + '.';
+      msg.textContent = useFio
+        ? 'Аккаунт ученика создан: ' + name.trim() + ' (' + (grade?.value || 1) + ' класс). Вход: введите «' + name.trim() + '» как логин и как пароль.'
+        : 'Аккаунт создан: ' + name.trim() + '.';
       create.elements.login.focus();
     } catch (error) { msg.textContent = error.message; }
     finally { submit.disabled = false; }

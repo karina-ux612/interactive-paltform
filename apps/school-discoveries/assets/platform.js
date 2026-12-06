@@ -296,7 +296,7 @@
       r.appendChild(opts);
       r.appendChild(el('<div class="lab">Как тебя зовут? <span>(можно попросить учителя)</span></div>'));
       var nr = el('<div style="display:flex;gap:16px;align-items:center"></div>');
-      var inp = el('<input class="namebox" maxlength="24" placeholder="Имя">'); nr.appendChild(inp);
+      var inp = el('<input class="namebox" maxlength="64" placeholder="Фамилия и имя">'); nr.appendChild(inp);
       var account = Classroom.current();
       if (account && !Classroom.isTeacher(account)) { inp.value = account.name; inp.readOnly = true; }
       var ok = el('<button class="btn green">' + ART.icon('check') + 'Готово</button>');
@@ -504,8 +504,8 @@
         showTeacher(sel.id);
       });
       var rnB = btn('Переименовать', 'pencil', function () {
-        if (rnB._inp) { var n = rnB._inp.value.trim(); if (n) { sel.name = n.slice(0, 24); Q.save(); } showTeacher(sel.id); return; }
-        var inp = el('<input class="namebox tname" maxlength="24">'); inp.value = sel.name;
+        if (rnB._inp) { var n = rnB._inp.value.trim(); if (n) { sel.name = n.slice(0, 64); Q.save(); } showTeacher(sel.id); return; }
+        var inp = el('<input class="namebox tname" maxlength="64">'); inp.value = sel.name;
         inp.addEventListener('keydown', function (e) { e.stopPropagation(); if (e.key === 'Enter') rnB.onclick(); });
         rnB.parentNode.insertBefore(inp, rnB); rnB._inp = inp; $('span', rnB).textContent = 'Сохранить имя'; inp.focus();
       });
@@ -544,19 +544,42 @@
     function tog(label, key) { var b = el('<button class="tb' + (DB.settings[key] ? ' on' : '') + '">' + label + ': ' + (DB.settings[key] ? 'вкл' : 'выкл') + '</button>'); b.onclick = function () { DB.settings[key] = !DB.settings[key]; Q.save(); showTeacher(sel && sel.id); }; s2.appendChild(b); }
     tog('Озвучивать задания автоматически', 'autoSpeak'); tog('Звуки', 'sound'); tog('Открыть все уроки (для проверки учителем)', 'unlockAll');
     pn.appendChild(s2);
-    var vrow = el('<div class="tbtns" style="align-items:center"><span>Голос:</span></div>');
+    var vrow = el('<div class="tbtns" style="align-items:center"><span>Голос озвучки:</span></div>');
     var vs = el('<select></select>');
     if (!Q.Voice.list.length) vs.appendChild(el('<option>русский голос не найден</option>'));
-    Q.Voice.list.forEach(function (v) { var o = el('<option></option>'); o.value = v.name; o.textContent = v.name + (v.localService ? ' (работает без интернета)' : ' (нужен интернет)'); if (Q.Voice.voice && v.name === Q.Voice.voice.name) o.selected = true; vs.appendChild(o); });
+    var autoOpt = el('<option value="">Автоматически — лучший спокойный голос (нейросеть)</option>');
+    if (!DB.settings.voice) autoOpt.selected = true;
+    vs.appendChild(autoOpt);
+    Q.Voice.list.forEach(function (v) {
+      var o = el('<option></option>'); o.value = v.name;
+      var badge = Q.Voice.isNeural(v) ? ' ✨ нейросеть' : ' (офлайн)';
+      o.textContent = v.name + badge;
+      if (DB.settings.voice && v.name === DB.settings.voice) o.selected = true;
+      vs.appendChild(o);
+    });
     vs.onchange = function () { DB.settings.voice = vs.value; Q.save(); Q.Voice.choose(); };
     vrow.appendChild(vs);
-    vrow.appendChild(el('<span>Скорость:</span>'));
-    var rate = el('<input type="range" min="0.6" max="1.2" step="0.05">'); rate.value = DB.settings.rate; rate.oninput = function () { DB.settings.rate = +rate.value; Q.save(); };
-    vrow.appendChild(rate);
-    btn('Проверить голос', 'speaker', function () { Q.Voice.say('Проверка голоса. Буква эм, слог ма, слово мама. Касса, ванна, сумма, группа, коллекция. Семь плюс два равно девять.'); }, '', vrow);
+    btn('Проверить голос', 'speaker', function () { Q.Voice.say('Привет! Я буду спокойно и понятно объяснять правила. Гласные звуки можно петь: а, о, у, ы, и, э. Семь плюс два равно девять.'); }, '', vrow);
     pn.appendChild(vrow);
+    var prow = el('<div class="tbtns" style="align-items:center"><span>Манера речи:</span></div>');
+    [
+      { id: 'calm', t: 'Спокойный учитель', rate: 0.92, pitch: 0.98 },
+      { id: 'slow', t: 'Медленный (1 класс)', rate: 0.82, pitch: 0.97 },
+      { id: 'clear', t: 'Бодрый учебный', rate: 1.0, pitch: 1.02 }
+    ].forEach(function (pr) {
+      var b = el('<button class="tb' + ((DB.settings.voicePreset || 'calm') === pr.id ? ' on' : '') + '">' + pr.t + '</button>');
+      b.onclick = function () { DB.settings.voicePreset = pr.id; DB.settings.rate = pr.rate; DB.settings.pitch = pr.pitch; Q.save(); showTeacher(sel && sel.id); Q.Voice.say('Спокойный голос настроен. Давай учиться с удовольствием!'); };
+      prow.appendChild(b);
+    });
+    prow.appendChild(el('<span style="margin-left:10px">Скорость:</span>'));
+    var rate = el('<input type="range" min="0.7" max="1.15" step="0.02">'); rate.value = DB.settings.rate || 0.92; rate.oninput = function () { DB.settings.rate = +rate.value; DB.settings.voicePreset = 'custom'; Q.save(); };
+    prow.appendChild(rate);
+    prow.appendChild(el('<span>Тон:</span>'));
+    var pitch = el('<input type="range" min="0.85" max="1.12" step="0.02">'); pitch.value = DB.settings.pitch || 0.98; pitch.oninput = function () { DB.settings.pitch = +pitch.value; DB.settings.voicePreset = 'custom'; Q.save(); };
+    prow.appendChild(pitch);
+    pn.appendChild(prow);
     if (!Q.Voice.list.length) pn.appendChild(el('<div class="tnote">Русский голос не найден. Windows: Параметры → Время и язык → Речь → Добавить голоса → Русский. Затем перезапустите браузер.</div>'));
-    else if (Q.Voice.voice && !Q.Voice.voice.localService) pn.appendChild(el('<div class="tnote">Выбран голос, которому нужен интернет. Для работы без сети выберите голос с пометкой «работает без интернета» (например, Microsoft Irina).</div>'));
+    else pn.appendChild(el('<div class="tnote">Сейчас активен голос: <b>' + esc(Q.Voice.voice ? Q.Voice.voice.name : 'не выбран') + '</b>. При наличии интернета автоматически выбирается естественный нейросетевой голос (например, Microsoft Svetlana Online или Google русский), а без интернета озвучка автоматически переключается на локальный русский голос.</div>'));
     // данные и резервные копии
     pn.appendChild(el('<h3>Сохранение и резервные копии</h3>'));
     pn.appendChild(el('<div class="tnote">Прогресс сохраняется автоматически после каждого задания в этом браузере на этом ноутбуке (' + (Q.storageOk() ? 'сохранение работает' : '<b>сохранение НЕ работает</b>') + '). Не очищайте историю браузера. Для переноса на другой компьютер скачайте файл данных и загрузите его там.</div>'));

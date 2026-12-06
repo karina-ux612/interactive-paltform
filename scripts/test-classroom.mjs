@@ -109,3 +109,31 @@ test('roster supports thirty teachers and thirty students', async () => {
   assert.equal(users.filter(u => u.role === 'student').length,30);
   assert.equal(new Set(users.map(u => u.id)).size,60);
 });
+
+test('student FIO login preserves progress across logins and renames', async () => {
+  const local = new Storage(), staff = tab(local), pw = webcrypto.randomUUID();
+  await staff.setup('Карина', pw);
+  const id = await staff.addAccount('student', 'Алина Некрасова', '', { fioLogin: true, grade: 2 });
+  const initialSchool = JSON.parse(local.getItem(staff.prefix(id) + 'eduquest_platform'));
+  assert.equal(initialSchool.profiles.length, 1);
+  assert.equal(initialSchool.profiles[0].name, 'Алина Некрасова');
+  assert.equal(initialSchool.profiles[0].grade, 2);
+
+  const studentTab = tab(local);
+  await studentTab.login('Алина Некрасова', 'Алина Некрасова', false);
+  const schoolKey = studentTab.dataKey('eduquest_platform');
+  const saved = JSON.parse(local.getItem(schoolKey));
+  saved.profiles[0].stars = 15;
+  local.setItem(schoolKey, JSON.stringify(saved));
+  await studentTab.logout();
+
+  // Re-login in lowercase and reversed word order preserves all progress
+  const secondTab = tab(local);
+  await secondTab.login('алина некрасова', 'алина некрасова', false);
+  assert.equal(JSON.parse(local.getItem(secondTab.dataKey('eduquest_platform'))).profiles[0].stars, 15);
+  await secondTab.logout();
+
+  const thirdTab = tab(local);
+  await thirdTab.login('Некрасова Алина', 'Некрасова Алина', false);
+  assert.equal(JSON.parse(local.getItem(thirdTab.dataKey('eduquest_platform'))).profiles[0].stars, 15);
+});

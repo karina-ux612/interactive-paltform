@@ -37,3 +37,11 @@ html.classroom-pending, .classroom-pending body, body[data-teacher] { background
 .teacher-main td:first-child { width:32%; }
 .account-screen > details { margin-top:16px; }
 .account-screen summary { color:#215d49; font-weight:600; cursor:pointer; }
+.account-screen { box-shadow:0 16px 40px rgba(24,58,54,.08); }
+.pw-wrap { display:flex; gap:6px; align-items:stretch; }
+.pw-wrap input { flex:1; min-width:0; }
+.account-screen .pw-toggle { background:#e6f0ec; color:#183a36; border:1px solid #b5cbc2; padding:6px 12px; font-size:13px; white-space:nowrap; }
+.account-screen .pw-toggle:hover { background:#d4e6df; }
+.teacher-main .fio-toggle { background:#f2f8f5; padding:10px 12px; border-radius:8px; border:1px solid #cfe0d8; font-weight:600; }
+.teacher-main .role-note { margin:6px 0 12px; font-size:14px; color:#385b4e; }
+.teacher-main [hidden] { display:none !important; }

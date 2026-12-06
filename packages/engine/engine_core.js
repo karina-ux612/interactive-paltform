@@ -20,15 +20,38 @@
   function fmtMin(sec) { sec = Math.round(sec || 0); var m = Math.floor(sec / 60), s = sec % 60; return m + ' мин ' + (s < 10 ? '0' : '') + s + ' с'; }
   Q.u = { el: el, $: $, $$: $$, esc: esc, shuffle: shuffle, pick: pick, norm: norm, stripTags: stripTags };
 
-  /* ================= голос ================= */
+  /* ================= голос (нейросетевой приоритет + спокойная интонация + офлайн-резерв) ================= */
   var Voice = Q.Voice = {
-    ok: 'speechSynthesis' in window, list: [], voice: null, speaking: false,
+    ok: 'speechSynthesis' in window, list: [], voice: null, localFallback: null, speaking: false,
+    scoreVoice: function (v) {
+      var n = (v && v.name || '').toLowerCase();
+      var score = 300;
+      if (/svetlana/.test(n) && /natural|online|neural/.test(n)) score = 1000;
+      else if (/dariya|daria/.test(n) && /natural|online|neural/.test(n)) score = 960;
+      else if (/natural|neural|online/.test(n) && !/dmitry|pavel|male|maxim/.test(n)) score = 920;
+      else if (/google/.test(n) && (/рус|ru/.test(n) || /^ru/i.test(v.lang))) score = 890;
+      else if (/alisa|yandex|milena|katya|tatyana|elena/.test(n)) score = 840;
+      else if (/dmitry/.test(n) && /natural|online|neural/.test(n)) score = 810;
+      else if (/svetlana|dariya|daria/.test(n)) score = 700;
+      else if (/irina|anna|female/.test(n)) score = 620;
+      else if (/pavel|dmitry|maxim/.test(n)) score = 520;
+      else if (v && v.localService) score = 450;
+      if (/enhanced|premium|natural|neural/.test(n)) score += 30;
+      return score;
+    },
+    isNeural: function (v) {
+      if (!v) return false;
+      var n = (v.name || '').toLowerCase();
+      return /natural|neural|online|google|yandex|alisa|enhanced|premium/.test(n) || !v.localService;
+    },
     init: function () {
       if (!this.ok) return;
       var self = this;
       function upd() {
         var all = speechSynthesis.getVoices() || [];
-        self.list = all.filter(function (v) { return /^ru/i.test(v.lang); });
+        self.list = all.filter(function (v) { return /^ru/i.test(v.lang); }).sort(function (a, b) {
+          return self.scoreVoice(b) - self.scoreVoice(a);
+        });
         self.choose();
       }
       upd();
@@ -36,48 +59,107 @@
     },
     choose: function () {
       var want = Q.DB().settings.voice, L = this.list, v = null;
+      this.localFallback = L.filter(function (x) { return x.localService; })[0] || L[0] || null;
       if (want) v = L.filter(function (x) { return x.name === want; })[0];
-      if (!v) v = L.filter(function (x) { return x.localService && /irina|svetlana|milena|dariya|anna|katya|female/i.test(x.name); })[0];
-      if (!v) v = L.filter(function (x) { return x.localService; })[0];
-      if (!v) v = L[0] || null;
+      if (!v) {
+        var online = typeof navigator === 'undefined' || navigator.onLine !== false;
+        if (online) v = L[0] || null;
+        if (!v || (!online && !v.localService)) v = this.localFallback;
+      }
       this.voice = v;
     },
-    /* подготовка текста к чтению: заглавные слоги и слова читаются как слова, а не по буквам */
-    keepCaps: { 'РФ': 'эр эф', 'СССР': 'эс эс эс эр', 'МЧС': 'эм чэ эс', 'ПДД': 'пэ дэ дэ' },
-    fixes: [[/ − /g, ' минус '], [/ \+ /g, ' плюс '], [/ = /g, ' равно '], [/ × | · /g, ' умножить на '], [/ : /g, ' разделить на '], [/ > /g, ' больше, чем '], [/ < /g, ' меньше, чем '], [/_+/g, ' пропуск '], [/\?{1}(?=\s|$)/g, '?']],
+    /* подготовка текста к чтению: правильное произношение, интонационные паузы, знаки и термины */
+    keepCaps: { 'РФ': 'эр эф', 'СССР': 'эс эс эс эр', 'МЧС': 'эм чэ эс', 'ПДД': 'пэ дэ дэ', 'ФГОС': 'фэ гэ о эс' },
+    fixes: [
+      [/\s[−–-]\s/g, ' минус '],
+      [/\s\+\s/g, ' плюс '],
+      [/\s=\s/g, ' равно '],
+      [/\s[×·]\s/g, ' умножить на '],
+      [/\s:\s(?=\d)/g, ' разделить на '],
+      [/\s≥\s/g, ' больше или равно '],
+      [/\s≤\s/g, ' меньше или равно '],
+      [/\s>\s/g, ' больше, чем '],
+      [/\s<\s/g, ' меньше, чем '],
+      [/\[([а-яё])\]/gi, 'звук $1'],
+      [/(\d)\s*см(?![а-яё])/gi, '$1 сантиметров'],
+      [/(\d)\s*дм(?![а-яё])/gi, '$1 дециметров'],
+      [/(\d)\s*мм(?![а-яё])/gi, '$1 миллиметров'],
+      [/(\d)\s*км(?![а-яё])/gi, '$1 километров'],
+      [/(\d)\s*кг(?![а-яё])/gi, '$1 килограммов'],
+      [/(\d)\s*мин\.?(?![а-яё])/gi, '$1 минут'],
+      [/(\d)\s*руб\.?(?![а-яё])/gi, '$1 рублей'],
+      [/\bи т\.\s*д\./gi, 'и так далее'],
+      [/\bт\.\s*е\./gi, 'то есть'],
+      [/\bкл\.(?=\s|$)/gi, 'класс'],
+      [/_+/g, ' пропуск '],
+      [/\?{1}(?=\s|$)/g, '?']
+    ],
     prep: function (text) {
       var self = this;
-      var t = stripTags(text).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, ' и ').replace(/«|»|"/g, '').replace(/—|–/g, ',').replace(/́/g, '');
+      var t = stripTags(text)
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, ' и ')
+        .replace(/[«»"]/g, '').replace(/—/g, ', ').replace(/…/g, '. ').replace(/́/g, '');
       t = t.replace(/[А-ЯЁ]{2,}/g, function (w) { return self.keepCaps[w] || w.toLowerCase(); });
       this.fixes.forEach(function (f) { t = t.replace(f[0], f[1]); });
-      return t.replace(/\s+/g, ' ').trim();
+      return t.replace(/\s+([,.!?;:])/g, '$1').replace(/\s+/g, ' ').trim();
     },
     say: function (text, onend) {
       if (!this.ok || !text) { if (onend) onend(); return; }
+      if (!this.voice && this.list.length) this.choose();
       var self = this, my = ++this.seq;
+      if (this._timer) { clearTimeout(this._timer); this._timer = null; }
       try {
         speechSynthesis.cancel();
         var t = this.prep(text);
-        // длинный текст читаем по предложениям — так голос не обрывается
-        var parts = (t.match(/[^.!?…]+[.!?…]*/g) || [t]).map(function (x) { return x.trim(); }).filter(Boolean);
+        // делим на естественные фразы с лёгкой паузой между предложениями для спокойной интонации
+        var parts = (t.match(/[^.!?]+[.!?]*/g) || [t]).map(function (x) { return x.trim(); }).filter(Boolean);
         var chunks = [], cur = '';
-        parts.forEach(function (p) { if ((cur + ' ' + p).length > 180 && cur) { chunks.push(cur); cur = p; } else cur = cur ? cur + ' ' + p : p; });
+        parts.forEach(function (p) {
+          if ((cur + ' ' + p).length > 155 && cur) { chunks.push(cur); cur = p; }
+          else cur = cur ? cur + ' ' + p : p;
+        });
         if (cur) chunks.push(cur);
         var i = 0;
-        (function next() {
+        function speakChunk(chunk, useFallback) {
           if (my !== self.seq) return;
-          if (i >= chunks.length) { self.speaking = false; document.body.classList.remove('talking'); if (onend) onend(); return; }
-          var u = new SpeechSynthesisUtterance(chunks[i++]);
-          u.lang = 'ru-RU'; if (self.voice) u.voice = self.voice;
-          u.rate = Q.DB().settings.rate || 0.9; u.pitch = 1.05;
+          var S = Q.DB().settings;
+          var u = new SpeechSynthesisUtterance(chunk);
+          var chosen = useFallback ? self.localFallback : self.voice;
+          u.lang = 'ru-RU';
+          if (chosen) u.voice = chosen;
+          u.rate = S.rate || 0.92;
+          u.pitch = S.pitch || 0.98;
+          u.volume = 1;
           u.onstart = function () { self.speaking = true; document.body.classList.add('talking'); };
-          u.onend = next; u.onerror = function () { self.speaking = false; document.body.classList.remove('talking'); if (my === self.seq && onend) onend(); };
+          u.onend = function () {
+            if (my !== self.seq) return;
+            if (i >= chunks.length) { self.speaking = false; document.body.classList.remove('talking'); if (onend) onend(); return; }
+            self._timer = setTimeout(function () { speakChunk(chunks[i++], false); }, 130);
+          };
+          u.onerror = function () {
+            if (my !== self.seq) return;
+            if (!useFallback && self.localFallback && self.localFallback !== chosen) {
+              speakChunk(chunk, true);
+              return;
+            }
+            self.speaking = false; document.body.classList.remove('talking');
+            if (onend) onend();
+          };
           speechSynthesis.speak(u);
-        })();
+        }
+        if (chunks.length) speakChunk(chunks[i++], false);
+        else if (onend) onend();
       } catch (e) { if (onend) onend(); }
     },
     seq: 0,
-    stop: function () { this.seq++; if (this.ok) try { speechSynthesis.cancel(); } catch (e) { } document.body.classList.remove('talking'); }
+    _timer: null,
+    stop: function () {
+      this.seq++;
+      if (this._timer) { clearTimeout(this._timer); this._timer = null; }
+      if (this.ok) try { speechSynthesis.cancel(); } catch (e) { }
+      this.speaking = false;
+      document.body.classList.remove('talking');
+    }
   };
   var LETTER_NAME = { 'А': 'а', 'Б': 'бэ', 'В': 'вэ', 'Г': 'гэ', 'Д': 'дэ', 'Е': 'е', 'Ё': 'ё', 'Ж': 'жэ', 'З': 'зэ', 'И': 'и', 'Й': 'и краткое', 'К': 'ка', 'Л': 'эль', 'М': 'эм', 'Н': 'эн', 'О': 'о', 'П': 'пэ', 'Р': 'эр', 'С': 'эс', 'Т': 'тэ', 'У': 'у', 'Ф': 'эф', 'Х': 'ха', 'Ц': 'цэ', 'Ч': 'че', 'Ш': 'ша', 'Щ': 'ща', 'Ъ': 'твёрдый знак', 'Ы': 'ы', 'Ь': 'мягкий знак', 'Э': 'э', 'Ю': 'ю', 'Я': 'я' };
   Q.letterName = function (L) { return LETTER_NAME[String(L).toUpperCase()] || String(L).toLowerCase(); };

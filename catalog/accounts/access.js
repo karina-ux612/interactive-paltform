@@ -5,8 +5,20 @@
   function input(form, title, type, auto, min) {
     const label = el('label', title), field = el('input');
     field.type = type; field.autocomplete = auto; field.required = true;
-    field.minLength = min; field.maxLength = type === 'password' ? 128 : 32;
-    label.append(field); form.append(label);
+    field.minLength = min; field.maxLength = type === 'password' ? 128 : 64;
+    if (type === 'password') {
+      const wrap = el('div'); wrap.className = 'pw-wrap';
+      const eye = el('button', 'Показать'); eye.type = 'button'; eye.className = 'pw-toggle';
+      eye.onclick = () => {
+        const show = field.type === 'password';
+        field.type = show ? 'text' : 'password';
+        eye.textContent = show ? 'Скрыть' : 'Показать';
+      };
+      wrap.append(field, eye); label.append(wrap);
+    } else {
+      label.append(field);
+    }
+    form.append(label);
     return field;
   }
   function panel() {
@@ -19,7 +31,7 @@
     const box = panel();
     box.append(el('p', 'Учебная платформа'), el('h1', setup ? 'Настроить класс' : teacherPage ? 'Вход для учителя' : 'Вход в курсы'));
     box.append(el('p', setup ? 'Первую настройку выполняет учитель на этом компьютере. Задайте своё имя и пароль. В кабинете вы сможете добавить других учителей и учеников.' :
-      teacherPage ? 'Выберите своё имя и введите пароль.' : 'Введите имя и пароль, которые выдал учитель.'));
+      teacherPage ? 'Выберите своё имя и введите пароль.' : 'Введите фамилию и имя (логин) и пароль, которые выдал учитель. Если учитель настроил вход по ФИО — введите фамилию и имя в оба поля.'));
     const form = el('form');
     let name;
     if (teacherPage && !setup) {
@@ -28,10 +40,11 @@
       for (const u of accounts.read().users.filter(u => accounts.isTeacher(u) && !u.disabled)) name.add(new Option(u.name, u.name));
       form.append(label, name);
     } else {
-      name = input(form, setup ? 'Имя учителя' : 'Имя', 'text', 'username', 1);
+      name = input(form, setup ? 'Имя учителя' : 'Фамилия и имя (логин)', 'text', 'username', 1);
+      if (!setup) name.placeholder = 'Например: Алина Некрасова';
     }
     if (setup) name.value = 'Учитель';
-    const pw = input(form, setup ? 'Пароль учителя (от 10 символов)' : 'Пароль', 'password', setup ? 'new-password' : 'current-password', setup ? 10 : 1);
+    const pw = input(form, setup ? 'Пароль учителя (от 10 символов)' : (teacherPage ? 'Пароль' : 'Пароль (или фамилия и имя)'), 'password', setup ? 'new-password' : 'current-password', setup ? 10 : 1);
     const confirmation = setup ? input(form, 'Повторите пароль', 'password', 'new-password', 10) : null;
     const feedback = el('p'); feedback.setAttribute('role', 'status');
     const submit = el('button', setup ? 'Создать класс' : 'Войти');

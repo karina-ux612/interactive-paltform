@@ -5,7 +5,7 @@
   var plainKey = 'eduquest_' + P.id;
   var key = typeof Classroom === 'undefined' ? plainKey : Classroom.dataKey(plainKey), backupKey = key + '_backups', activeKey = key + '_active';
   var storageOk = true, lastAuto = 0;
-  var settingsDefaults = Object.assign({ autoSpeak: P.autoSpeak !== false, sound: true, rate: 0.9, voice: '', unlockAll: false }, P.settings);
+  var settingsDefaults = Object.assign({ autoSpeak: P.autoSpeak !== false, sound: true, rate: 0.92, pitch: 0.98, voice: '', voicePreset: 'calm', unlockAll: false }, P.settings);
   var profileDefaults = Object.assign({ grade: 1, level: 2, avatar: 'kot', look: { skin: 'sk2', hair: 'h1', hairc: 'hc1', outfit: 'o1', acc: '', bg: 'b1' } }, P.profileDefaults);
   var records = ['awarded', 'owned', 'look', 'lessons', 'medals', 'collection', 'diag'];
   var numbers = ['stars', 'spent', 'level', 'created', 'streak', 'bestStreak', 'persist'];
@@ -38,7 +38,7 @@
     if (records.some(function (name) { return p[name] != null && !record(p[name]); })) return false;
     if (p.look && Object.values(p.look).some(function (value) { return typeof value !== 'string'; })) return false;
     function validResult(r) {
-      return record(r) && numericFields(r, ['n', 'ft', 'e', 'h', 't', 'ex', 'analog', 'when', 'wpm', 'readSec', 'words'])
+      return record(r) && numericFields(r, ['n', 'ft', 'e', 'h', 't', 'ex', 'analog', 'masteryRounds', 'when', 'wpm', 'readSec', 'words'])
         && (r.wrongs == null || Array.isArray(r.wrongs));
     }
     function validLesson(l) {
@@ -61,7 +61,7 @@
     for (var name of Object.keys(settingsDefaults)) {
       if (!data.settings || !Object.hasOwn(data.settings, name)) continue;
       var value = data.settings[name];
-      if (typeof value !== typeof settingsDefaults[name] || (name === 'rate' && (!Number.isFinite(value) || value <= 0))) return null;
+      if (typeof value !== typeof settingsDefaults[name] || ((name === 'rate' || name === 'pitch') && (!Number.isFinite(value) || value <= 0))) return null;
       settings[name] = value;
     }
     return { v: 2, profiles: copy(data.profiles).map(fixProfile), cur: data.cur || null, settings: settings, migrated: data.migrated };

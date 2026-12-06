@@ -72,7 +72,7 @@
     renderProg();
     renderStep(S[pos], pos);
   }
-  function clearStepTimers() { if (!R) return; var ex = $('.excard', Q.stage()); if (ex) ex.remove(); R.override = null; R.timers.forEach(clearTimeout); R.intervals.forEach(clearInterval); R.timers = []; R.intervals = []; R.onKey = null; R.hintFn = null; Q.Voice.stop(); var hp = $('.helper-pop', Q.stage()); if (hp) hp.remove(); var nb = $('.nextbar', Q.stage()); if (nb) nb.remove(); }
+  function clearStepTimers() { if (!R) return; var ex = $('.excard', Q.stage()); if (ex) ex.remove(); var rb = $('.rule-banner', Q.stage()); if (rb) rb.remove(); R.override = null; R.mastery = null; R._lastDrillKey = null; R.timers.forEach(clearTimeout); R.intervals.forEach(clearInterval); R.timers = []; R.intervals = []; R.onKey = null; R.hintFn = null; Q.Voice.stop(); var hp = $('.helper-pop', Q.stage()); if (hp) hp.remove(); var nb = $('.nextbar', Q.stage()); if (nb) nb.remove(); }
   Q.later = function (fn, ms) { if (!R) return; var t = setTimeout(function () { if (R) fn(); }, ms * (window.__FAST || 1)); R.timers.push(t); return t; };
   Q.every = function (fn, ms) { if (!R) return; var t = setInterval(fn, ms); R.intervals.push(t); return t; };
 
@@ -183,6 +183,14 @@
     }
     task = el('<div class="task"></div>');
     wrap.appendChild(task);
+    if (R.mastery && R.mastery.active) {
+      var mDots = '';
+      for (var md = 0; md < R.mastery.target; md++) mDots += '<i class="' + (md < R.mastery.streak ? 'done' : md === R.mastery.streak ? 'cur' : '') + '"></i>';
+      var leftNeed = Math.max(1, R.mastery.target - R.mastery.streak);
+      var pill = el('<div class="mastery-pill"><span class="mp-ico">🎯</span><span class="mp-txt">Закрепляем правило: ещё <b>' + leftNeed + '</b> ' + (leftNeed === 1 ? 'верный ответ' : 'верных ответа') + ' без ошибок</span><span class="mp-dots">' + mDots + '</span><button class="mp-rule" type="button">📖 Правило</button></div>');
+      $('.mp-rule', pill).onclick = function () { Q.SFX.play('tick'); showExample(true); };
+      task.appendChild(pill);
+    }
     if (rounds.length > 1) {
       var rd = '<div class="rounds">'; for (var i = 0; i < rounds.length; i++) rd += '<i class="' + (i < R.roundIdx ? 'done' : i === R.roundIdx ? 'cur' : '') + '"></i>'; rd += '</div>';
       task.appendChild(el(rd));
@@ -215,12 +223,100 @@
   }
   Q.react = react;
 
+  function getFgosRule() {
+    if (window.FGOS_RULES && typeof window.FGOS_RULES.forStep === 'function') {
+      return window.FGOS_RULES.forStep(R.L, R.step, R.m);
+    }
+    return {
+      title: (R.L && R.L.title) || 'Правило урока',
+      standard: 'ФГОС НОО · Учебное правило',
+      rule: (R.m && (R.m.simple || R.m.hint)) || 'Внимательно прочитай задание и проверь ответ.',
+      steps: ['Прочитай условие задания спокойно и внимательно.', 'Примени правило урока.', 'Проверь выбранный ответ.'],
+      example: ''
+    };
+  }
+  function sameRoundData(a, b) {
+    if (!a || !b) return false;
+    return JSON.stringify([a.sample, a.options, a.answer, a.text, a.say, a._drillKey]) === JSON.stringify([b.sample, b.options, b.answer, b.text, b.say, b._drillKey]);
+  }
+  function pickSimilarRound(curM) {
+    if (!R) return null;
+    var s = R.step;
+    if (s.gen) {
+      var lv = R.p.level || 2, nr = s.gen(lv, 99), g = 0;
+      while (g++ < 20 && sameRoundData(nr, curM)) nr = s.gen(lv, 99);
+      return nr;
+    }
+    if (curM && curM.analog) {
+      var list = [].concat(curM.analog);
+      R.anIdx = ((R.anIdx || 0) + 1) % list.length;
+      return list[R.anIdx];
+    }
+    var rr = roundsOf(s);
+    if (rr.length > 1 && rr[0]) {
+      var cand = rr.filter(function (x, i) { return !sameRoundData(x, curM) && i !== R.roundIdx; });
+      if (!cand.length) cand = rr.filter(function (x) { return !sameRoundData(x, curM); });
+      if (cand.length) return cand[Math.floor(Math.random() * cand.length)];
+    }
+    if (window.FGOS_RULES && typeof window.FGOS_RULES.makeAnalog === 'function') {
+      var drill = window.FGOS_RULES.makeAnalog(R.L, s, curM, R.p.level || 2, R._lastDrillKey);
+      if (drill) { R._lastDrillKey = drill._drillKey || null; return drill; }
+    }
+    return null;
+  }
+  function showInlineRuleBanner(rule, hintMsg) {
+    if (!R || !R.ui || !R.ui.wrap) return;
+    var task = $('.task', R.ui.wrap);
+    if (!task) return;
+    var old = $('.rule-banner', task); if (old) old.remove();
+    var b = el('<div class="rule-banner"><div class="rb-body"><div class="rb-tag">📘 Правило по учебнику (ФГОС)</div><div class="rb-txt">' + esc(rule.rule) + (hintMsg ? ' <span class="rb-hint">' + hintMsg + '</span>' : '') + '</div></div><button class="rb-btn" type="button">📖 Подробный разбор</button></div>');
+    $('.rb-btn', b).onclick = function () { Q.SFX.play('tick'); b.remove(); showExample(true); };
+    task.appendChild(b);
+  }
+
   function roundOk(target, msg) {
     if (!R || R.cur.roundDone) return;
     R.cur.roundDone = true;
+    var rb = $('.rule-banner', Q.stage()); if (rb) rb.remove();
     var clean = R.rerr === 0 && !R.cur.hintedRound;
     R.cur.n++; if (clean) { R.cur.ft++; R.p.streak = (R.p.streak || 0) + 1; R.p.bestStreak = Math.max(R.p.bestStreak || 0, R.p.streak); } else R.p.streak = 0;
     Q.SFX.play('ok'); if (target) Q.sparkle(target);
+
+    /* Режим закрепления правила (Mastery Loop): пока ребёнок не даст 2 верных ответа подряд без ошибок */
+    if (R.mastery && R.mastery.active && !R.cur.info && !R.cur.diag) {
+      R.mastery.practiced++;
+      R.cur.masteryRounds = (R.cur.masteryRounds || 0) + 1;
+      if (clean) R.mastery.streak++;
+      else R.mastery.streak = 0;
+
+      if (R.mastery.streak < R.mastery.target) {
+        var left = R.mastery.target - R.mastery.streak;
+        var nextSim = pickSimilarRound(R.m);
+        var praiseText = clean
+          ? 'Молодец! Верно! Давай решим ещё ' + (left === 1 ? 'одно похожее задание' : left + ' похожих задания') + ', чтобы правило точно запомнилось.'
+          : 'Верно! А теперь попробуй решить похожее задание самостоятельно, без ошибок.';
+        react('ok', praiseText);
+        Q.later(function () {
+          R.cur.roundDone = false;
+          R.override = nextSim;
+          R.cur.analog = (R.cur.analog || 0) + 1;
+          renderRound();
+        }, Math.max(R.m.okDelay || 1300, 1500));
+        return;
+      } else {
+        R.mastery = null;
+        R.cur.mastered = true;
+        react('ok', 'Отлично! Правило полностью освоено — похожие задания решены без ошибок!');
+        var roundsDone = roundsOf(R.step);
+        Q.later(function () {
+          R.cur.roundDone = false; R.override = null;
+          if (R.roundIdx < roundsDone.length - 1) { R.roundIdx++; renderRound(); }
+          else stepComplete();
+        }, Math.max(R.m.okDelay || 1300, 1700));
+        return;
+      }
+    }
+
     react('ok', msg || u.pick(P.praise));
     var rounds = roundsOf(R.step);
     Q.later(function () {
@@ -229,25 +325,39 @@
       else stepComplete();
     }, R.m.okDelay || 1300);
   }
+
   function roundBad(target, msg, wrongVal) {
     if (!R) return;
     R.rerr++; R.cur.e++; R.p.streak = 0;
     if (wrongVal != null && R.cur.wrongs.length < 12) R.cur.wrongs.push(String(wrongVal));
     Q.SFX.play('bad');
     if (target) { target.classList.remove('wrongtry'); void target.offsetWidth; target.classList.add('wrongtry'); }
+
+    /* Активируем режим закрепления правила при любой ошибке в учебном задании */
+    if (!R.cur.info && !R.cur.diag) {
+      if (!R.mastery) R.mastery = { active: true, streak: 0, target: 2, practiced: 0 };
+      else R.mastery.streak = 0;
+    }
+
     var tries = R.rerr;
+    var rule = getFgosRule();
     var text;
-    if (tries === 1) text = msg || u.pick(P.oops);
-    else if (tries === 2) text = (msg ? msg + ' ' : '') + (R.m.hint || P.defaultHint || 'Посмотри на подсказку.');
-    else if (tries === 3) text = 'Давай разберёмся проще. ' + (R.m.simple || R.m.hint || 'Прочитай задание ещё раз медленно и посмотри, что подсвечено.');
-    else text = msg || 'Посмотри, как это решается.';
-    react('bad', text);
+    if (tries === 1) {
+      var hintPart = R.m.hint || rule.steps[0] || 'Посмотри на правило ниже.';
+      text = (msg ? msg + ' ' : 'Не спеши, давай разберёмся по правилу. ') + hintPart;
+      react('bad', text);
+      showInlineRuleBanner(rule, R.m.hint || '');
+      if (R.hintFn) { R.hintLevel++; try { R.hintFn(1); } catch (e) { } }
+    } else {
+      text = 'Давай спокойно разберём это правило по учебнику (ФГОС) и потренируемся на похожих заданиях.';
+      react('bad', text, false);
+      if (R.hintFn) { R.hintLevel++; try { R.hintFn(2); } catch (e) { } }
+      if (!R.exShown) { R.exShown = true; Q.later(function () { showExample(false); }, 450); }
+    }
     R.ui.hint.classList.add('glow');
-    if (tries >= 2 && R.hintFn) { R.hintLevel++; try { R.hintFn(tries >= 3 ? 2 : 1); } catch (e) { } }
-    if (tries >= 4 && !R.exShown) { R.exShown = true; Q.later(showExample, 900); }
-    Q.later(function () { if (R && !R.cur.roundDone) { setGuide(guideName(R.step), 'happy'); } }, 1800);
+    Q.later(function () { if (R && !R.cur.roundDone) { setGuide(guideName(R.step), 'happy'); } }, 2200);
   }
-  /* разбор с образцом и похожее задание вместо пропуска */
+  /* структурированный разбор правила по ФГОС + переход к похожим заданиям */
   function answerText(m) {
     try {
       if (m.answer != null) return [].concat(m.answer)[0];
@@ -256,26 +366,63 @@
     } catch (e) { }
     return '';
   }
-  function showExample() {
+  function showExample(manual) {
     if (!R || R.cur.roundDone) return;
-    var m = R.m; R.cur.ex = (R.cur.ex || 0) + 1;
-    if (R.hintFn) { try { R.hintFn(2); } catch (e) { } }
+    var m = R.m;
+    if (!manual) R.cur.ex = (R.cur.ex || 0) + 1;
+    if (!R.cur.info && !R.cur.diag && !manual) {
+      if (!R.mastery) R.mastery = { active: true, streak: 0, target: 2, practiced: 0 };
+      else R.mastery.streak = 0;
+    }
+    if (R.hintFn && !manual) { try { R.hintFn(2); } catch (e) { } }
+    var rule = getFgosRule();
     var at = answerText(m);
-    var body = m.explain || (at ? 'Правильный ответ: <b>' + esc(at) + '</b>. Посмотри на него и запомни, как он получился.' : 'Посмотри: правильный ответ подсвечен.');
+    var taskExplain = m.explain || (at ? 'Правильный ответ в этом задании: <b>' + esc(at) + '</b>.' : 'Посмотри: верное решение подсвечено.');
+    var stepsHtml = (rule.steps || []).slice(0, 3).map(function (st, idx) {
+      return '<li><span>' + (idx + 1) + '</span><div>' + esc(st) + '</div></li>';
+    }).join('');
     var old = $('.excard', Q.stage()); if (old) old.remove();
-    var hasAnalog = !!(R.step.gen || m.analog || (R.step.rounds && R.step.rounds.length > 1));
-    var card = el('<div class="excard"><div class="exch">' + ART.char(P.helper, 'think') + '</div><div class="exbody"><div class="exh">' + ART.icon('lamp') + 'Разбор с образцом</div><div class="ext">' + body + '</div><button class="btn green">' + (hasAnalog ? 'Понятно! Решу похожее' : 'Понятно! Попробую сам') + ' ' + ART.icon('next') + '</button></div></div>');
+    var nextSim = pickSimilarRound(m);
+    var ctaLabel = manual
+      ? 'Понятно! Вернуться к заданию'
+      : (nextSim ? 'Понятно! Закреплю на похожем задании' : 'Понятно! Попробую решить сам');
+    var card = el(
+      '<div class="excard fgos-card">' +
+        '<div class="exch">' + ART.char(P.helper, 'think') + '</div>' +
+        '<div class="exbody">' +
+          '<div class="exhead">' +
+            '<span class="fgos-badge">' + esc(rule.standard || 'ФГОС НОО') + '</span>' +
+            '<div class="exh">' + ART.icon('lamp') + esc(rule.title || 'Разбор правила') + '</div>' +
+          '</div>' +
+          '<div class="fgos-grid">' +
+            '<div class="fgos-box rule-box"><div class="fb-lbl">📘 Правило из учебника</div><div class="fb-txt">' + esc(rule.rule) + '</div></div>' +
+            (stepsHtml ? '<div class="fgos-box steps-box"><div class="fb-lbl">🧭 Как рассуждать по шагам</div><ol class="fgos-steps">' + stepsHtml + '</ol></div>' : '') +
+          '</div>' +
+          '<div class="fgos-explain"><div class="fb-lbl">💡 Разбор этого задания</div><div class="ext">' + taskExplain + (rule.example ? ' <span class="fgos-ex-sample">Образец: ' + rule.example + '</span>' : '') + '</div></div>' +
+          '<div class="fgos-actions">' +
+            '<button class="btn green ex-go" type="button">' + ctaLabel + ' ' + ART.icon('next') + '</button>' +
+            '<button class="btn white ex-say" type="button">' + ART.icon('speaker') + 'Послушать правило</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
     Q.stage().appendChild(card);
-    Q.Voice.say('Разбор с образцом. ' + u.stripTags(body));
-    $('button', card).onclick = function () {
+    var voiceScript = 'Разбор правила: ' + rule.title + '. ' + rule.rule + ' ' +
+      (rule.steps && rule.steps.length ? 'Как рассуждать: ' + rule.steps.map(function (st, i) { return 'Шаг ' + (i + 1) + ': ' + st; }).join(' ') + ' ' : '') +
+      u.stripTags(taskExplain) + (manual ? '' : ' А теперь давай закрепим правило на похожих заданиях.');
+    Q.Voice.say(voiceScript);
+    $('.ex-say', card).onclick = function () { Q.SFX.play('tick'); Q.Voice.say(voiceScript); };
+    $('.ex-go', card).onclick = function () {
       Q.SFX.play('tick'); card.remove(); Q.Voice.stop();
       if (!R) return;
-      if (R.step.gen) { var lv = R.p.level || 2, nr = R.step.gen(lv, 99); var g = 0; while (g++ < 20 && JSON.stringify([nr.sample, nr.options, nr.answer, nr.text, nr.say]) === JSON.stringify([m.sample, m.options, m.answer, m.text, m.say])) nr = R.step.gen(lv, 99); R.override = nr; }
-      else if (m.analog) { var list = [].concat(m.analog); R.anIdx = ((R.anIdx || 0) + 1) % list.length; R.override = list[R.anIdx]; }
-      else { var rr = roundsOf(R.step); if (rr.length > 1 && rr[0]) { var cand = rr.filter(function (x, i) { return i !== R.roundIdx; }); R.override = cand[Math.floor(Math.random() * cand.length)]; } else R.override = null; }
+      if (manual) return;
+      R.override = nextSim;
       R.cur.analog = (R.cur.analog || 0) + 1;
+      R.exShown = false;
       renderRound();
-      react('happy', R.override ? 'А теперь похожее задание. Реши сам!' : 'Теперь сделай сам — так, как в разборе.');
+      react('happy', R.override
+        ? 'А теперь похожее задание по этому же правилу. Реши его без ошибок!'
+        : 'Теперь выполни задание самостоятельно, опираясь на правило.');
     };
   }
   function diagAnswer(correct, item) {
