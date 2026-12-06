@@ -20,9 +20,21 @@
   function fmtMin(sec) { sec = Math.round(sec || 0); var m = Math.floor(sec / 60), s = sec % 60; return m + ' мин ' + (s < 10 ? '0' : '') + s + ' с'; }
   Q.u = { el: el, $: $, $$: $$, esc: esc, shuffle: shuffle, pick: pick, norm: norm, stripTags: stripTags };
 
-  /* ================= голос (нейросетевой приоритет + спокойная интонация + офлайн-резерв) ================= */
+  /* ================= голос (встроенная нейросеть Брайан + запасной синтезатор) ================= */
+  function fnv1a(s) {
+    var h = 2166136261 >>> 0;
+    for (var i = 0; i < s.length; i++) {
+      h ^= s.charCodeAt(i);
+      h = Math.imul(h, 16777619) >>> 0;
+    }
+    return h.toString(16).padStart(8, '0');
+  }
   var Voice = Q.Voice = {
-    ok: 'speechSynthesis' in window, list: [], voice: null, localFallback: null, speaking: false,
+    ok: true, synthOk: 'speechSynthesis' in window, list: [], voice: null, localFallback: null, speaking: false, audio: null,
+    packEnabled: function () {
+      var want = Q.DB().settings.voice || '';
+      return !!(window.VOICE_PACK && window.VOICE_PACK.map && (!want || want === 'brian'));
+    },
     scoreVoice: function (v) {
       var n = (v && v.name || '').toLowerCase();
       var score = 300;
@@ -45,7 +57,7 @@
       return /natural|neural|online|google|yandex|alisa|enhanced|premium/.test(n) || !v.localService;
     },
     init: function () {
-      if (!this.ok) return;
+      if (!this.synthOk) return;
       var self = this;
       function upd() {
         var all = speechSynthesis.getVoices() || [];
@@ -60,7 +72,7 @@
     choose: function () {
       var want = Q.DB().settings.voice, L = this.list, v = null;
       this.localFallback = L.filter(function (x) { return x.localService; })[0] || L[0] || null;
-      if (want) v = L.filter(function (x) { return x.name === want; })[0];
+      if (want && want !== 'brian') v = L.filter(function (x) { return x.name === want; })[0];
       if (!v) {
         var online = typeof navigator === 'undefined' || navigator.onLine !== false;
         if (online) v = L[0] || null;
@@ -104,14 +116,14 @@
       return t.replace(/\s+([,.!?;:])/g, '$1').replace(/\s+/g, ' ').trim();
     },
     say: function (text, onend) {
-      if (!this.ok || !text) { if (onend) onend(); return; }
+      if (!text) { if (onend) onend(); return; }
       if (!this.voice && this.list.length) this.choose();
       var self = this, my = ++this.seq;
       if (this._timer) { clearTimeout(this._timer); this._timer = null; }
+      if (this.audio) { try { this.audio.pause(); this.audio.src = ''; } catch (e) { } this.audio = null; }
+      if (this.synthOk) try { speechSynthesis.cancel(); } catch (e) { }
       try {
-        speechSynthesis.cancel();
         var t = this.prep(text);
-        // делим на естественные фразы с лёгкой паузой между предложениями для спокойной интонации
         var parts = (t.match(/[^.!?]+[.!?]*/g) || [t]).map(function (x) { return x.trim(); }).filter(Boolean);
         var chunks = [], cur = '';
         parts.forEach(function (p) {
@@ -120,8 +132,60 @@
         });
         if (cur) chunks.push(cur);
         var i = 0;
-        function speakChunk(chunk, useFallback) {
+        var usePack = this.packEnabled();
+        var pack = window.VOICE_PACK;
+
+        function finishAll() {
           if (my !== self.seq) return;
+          self.speaking = false;
+          self.audio = null;
+          document.body.classList.remove('talking');
+          if (onend) onend();
+        }
+        function nextChunk() {
+          if (my !== self.seq) return;
+          if (i >= chunks.length) { finishAll(); return; }
+          var chunk = chunks[i++];
+          if (usePack && pack && pack.map) {
+            var h = fnv1a(chunk);
+            if (pack.map[h]) {
+              playAudioFile(pack.base + h + '.mp3', chunk);
+              return;
+            }
+          }
+          speakSynth(chunk, false);
+        }
+        function playAudioFile(src, fallbackChunk) {
+          if (my !== self.seq) return;
+          var S = Q.DB().settings;
+          var a = new Audio(src);
+          var r = (S.rate || 0.92) / 0.92;
+          a.playbackRate = Math.max(0.75, Math.min(1.25, r));
+          self.audio = a;
+          a.onplay = function () { if (my === self.seq) { self.speaking = true; document.body.classList.add('talking'); } };
+          a.onended = function () {
+            if (my !== self.seq) return;
+            self.audio = null;
+            if (i >= chunks.length) { finishAll(); return; }
+            self._timer = setTimeout(nextChunk, 110);
+          };
+          a.onerror = function () {
+            if (my !== self.seq) return;
+            self.audio = null;
+            speakSynth(fallbackChunk, false);
+          };
+          var p = a.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(function () {
+              if (my !== self.seq) return;
+              self.audio = null;
+              speakSynth(fallbackChunk, false);
+            });
+          }
+        }
+        function speakSynth(chunk, useFallback) {
+          if (my !== self.seq) return;
+          if (!self.synthOk) { nextChunk(); return; }
           var S = Q.DB().settings;
           var u = new SpeechSynthesisUtterance(chunk);
           var chosen = useFallback ? self.localFallback : self.voice;
@@ -133,21 +197,20 @@
           u.onstart = function () { self.speaking = true; document.body.classList.add('talking'); };
           u.onend = function () {
             if (my !== self.seq) return;
-            if (i >= chunks.length) { self.speaking = false; document.body.classList.remove('talking'); if (onend) onend(); return; }
-            self._timer = setTimeout(function () { speakChunk(chunks[i++], false); }, 130);
+            if (i >= chunks.length) { finishAll(); return; }
+            self._timer = setTimeout(nextChunk, 130);
           };
           u.onerror = function () {
             if (my !== self.seq) return;
             if (!useFallback && self.localFallback && self.localFallback !== chosen) {
-              speakChunk(chunk, true);
+              speakSynth(chunk, true);
               return;
             }
-            self.speaking = false; document.body.classList.remove('talking');
-            if (onend) onend();
+            finishAll();
           };
           speechSynthesis.speak(u);
         }
-        if (chunks.length) speakChunk(chunks[i++], false);
+        if (chunks.length) nextChunk();
         else if (onend) onend();
       } catch (e) { if (onend) onend(); }
     },
@@ -156,7 +219,8 @@
     stop: function () {
       this.seq++;
       if (this._timer) { clearTimeout(this._timer); this._timer = null; }
-      if (this.ok) try { speechSynthesis.cancel(); } catch (e) { }
+      if (this.audio) { try { this.audio.pause(); this.audio.src = ''; } catch (e) { } this.audio = null; }
+      if (this.synthOk) try { speechSynthesis.cancel(); } catch (e) { }
       this.speaking = false;
       document.body.classList.remove('talking');
     }
