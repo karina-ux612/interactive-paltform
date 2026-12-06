@@ -27,7 +27,10 @@
     const oge = data('oge-prep:v1');
     const ogeDone = oge?.modules ? Object.values(oge.modules).filter(m => m?.done).length : 0;
     const ogePoints = oge?.points || 0;
-    return { passed, topics, ogeDone, ogePoints };
+    const prim = data('primary-classes:v1');
+    const primDone = prim?.lessons ? Object.values(prim.lessons).filter(l => l?.done).length : 0;
+    const primStars = prim?.stars || 0;
+    return { passed, topics, ogeDone, ogePoints, primDone, primStars };
   }
   function table(titles) {
     const table = el('table'), head = table.createTHead().insertRow();
@@ -161,8 +164,9 @@
     detail.append(inviteRow);
     try {
       const p = progress(selected);
+      const primInfo = el('p', `Начальные классы (чтение с нуля): пройдено уроков — ${p.primDone} из 6, звёзд — ${p.primStars}.`);
       const ogeInfo = el('p', `Подготовка к ОГЭ (9 класс): пройдено модулей — ${p.ogeDone} из 8, набрано баллов — ${p.ogePoints}.`);
-      detail.append(ogeInfo);
+      detail.append(primInfo, ogeInfo);
       const t = table(['Компьютерный курс','Шаги практикума','Вопросы теста']), body = t.createTBody();
       for (const topic of p.topics) {
         const row = body.insertRow();

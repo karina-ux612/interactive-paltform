@@ -23,6 +23,7 @@ await writeFile(join(output, 'teacher.html'), teacher.replace('apps/school-disco
 
 await cp(join(root, 'apps', 'computer-skills'), join(output, 'apps', 'computer-skills'), { recursive: true });
 await cp(join(root, 'apps', 'oge-prep'), join(output, 'apps', 'oge-prep'), { recursive: true });
+await cp(join(root, 'apps', 'primary-classes'), join(output, 'apps', 'primary-classes'), { recursive: true });
 await cp(join(root, 'apps', 'school-discoveries'), school, { recursive: true });
 await cp(join(root, 'packages', 'engine'), join(school, 'core'), { recursive: true });
 const entry = join(school, 'index.html');

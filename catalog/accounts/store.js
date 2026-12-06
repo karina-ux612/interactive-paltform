@@ -5,6 +5,7 @@ const Classroom = (() => {
   const rememberKey = rosterKey + ':remember';
   const COURSES = [
     { id: 'school-discoveries', title: 'Школа открытий', subtitle: '1–3 классы', path: 'apps/school-discoveries/' },
+    { id: 'primary-classes', title: 'Начальные классы', subtitle: 'Чтение с нуля · ФГОС НОО', path: 'apps/primary-classes/' },
     { id: 'computer-skills', title: 'Компьютерные курсы', subtitle: 'Word, Excel, PowerPoint, Scratch, ИИ', path: 'apps/computer-skills/' },
     { id: 'oge-prep', title: 'Подготовка к ОГЭ', subtitle: '9 класс · Математика и Обществознание', path: 'apps/oge-prep/' }
   ];
@@ -24,6 +25,7 @@ const Classroom = (() => {
   function courseFromPath(pathname) {
     const p = String(pathname || '');
     if (p.includes('/school-discoveries/') || p.includes('/Школа открытий')) return 'school-discoveries';
+    if (p.includes('/primary-classes/')) return 'primary-classes';
     if (p.includes('/computer-skills/')) return 'computer-skills';
     if (p.includes('/oge-prep/')) return 'oge-prep';
     return null;
@@ -312,7 +314,7 @@ const Classroom = (() => {
     const suffix = key.slice(rosterKey.length + 1);
     const end = suffix.indexOf(':');
     if (!ids.has(suffix.slice(0, end))) return false;
-    return /^(eduquest_platform(?:_backups)?|oge-prep:v1|computer-skills:(?:progress|workshop):v1:(?:word|excel|powerpoint|ai|scratch-move|scratch-score))$/.test(suffix.slice(end + 1));
+    return /^(eduquest_platform(?:_backups)?|oge-prep:v1|primary-classes:v1|computer-skills:(?:progress|workshop):v1:(?:word|excel|powerpoint|ai|scratch-move|scratch-score))$/.test(suffix.slice(end + 1));
   }
   async function exportClass(password) {
     const admin = teacher();

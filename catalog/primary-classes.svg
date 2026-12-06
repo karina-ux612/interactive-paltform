@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560">
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFF7E2"/>
+      <stop offset="55%" stop-color="#FFFDF7"/>
+      <stop offset="100%" stop-color="#E7F4FF"/>
+    </linearGradient>
+    <linearGradient id="sun" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#FFD166"/>
+      <stop offset="100%" stop-color="#FF9F1C"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="560" fill="url(#sky)"/>
+  <!-- Notebook lines background -->
+  <g stroke="#93C5FD" stroke-opacity="0.28" stroke-width="1.5">
+    <path d="M0 90 H900 M0 140 H900 M0 190 H900 M0 240 H900 M0 290 H900 M0 340 H900 M0 390 H900 M0 440 H900 M0 490 H900"/>
+  </g>
+  <line x1="78" y1="0" x2="78" y2="560" stroke="#F87171" stroke-opacity="0.45" stroke-width="2.5"/>
+
+  <!-- Sun & clouds -->
+  <circle cx="790" cy="96" r="56" fill="url(#sun)" opacity="0.92"/>
+  <g fill="#FFFFFF" opacity="0.9">
+    <ellipse cx="640" cy="92" rx="48" ry="22"/>
+    <ellipse cx="672" cy="84" rx="34" ry="20"/>
+    <ellipse cx="614" cy="98" rx="30" ry="16"/>
+  </g>
+
+  <!-- FGOS badge -->
+  <rect x="104" y="48" width="248" height="40" rx="20" fill="#2563EB"/>
+  <text x="228" y="74" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="16" font-weight="800">ФГОС НОО · УЧИМСЯ С НУЛЯ</text>
+
+  <!-- Title -->
+  <text x="104" y="156" fill="#1E293B" font-family="system-ui, sans-serif" font-size="56" font-weight="900" letter-spacing="-1">Начальные классы</text>
+  <text x="104" y="198" fill="#475569" font-family="system-ui, sans-serif" font-size="22" font-weight="600">Чтение по слогам, звуковые схемы и игры Азбуки</text>
+
+  <!-- Textbook sound scheme card: МА-МА -->
+  <g transform="translate(104, 240)">
+    <rect width="460" height="256" rx="28" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="3"/>
+    <text x="28" y="46" fill="#2563EB" font-family="system-ui, sans-serif" font-size="18" font-weight="800">ЗВУКОВАЯ СХЕМА (КАК В АЗБУКЕ)</text>
+
+    <!-- Syllable 1: МА (blue + red split square) -->
+    <g transform="translate(36, 74)">
+      <rect width="84" height="84" rx="14" fill="#2563EB"/>
+      <polygon points="84,0 84,84 0,84" fill="#EF4444"/>
+      <rect width="84" height="84" rx="14" fill="none" stroke="#1E293B" stroke-width="3"/>
+      <text x="42" y="122" text-anchor="middle" fill="#1E293B" font-family="system-ui, sans-serif" font-size="38" font-weight="900">МА</text>
+      <path d="M6 132 Q42 150 78 132" fill="none" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+      <!-- Stress mark -->
+      <line x1="56" y1="70" x2="68" y2="56" stroke="#1E293B" stroke-width="4.5" stroke-linecap="round"/>
+    </g>
+
+    <!-- Syllable divider -->
+    <line x1="142" y1="80" x2="142" y2="152" stroke="#94A3B8" stroke-width="3" stroke-dasharray="6 6"/>
+
+    <!-- Syllable 2: МА -->
+    <g transform="translate(164, 74)">
+      <rect width="84" height="84" rx="14" fill="#2563EB"/>
+      <polygon points="84,0 84,84 0,84" fill="#EF4444"/>
+      <rect width="84" height="84" rx="14" fill="none" stroke="#1E293B" stroke-width="3"/>
+      <text x="42" y="122" text-anchor="middle" fill="#1E293B" font-family="system-ui, sans-serif" font-size="38" font-weight="900">МА</text>
+      <path d="M6 132 Q42 150 78 132" fill="none" stroke="#2563EB" stroke-width="4" stroke-linecap="round"/>
+    </g>
+
+    <!-- Legend pills -->
+    <g transform="translate(278, 76)" font-family="system-ui, sans-serif" font-size="16" font-weight="700">
+      <rect y="0" width="24" height="24" rx="6" fill="#EF4444"/>
+      <text x="34" y="18" fill="#1E293B">Гласный</text>
+      <rect y="34" width="24" height="24" rx="6" fill="#2563EB"/>
+      <text x="34" y="52" fill="#1E293B">Твёрдый согл.</text>
+      <rect y="68" width="24" height="24" rx="6" fill="#16A34A"/>
+      <text x="34" y="86" fill="#1E293B">Мягкий согл.</text>
+    </g>
+  </g>
+
+  <!-- Friendly Owl Character (Совёнок Буквик) -->
+  <g transform="translate(610, 230)">
+    <ellipse cx="110" cy="248" rx="74" ry="16" fill="#CBD5E1" opacity="0.6"/>
+    <!-- Body -->
+    <ellipse cx="110" cy="156" rx="78" ry="88" fill="#8B5E3C"/>
+    <ellipse cx="110" cy="176" rx="54" ry="58" fill="#FDE68A"/>
+    <!-- Ears -->
+    <polygon points="48,88 38,44 78,72" fill="#734A2D"/>
+    <polygon points="172,88 182,44 142,72" fill="#734A2D"/>
+    <!-- Wings -->
+    <ellipse cx="34" cy="162" rx="22" ry="48" transform="rotate(14 34 162)" fill="#734A2D"/>
+    <ellipse cx="186" cy="162" rx="22" ry="48" transform="rotate(-14 186 162)" fill="#734A2D"/>
+    <!-- Eyes & glasses -->
+    <circle cx="80" cy="118" r="26" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+    <circle cx="140" cy="118" r="26" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+    <line x1="106" y1="118" x2="114" y2="118" stroke="#1E293B" stroke-width="4"/>
+    <circle cx="84" cy="118" r="11" fill="#1E293B"/>
+    <circle cx="136" cy="118" r="11" fill="#1E293B"/>
+    <circle cx="88" cy="113" r="4" fill="#FFFFFF"/>
+    <circle cx="140" cy="113" r="4" fill="#FFFFFF"/>
+    <!-- Beak -->
+    <polygon points="110,132 98,148 122,148" fill="#F59E0B"/>
+    <!-- Open ABC Book -->
+    <g transform="translate(56, 198)">
+      <path d="M0 10 Q27 0 54 10 L54 48 Q27 38 0 48 Z" fill="#EF4444"/>
+      <path d="M54 10 Q81 0 108 10 L108 48 Q81 38 54 48 Z" fill="#2563EB"/>
+      <text x="27" y="36" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="22" font-weight="900">А</text>
+      <text x="81" y="36" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="22" font-weight="900">Б</text>
+    </g>
+  </g>
+</svg>

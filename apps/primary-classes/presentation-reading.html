@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Презентация · Начальные классы: Учимся читать с нуля (ФГОС НОО)</title>
+  <style>
+    :root { --paper:#FFFBF2; --ink:#1E293B; --muted:#526075; --v:#E53935; --h:#2563EB; --s:#16A34A; --warm:#F59E0B; }
+    * { box-sizing: border-box; }
+    html, body { margin:0; height:100%; background:var(--paper); color:var(--ink); font-family:'Segoe UI',system-ui,sans-serif; overflow:hidden; }
+    body {
+      background-image: repeating-linear-gradient(transparent 0 46px, rgba(59,130,246,.12) 46px 47.5px);
+      display:flex; flex-direction:column;
+    }
+    .top { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 22px; background:#fff; border-bottom:2px solid #E2E8F0; }
+    .top a, .top button { text-decoration:none; color:var(--ink); font:800 14px/1 system-ui,sans-serif; padding:9px 14px; border-radius:10px; border:2px solid #CBD5E1; background:#F8FAFC; cursor:pointer; }
+    .pline { height:5px; background:#E2E8F0; }
+    .pline i { display:block; height:100%; background:linear-gradient(90deg, var(--h), var(--v)); transition:width .25s ease; }
+    .stage { flex:1; display:flex; align-items:center; justify-content:center; padding:clamp(14px,3vw,34px); overflow-y:auto; }
+    .slide {
+      display:none; width:min(1020px,100%); padding:clamp(24px,4vw,48px); border-radius:28px;
+      background:#fff; border:3px solid #BFDBFE; box-shadow:0 18px 46px rgba(37,99,235,.12);
+    }
+    .slide.on { display:block; }
+    .tag { display:inline-block; padding:6px 14px; border-radius:999px; background:#DBEAFE; color:#1D4ED8; font-size:13px; font-weight:850; text-transform:uppercase; }
+    h1 { margin:14px 0 10px; font-size:clamp(30px,4.6vw,50px); line-height:1.08; }
+    h2 { margin:12px 0 12px; font-size:clamp(26px,3.6vw,38px); line-height:1.12; }
+    .lead { font-size:19px; color:var(--muted); margin:0 0 18px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:16px; margin-top:16px; }
+    .card { padding:18px; border-radius:20px; background:#FFFBF2; border:2px solid #E2E8F0; }
+    .card h3 { margin:0 0 8px; font-size:19px; }
+    .card p, .card li { margin:0; font-size:16px; color:var(--muted); line-height:1.45; }
+    .card ul { margin:6px 0 0; padding-left:20px; }
+    .scheme { display:flex; gap:12px; justify-content:center; align-items:center; margin:14px 0; }
+    .sq { width:64px; height:64px; border-radius:14px; border:3px solid #1E293B; display:flex; align-items:center; justify-content:center; color:#fff; font-size:26px; font-weight:900; }
+    .sq.v { background:var(--v); } .sq.h { background:var(--h); } .sq.s { background:var(--s); }
+    .fusion { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-top:16px; }
+    .fusion button { padding:14px 22px; border-radius:16px; border:3px solid #1E293B; background:#EFF6FF; font-size:28px; font-weight:900; cursor:pointer; }
+    .fusion button:hover { background:#DBEAFE; transform:scale(1.06); }
+    .nav { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 22px; background:#fff; border-top:2px solid #E2E8F0; }
+    .nbtn { padding:11px 22px; border-radius:12px; border:0; background:var(--h); color:#fff; font:800 15px/1 system-ui,sans-serif; cursor:pointer; }
+    .nbtn:disabled { opacity:.35; }
+    .dots { display:flex; gap:8px; }
+    .dots button { width:12px; height:12px; border-radius:50%; border:0; background:#CBD5E1; cursor:pointer; padding:0; }
+    .dots button.on { background:var(--v); transform:scale(1.25); }
+    @media print { html,body{height:auto;overflow:visible;} .top,.nav,.pline{display:none!important;} .stage{display:block;padding:0;} .slide{display:block!important;page-break-after:always;box-shadow:none;margin-bottom:14px;} }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a href="index.html">← В раздел «Начальные классы»</a>
+    <strong id="cnt">Слайд 1 / 6</strong>
+    <div style="display:flex;gap:8px">
+      <button type="button" onclick="window.print()">Печать / PDF</button>
+      <button type="button" id="fs">На весь экран</button>
+    </div>
+  </header>
+  <div class="pline"><i id="pl" style="width:16.6%"></i></div>
+
+  <main class="stage">
+    <section class="slide on">
+      <span class="tag">ФГОС НОО · Учимся читать с нуля</span>
+      <h1>Звуки, цветовые схемы и <span style="color:var(--v)">слоги-слияния</span></h1>
+      <p class="lead">Методика обучения грамоте в 1 классе: идём от живого звука к букве, от слога-слияния — к уверенному чтению целых слов!</p>
+      <div class="grid">
+        <div class="card"><h3>1. Добукварный шаг</h3><p>Слушаем звуки в слове, хлопаем слоги, строим цветные схемы.</p></div>
+        <div class="card"><h3>2. Букварный шаг</h3><p>Узнаём буквы, соединяем согласный с гласным в слог-слияние.</p></div>
+        <div class="card"><h3>3. Первое чтение</h3><p>Читаем слова, ставим ударение и понимаем короткие рассказы.</p></div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Слайд 2 · Главное правило Азбуки</span>
+      <h2>Звук и буква — в чём разница?</h2>
+      <div class="grid">
+        <div class="card" style="border-color:var(--v)">
+          <h3>👂 ЗВУКИ</h3>
+          <p>Мы их <b>слышим и произносим</b>. Звуки бывают гласные (их можно петь!) и согласные (встречают губы, зубы или язык).</p>
+        </div>
+        <div class="card" style="border-color:var(--h)">
+          <h3>👀 БУКВЫ</h3>
+          <p>Мы их <b>видим и пишем</b>. Буква — это домик-значок, в котором живёт звук.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Слайд 3 · Цвета звуков по ФГОС</span>
+      <h2>Три главных цвета школьной «Азбуки»</h2>
+      <div class="grid">
+        <div class="card">
+          <div class="scheme"><div class="sq v">А</div></div>
+          <h3 style="text-align:center;color:var(--v)">Красный — гласный</h3>
+          <p style="text-align:center">Поётся свободно: А, О, У, Ы, И, Э, Е, Ё, Ю, Я.</p>
+        </div>
+        <div class="card">
+          <div class="scheme"><div class="sq h">М</div></div>
+          <h3 style="text-align:center;color:var(--h)">Синий — твёрдый согласный</h3>
+          <p style="text-align:center">Звучит строго и твёрдо: [м] в слове МАК, [к] в слове КОТ.</p>
+        </div>
+        <div class="card">
+          <div class="scheme"><div class="sq s">М'</div></div>
+          <h3 style="text-align:center;color:var(--s)">Зелёный — мягкий согласный</h3>
+          <p style="text-align:center">Звучит ласково и мягко: [м’] в слове МИР, [к’] в слове КИТ.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Слайд 4 · Интерактивный тренажёр слияния</span>
+      <h2>Слог-слияние: тянем согласный к гласному!</h2>
+      <p class="lead">Не называем буквы по отдельности («эм, а»), а сразу тянем первый звук ко второму: <b>ммма → МА</b>. Нажмите на любой слог, чтобы услышать его!</p>
+      <div class="fusion" id="fus">
+        <button type="button" data-say="ма">МА</button>
+        <button type="button" data-say="мо">МО</button>
+        <button type="button" data-say="лу">ЛУ</button>
+        <button type="button" data-say="но">НО</button>
+        <button type="button" data-say="ры">РЫ</button>
+        <button type="button" data-say="ми">МИ</button>
+        <button type="button" data-say="ли">ЛИ</button>
+        <button type="button" data-say="ра">РА</button>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Слайд 5 · Схема слова</span>
+      <h2>Строим схему слова МАК и слова КИТ</h2>
+      <div class="grid">
+        <div class="card">
+          <h3 style="text-align:center">Слово МАК</h3>
+          <div class="scheme"><div class="sq h">М</div><div class="sq v">А</div><div class="sq h">К</div></div>
+          <p style="text-align:center">М перед А — твёрдый (синий), А — гласный (красный), К — твёрдый (синий).</p>
+        </div>
+        <div class="card">
+          <h3 style="text-align:center">Слово КИТ</h3>
+          <div class="scheme"><div class="sq s">К</div><div class="sq v">И</div><div class="sq h">Т</div></div>
+          <p style="text-align:center">К перед И — мягкий (зелёный!), И — гласный (красный), Т — твёрдый (синий).</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="slide">
+      <span class="tag">Слайд 6 · Правило слогов</span>
+      <h2>Сколько гласных — столько слогов!</h2>
+      <div class="grid">
+        <div class="card"><h3>ДОМ — 1 слог</h3><p>Одна гласная буква <b>О</b> → 1 хлопок.</p></div>
+        <div class="card"><h3>ЛУ-НА — 2 слога</h3><p>Две гласные <b>У</b> и <b>А</b> → 2 хлопка.</p></div>
+        <div class="card"><h3>МА-ЛИ-НА — 3 слога</h3><p>Три гласные <b>А, И, А</b> → 3 хлопка.</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="nav">
+    <button type="button" class="nbtn" id="prev">← Назад</button>
+    <div class="dots" id="dots"></div>
+    <button type="button" class="nbtn" id="next">Вперёд →</button>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dots = document.getElementById('dots'), cnt = document.getElementById('cnt'), pl = document.getElementById('pl');
+    const prev = document.getElementById('prev'), next = document.getElementById('next');
+    let cur = 0;
+    slides.forEach((_, i) => { const b = document.createElement('button'); b.onclick = () => show(i); dots.appendChild(b); });
+    function show(i) {
+      cur = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, idx) => s.classList.toggle('on', idx === cur));
+      Array.from(dots.children).forEach((d, idx) => d.classList.toggle('on', idx === cur));
+      cnt.textContent = 'Слайд ' + (cur + 1) + ' / ' + slides.length;
+      pl.style.width = ((cur + 1) / slides.length * 100) + '%';
+      prev.disabled = cur === 0; next.disabled = cur === slides.length - 1;
+    }
+    prev.onclick = () => show(cur - 1); next.onclick = () => show(cur + 1);
+    document.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === ' ') show(cur + 1); else if (e.key === 'ArrowLeft') show(cur - 1); });
+    document.getElementById('fs').onclick = () => document.fullscreenElement ? document.exitFullscreen?.() : document.documentElement.requestFullscreen?.();
+    document.querySelectorAll('#fus button').forEach(b => {
+      b.onclick = () => {
+        if (!('speechSynthesis' in window)) return;
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(b.dataset.say);
+        u.lang = 'ru-RU'; u.rate = 0.85;
+        speechSynthesis.speak(u);
+      };
+    });
+    show(0);
+  </script>
+</body>
+</html>
