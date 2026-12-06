@@ -1,11 +1,25 @@
 /* Игровой движок блока «Начальные классы» (ФГОС НОО):
-   звуковые схемы Азбуки, сборка слогов и слов, персонажи, озвучка, разбор ошибок и закрепление. */
+   бледно-розовый фон с кружочками, книжные иллюстрации, сначала презентации -> потом практика,
+   отключаемый нейросетевой голос Брайана (MP3), цветовые схемы Азбуки и закрепление правил. */
 (() => {
   'use strict';
 
   const DATA = window.PRIMARY_DATA;
   const ROOT = document.getElementById('prim-root');
   const STORAGE_BASE = 'primary-classes:v1';
+
+  const LESSON_IMAGES = {
+    'p-01-sounds': 'img/slide_sounds.jpg',
+    'p-02-vowels': 'img/slide_vowels.jpg',
+    'p-03-fusion': 'img/slide_train.jpg',
+    'p-04-soft': 'img/slide_animals.jpg',
+    'p-05-words': 'img/slide_forest.jpg',
+    'p-06-sentences': 'img/slide_story.jpg'
+  };
+
+  function charImg(kind) {
+    return kind === 'fox' ? 'img/hero_fox.jpg' : 'img/hero_owl.jpg';
+  }
 
   function storageKey() {
     return typeof Classroom !== 'undefined' && Classroom.current()
@@ -16,9 +30,9 @@
   function loadProgress() {
     try {
       const raw = localStorage.getItem(storageKey());
-      if (raw) return Object.assign({ lessons: {}, stars: 0 }, JSON.parse(raw));
+      if (raw) return Object.assign({ lessons: {}, stars: 0, sound: true }, JSON.parse(raw));
     } catch { /* ignore */ }
-    return { lessons: {}, stars: 0 };
+    return { lessons: {}, stars: 0, sound: true };
   }
   function saveProgress(st) {
     try { localStorage.setItem(storageKey(), JSON.stringify(st)); } catch { /* ignore */ }
@@ -27,68 +41,13 @@
   let progress = loadProgress();
   let session = null;
 
-  /* Озвучка с мягкой спокойной интонацией */
-  function speak(text) {
-    if (!('speechSynthesis' in window) || !text) return;
-    try {
-      speechSynthesis.cancel();
-      const clean = String(text).replace(/<[^>]+>/g, '').replace(/[«»"]/g, '').trim();
-      const u = new SpeechSynthesisUtterance(clean);
-      u.lang = 'ru-RU';
-      u.rate = 0.88;
-      u.pitch = 0.98;
-      const voices = (speechSynthesis.getVoices() || []).filter(v => /^ru/i.test(v.lang));
-      if (voices.length) u.voice = voices.find(v => /natural|neural|google|svetlana|milena/i.test(v.name)) || voices[0];
-      speechSynthesis.speak(u);
-    } catch { /* ignore */ }
+  function speak(text, force) {
+    if (!window.PrimaryVoice) return;
+    if (!force && !progress.sound) return;
+    window.PrimaryVoice.say(text);
   }
-
-  /* Красочные SVG-персонажи (Совёнок Буквик, Лисёнок Рыжик, Ёжик Топа) */
-  function charSvg(kind, mood = 'happy') {
-    const smile = mood === 'cheer'
-      ? '<path d="M46 66 Q60 79 74 66" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>'
-      : mood === 'think'
-        ? '<line x1="50" y1="69" x2="70" y2="69" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>'
-        : '<path d="M48 67 Q60 75 72 67" fill="none" stroke="#1E293B" stroke-width="3.5" stroke-linecap="round"/>';
-
-    if (kind === 'fox') {
-      return `<svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
-        <polygon points="24,44 18,12 50,30" fill="#EA580C"/><polygon points="96,44 102,12 70,30" fill="#EA580C"/>
-        <polygon points="26,38 23,20 43,32" fill="#FED7AA"/><polygon points="94,38 97,20 77,32" fill="#FED7AA"/>
-        <circle cx="60" cy="64" r="42" fill="#F97316"/>
-        <ellipse cx="60" cy="78" rx="30" ry="22" fill="#FFF7ED"/>
-        <circle cx="44" cy="54" r="7" fill="#1E293B"/><circle cx="76" cy="54" r="7" fill="#1E293B"/>
-        <circle cx="46" cy="52" r="2.5" fill="#fff"/><circle cx="78" cy="52" r="2.5" fill="#fff"/>
-        <ellipse cx="60" cy="64" rx="6" ry="4.5" fill="#1E293B"/>
-        ${smile}
-      </svg>`;
-    }
-    if (kind === 'hedgehog') {
-      return `<svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
-        <circle cx="60" cy="58" r="46" fill="#475569"/>
-        <circle cx="26" cy="40" r="10" fill="#475569"/><circle cx="94" cy="40" r="10" fill="#475569"/>
-        <circle cx="38" cy="24" r="10" fill="#475569"/><circle cx="82" cy="24" r="10" fill="#475569"/>
-        <circle cx="60" cy="18" r="11" fill="#475569"/>
-        <ellipse cx="60" cy="70" rx="36" ry="30" fill="#FDE68A"/>
-        <circle cx="45" cy="60" r="6.5" fill="#1E293B"/><circle cx="75" cy="60" r="6.5" fill="#1E293B"/>
-        <circle cx="47" cy="58" r="2.2" fill="#fff"/><circle cx="77" cy="58" r="2.2" fill="#fff"/>
-        <circle cx="60" cy="68" r="5" fill="#1E293B"/>
-        ${smile}
-      </svg>`;
-    }
-    // owl (Совёнок Буквик)
-    return `<svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
-      <polygon points="28,38 22,14 48,30" fill="#734A2D"/><polygon points="92,38 98,14 72,30" fill="#734A2D"/>
-      <ellipse cx="60" cy="66" rx="44" ry="46" fill="#8B5E3C"/>
-      <ellipse cx="60" cy="78" rx="30" ry="30" fill="#FDE68A"/>
-      <circle cx="43" cy="52" r="15" fill="#fff" stroke="#1E293B" stroke-width="3"/>
-      <circle cx="77" cy="52" r="15" fill="#fff" stroke="#1E293B" stroke-width="3"/>
-      <line x1="58" y1="52" x2="62" y2="52" stroke="#1E293B" stroke-width="3"/>
-      <circle cx="45" cy="52" r="6.5" fill="#1E293B"/><circle cx="75" cy="52" r="6.5" fill="#1E293B"/>
-      <circle cx="47" cy="49" r="2.2" fill="#fff"/><circle cx="77" cy="49" r="2.2" fill="#fff"/>
-      <polygon points="60,58 53,68 67,68" fill="#F59E0B"/>
-      ${mood === 'cheer' ? '<text x="60" y="96" text-anchor="middle" font-size="16" font-weight="900" fill="#16A34A">★ УРА!</text>' : ''}
-    </svg>`;
+  function stopVoice() {
+    window.PrimaryVoice?.stop();
   }
 
   function renderTopBar() {
@@ -97,6 +56,9 @@
       <div class="prim-topbar">
         <a class="p-back" href="../../index.html">← Все курсы</a>
         <div class="p-stats">
+          <button type="button" class="p-pill" id="toggle-sound" style="cursor:pointer" title="Включить или выключить озвучку в заданиях">
+            ${progress.sound ? '🔊 Озвучка Брайана: ВКЛ' : '🔇 Озвучка: ВЫКЛ'}
+          </button>
           <div class="p-pill">Уроков пройдено: <b>${doneCount} / ${DATA.lessons.length}</b></div>
           <div class="p-pill star">⭐ Звёзд: <b>${progress.stars}</b></div>
         </div>
@@ -104,19 +66,38 @@
     `;
   }
 
+  function bindTopBar() {
+    const btn = document.getElementById('toggle-sound');
+    if (btn) {
+      btn.onclick = () => {
+        progress.sound = !progress.sound;
+        if (!progress.sound) stopVoice();
+        saveProgress(progress);
+        if (session) renderLesson(); else renderHub();
+      };
+    }
+  }
+
   function renderHub() {
+    stopVoice();
     session = null;
+    const greeting = 'Привет! Я Совёнок Буквик! Сначала посмотри яркую презентацию с учителем, а потом переходи к весёлым игровым заданиям!';
+
     const cards = DATA.lessons.map(l => {
       const done = Boolean(progress.lessons[l.id]?.done);
+      const img = LESSON_IMAGES[l.id] || 'img/slide_sounds.jpg';
       return `
         <article class="lesson-card ${done ? 'done' : ''}">
-          <div class="lc-top">
-            <span class="lc-num">Урок ${l.num}</span>
-            <span class="lc-period ${done ? 'ok' : ''}">${done ? '✓ Пройден' : l.period}</span>
+          <img class="lesson-thumb" src="${img}" alt="${l.title}">
+          <div class="lesson-body">
+            <div class="lc-top">
+              <span class="lc-num">Урок ${l.num}</span>
+              <span class="lc-period ${done ? 'ok' : ''}">${done ? '✓ Пройден' : l.period}</span>
+            </div>
+            <h3>${l.title}</h3>
+            <p>${l.desc}</p>
+            <button type="button" class="p-btn ${done ? 'green' : 'pink'}" data-open="${l.id}">${done ? 'Поиграть ещё раз' : 'Начать игру'} →</button>
           </div>
-          <h3>${l.title}</h3>
-          <p>${l.desc}</p>
-          <button class="p-btn ${done ? 'green' : ''}" data-open="${l.id}">${done ? 'Повторить урок' : 'Начать урок'} →</button>
         </article>
       `;
     }).join('');
@@ -124,40 +105,58 @@
     ROOT.innerHTML = `
       ${renderTopBar()}
       <section class="prim-hero">
+        <div class="hero-art-wrap" id="owl-hi" title="Нажми на Совёнка Буквика!">
+          <img src="img/hero_owl.jpg" alt="Совёнок Буквик">
+          <span class="hero-say-tag">👋 Нажми на меня!</span>
+        </div>
         <div>
-          <span class="fgos-chip">📘 ФГОС НОО · Звуковой аналитико-синтетический метод</span>
+          <span class="fgos-chip">📘 ФГОС НОО · Учимся читать с нуля</span>
           <h1>Начальные <span>классы</span></h1>
-          <p>Учимся читать с нуля по правилам школьной «Азбуки»: строим цветовые звуковые схемы, соединяем слоги-слияния, ставим ударение и читаем первые сказки в игровой форме!</p>
+          <div class="hero-speech">
+            <span>«Привет! Я Совёнок Буквик! Сначала посмотри презентацию, а потом поиграем в задания и соберём звёзды!»</span>
+            <button type="button" class="say-btn" id="hero-say-btn" title="Послушать приветствие">🔊</button>
+          </div>
           <div class="legend-row">
             <span class="leg-badge"><i class="sq v"></i> Гласный</span>
             <span class="leg-badge"><i class="sq h"></i> Твёрдый согласный</span>
             <span class="leg-badge"><i class="sq s"></i> Мягкий согласный</span>
           </div>
         </div>
-        <div class="hero-owl" id="owl-hi" title="Нажми на Совёнка Буквика!">${charSvg('owl', 'happy')}</div>
       </section>
 
+      <div class="sec-head">
+        <span class="step-num">Шаг 1</span>
+        <h2>Презентации для изучения темы с учителем</h2>
+      </div>
+      <section class="pres-grid">
+        <article class="pres-card">
+          <img class="pres-thumb" src="img/slide_train.jpg" alt="Презентация 1">
+          <div class="pres-body">
+            <h3>🦉 Презентация 1: Звуки, цветовые схемы и слоги-слияния</h3>
+            <p>6 иллюстрированных слайдов по ФГОС: от звука к букве, красные домики гласных, Паровозик слогов и секрет слов КОТ и КИТ (без автоозвучки — удобно вести урок вживую).</p>
+            <a class="p-btn pink" href="presentation-reading.html" target="_blank" rel="noopener">Открыть презентацию 1 →</a>
+          </div>
+        </article>
+        <article class="pres-card blue">
+          <img class="pres-thumb" src="img/slide_animals.jpg" alt="Презентация 2">
+          <div class="pres-body">
+            <h3>🦊 Презентация 2: Гласные-командиры, ударение и сказки</h3>
+            <p>5 иллюстрированных слайдов: команда твёрдости и мягкости, игра «Позови слово», золотые правила ЖИ–ШИ, ЧА–ЩА, ЧУ–ЩУ и чтение первых историй.</p>
+            <a class="p-btn" href="presentation-letters.html" target="_blank" rel="noopener">Открыть презентацию 2 →</a>
+          </div>
+        </article>
+      </section>
+
+      <div class="sec-head">
+        <span class="step-num blue">Шаг 2</span>
+        <h2>Игровые практические задания</h2>
+      </div>
       <section class="lessons-grid">${cards}</section>
-
-      <section class="pres-section">
-        <h2>📽️ Презентации для начальных классов (отдельные файлы)</h2>
-        <p>Красочные презентации в стиле учебника «Азбука» по ФГОС — для интерактивной доски на уроке, онлайн-занятий и печати.</p>
-        <div class="pres-grid">
-          <div class="pres-box">
-            <h3>🦉 Учимся читать с нуля: звуки, схемы и слоги-слияния</h3>
-            <p>8 слайдов: от звука к букве, цветовые схемы Азбуки, интерактивный тренажёр слияния прямо на слайде.</p>
-            <a class="p-btn warm" href="presentation-reading.html" target="_blank" rel="noopener">Открыть презентацию →</a>
-          </div>
-          <div class="pres-box">
-            <h3>🦊 Гласные-командиры, твёрдые/мягкие звуки и ударение</h3>
-            <p>8 слайдов: секрет мягких согласных, игра «Позови слово», правила ЖИ–ШИ, ЧА–ЩА, ЧУ–ЩУ и памятка.</p>
-            <a class="p-btn warm" href="presentation-letters.html" target="_blank" rel="noopener">Открыть презентацию →</a>
-          </div>
-        </div>
-      </section>
     `;
 
-    document.getElementById('owl-hi').onclick = () => speak('Привет! Я Совёнок Буквик. Выбери урок — и будем учиться читать с удовольствием!');
+    bindTopBar();
+    document.getElementById('owl-hi').onclick = () => speak(greeting, true);
+    document.getElementById('hero-say-btn').onclick = () => speak(greeting, true);
     ROOT.querySelectorAll('[data-open]').forEach(btn => {
       btn.onclick = () => startLesson(btn.dataset.open);
     });
@@ -195,8 +194,8 @@
 
   function renderLesson() {
     const { lesson, pos, task, mastery, feedback } = session;
-    const mood = feedback ? (feedback.ok ? 'cheer' : 'think') : 'happy';
     const dots = lesson.tasks.map((_, i) => `<i class="${i < pos ? 'done' : i === pos ? 'cur' : ''}"></i>`).join('');
+    const illu = LESSON_IMAGES[lesson.id] || 'img/slide_sounds.jpg';
 
     let masteryHtml = '';
     if (mastery) {
@@ -209,7 +208,7 @@
       `;
     }
 
-    let taskHtml = '';
+    let taskHtml = `<img class="task-illu" src="${illu}" alt="">`;
     if (task.word && task.type !== 'scheme') {
       taskHtml += `<div class="word-display">${task.word}</div>`;
     }
@@ -221,7 +220,7 @@
           if (idx === task.a) cls = 'right';
           else if (idx === feedback.picked) cls = 'wrong';
         }
-        return `<button class="opt-card ${task.smallText ? 'small-text' : ''} ${cls}" data-ch="${idx}" ${session.answered ? 'disabled' : ''}>${opt}</button>`;
+        return `<button type="button" class="opt-card ${task.smallText ? 'small-text' : ''} ${cls}" data-ch="${idx}" ${session.answered ? 'disabled' : ''}>${opt}</button>`;
       }).join('') + `</div>`;
     } else if (task.type === 'scheme') {
       const st = session.schemeState;
@@ -275,7 +274,7 @@
           ${!feedback.ok && task.rule ? `<div class="rc-rule">${task.rule}</div>` : ''}
           ${!feedback.ok && steps ? `<ol>${steps}</ol>` : ''}
           <div class="rc-sol">${task.explain}</div>
-          <button type="button" class="p-btn ${feedback.ok ? 'green' : ''}" id="next-btn">${nextText}</button>
+          <button type="button" class="p-btn ${feedback.ok ? 'green' : 'pink'}" id="next-btn">${nextText}</button>
         </div>
       `;
     }
@@ -284,14 +283,14 @@
       ${renderTopBar()}
       <div class="lesson-wrap">
         <div class="prim-topbar" style="margin-bottom:14px">
-          <button type="button" class="p-back" id="exit-lesson">← К урокам</button>
+          <button type="button" class="p-back" id="exit-lesson">← К урокам и презентациям</button>
           <div class="step-dots">${dots}</div>
         </div>
         <div class="guide-row">
-          <div class="guide-ava">${charSvg(lesson.char, mood)}</div>
+          <div class="guide-ava"><img src="${charImg(lesson.char)}" alt="Герой"></div>
           <div class="guide-bubble">
             <span>${task.q}</span>
-            <button type="button" class="say-btn" id="say-q" title="Послушать задание">🔊</button>
+            <button type="button" class="say-btn" id="say-q" title="Послушать задание (голос Брайана)">🔊</button>
           </div>
         </div>
         ${masteryHtml}
@@ -302,8 +301,9 @@
       </div>
     `;
 
+    bindTopBar();
     document.getElementById('exit-lesson').onclick = renderHub;
-    document.getElementById('say-q').onclick = () => speak(task.say || task.q);
+    document.getElementById('say-q').onclick = () => speak(task.say || task.q, true);
 
     if (task.type === 'choice' && !session.answered) {
       ROOT.querySelectorAll('[data-ch]').forEach(btn => {
@@ -357,7 +357,7 @@
     if (ok) {
       progress.stars += 2;
       if (session.mastery) session.mastery.streak += 1;
-      speak('Молодец! Всё верно!');
+      speak('Молодец! Всё верно!', false);
     } else {
       const base = session.lesson.tasks[session.pos];
       const hasAnalogs = Array.isArray(base.analogs) && base.analogs.length > 0;
@@ -366,13 +366,14 @@
         target: hasAnalogs ? Math.min(2, base.analogs.length) : 1,
         idx: session.mastery ? session.mastery.idx + 1 : 0
       };
-      speak('Ничего страшного! Давай разберём правило из Азбуки. ' + (session.task.rule || ''));
+      speak('Ничего страшного! Давай разберём правило из Азбуки. ' + (session.task.rule || ''), false);
     }
     saveProgress(progress);
     renderLesson();
   }
 
   function goNext() {
+    stopVoice();
     const base = session.lesson.tasks[session.pos];
     if (session.mastery && session.mastery.streak < session.mastery.target) {
       if (Array.isArray(base.analogs) && base.analogs.length) {
@@ -400,22 +401,22 @@
 
   function renderComplete() {
     const L = session.lesson;
-    speak('Ура! Урок пройден! Ты большой молодец!');
+    speak('Ура! Урок пройден! Ты большой молодец!', false);
     ROOT.innerHTML = `
       ${renderTopBar()}
       <div class="lesson-wrap">
         <section class="board-card" style="text-align:center;padding:36px 24px">
-          <div style="width:140px;margin:0 auto 12px">${charSvg(L.char, 'cheer')}</div>
+          <div class="hero-art-wrap" style="width:170px;height:170px;margin-bottom:14px"><img src="${charImg(L.char)}" alt="Герой"></div>
           <span class="fgos-chip">🎉 Урок ${L.num} пройден!</span>
           <h2 style="font-size:32px;margin:12px 0 8px">${L.title}</h2>
           <p style="font-size:18px;color:var(--muted);margin:0 0 22px">Ты отлично поработал(а) и собрал(а) новые звёзды! Всего у тебя уже ⭐ <b>${progress.stars}</b> звёзд.</p>
           <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap">
-            <button type="button" class="p-btn green" id="back-hub">К карте уроков</button>
-            <a class="p-btn warm" href="presentation-reading.html" target="_blank" rel="noopener">Открыть презентацию Азбуки →</a>
+            <button type="button" class="p-btn green" id="back-hub">К урокам и презентациям</button>
           </div>
         </section>
       </div>
     `;
+    bindTopBar();
     document.getElementById('back-hub').onclick = renderHub;
   }
 
