@@ -287,6 +287,9 @@
 
   async function start() {
     if (!window.crypto?.subtle) throw Error('Для входа откройте платформу с флешки в актуальном Chrome или Edge либо используйте сайт по HTTPS.');
+    if (window.PlatformCloud?.isConfigured?.()) {
+      await window.PlatformCloud.pull().catch(() => {});
+    }
     const params = new URLSearchParams(location.search);
     const inviteToken = params.get('invite');
     if (inviteToken && !teacherPage) {
