@@ -349,7 +349,7 @@
       showInlineRuleBanner(rule, R.m.hint || '');
       if (R.hintFn) { R.hintLevel++; try { R.hintFn(1); } catch (e) { } }
     } else {
-      text = 'Давай спокойно разберём это правило по учебнику (ФГОС) и потренируемся на похожих заданиях.';
+      text = 'Давай спокойно разберём это правило вместе и потренируемся на похожих заданиях.';
       react('bad', text, false);
       if (R.hintFn) { R.hintLevel++; try { R.hintFn(2); } catch (e) { } }
       if (!R.exShown) { R.exShown = true; Q.later(function () { showExample(false); }, 450); }
@@ -407,9 +407,7 @@
       '</div>'
     );
     Q.stage().appendChild(card);
-    var voiceScript = 'Разбор правила: ' + rule.title + '. ' + rule.rule + ' ' +
-      (rule.steps && rule.steps.length ? 'Как рассуждать: ' + rule.steps.map(function (st, i) { return 'Шаг ' + (i + 1) + ': ' + st; }).join(' ') + ' ' : '') +
-      u.stripTags(taskExplain) + (manual ? '' : ' А теперь давай закрепим правило на похожих заданиях.');
+    var voiceScript = rule.rule + ' ' + u.stripTags(taskExplain) + (manual ? '' : ' Давай попробуем похожее задание!');
     Q.Voice.say(voiceScript);
     $('.ex-say', card).onclick = function () { Q.SFX.play('tick'); Q.Voice.say(voiceScript); };
     $('.ex-go', card).onclick = function () {

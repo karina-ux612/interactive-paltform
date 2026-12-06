@@ -30,9 +30,9 @@
   function loadProgress() {
     try {
       const raw = localStorage.getItem(storageKey());
-      if (raw) return Object.assign({ lessons: {}, stars: 0, sound: true }, JSON.parse(raw));
+      if (raw) return Object.assign({ lessons: {}, stars: 0, sound: false }, JSON.parse(raw));
     } catch { /* ignore */ }
-    return { lessons: {}, stars: 0, sound: true };
+    return { lessons: {}, stars: 0, sound: false };
   }
   function saveProgress(st) {
     try { localStorage.setItem(storageKey(), JSON.stringify(st)); } catch { /* ignore */ }
@@ -56,8 +56,8 @@
       <div class="prim-topbar">
         <a class="p-back" href="../../index.html">← Все курсы</a>
         <div class="p-stats">
-          <button type="button" class="p-pill" id="toggle-sound" style="cursor:pointer" title="Включить или выключить озвучку в заданиях">
-            ${progress.sound ? '🔊 Озвучка Брайана: ВКЛ' : '🔇 Озвучка: ВЫКЛ'}
+          <button type="button" class="p-pill" id="toggle-sound" style="cursor:pointer" title="Включить или выключить автоозвучку подсказок">
+            ${progress.sound ? '🔊 Автоозвучка: ВКЛ' : '🔇 Озвучка: только по кнопке 🔊'}
           </button>
           <div class="p-pill">Уроков пройдено: <b>${doneCount} / ${DATA.lessons.length}</b></div>
           <div class="p-pill star">⭐ Звёзд: <b>${progress.stars}</b></div>
@@ -270,11 +270,14 @@
         : 'Понятно! Попробую на похожем задании →';
       fbHtml = `
         <div class="rule-card ${feedback.ok ? 'ok' : ''}">
-          <h4>${feedback.ok ? '⭐ Молодец! Всё верно!' : '📘 Давай разберём правило из Азбуки (ФГОС)'}</h4>
+          <h4>${feedback.ok ? '⭐ Молодец! Всё верно!' : '📘 Давай разберёмся вместе!'}</h4>
           ${!feedback.ok && task.rule ? `<div class="rc-rule">${task.rule}</div>` : ''}
           ${!feedback.ok && steps ? `<ol>${steps}</ol>` : ''}
           <div class="rc-sol">${task.explain}</div>
-          <button type="button" class="p-btn ${feedback.ok ? 'green' : 'pink'}" id="next-btn">${nextText}</button>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <button type="button" class="p-btn ${feedback.ok ? 'green' : 'pink'}" id="next-btn">${nextText}</button>
+            ${!feedback.ok && task.sayExplain ? `<button type="button" class="p-btn" id="say-exp">🔊 Послушать объяснение</button>` : ''}
+          </div>
         </div>
       `;
     }
@@ -349,6 +352,8 @@
 
     const nextBtn = document.getElementById('next-btn');
     if (nextBtn) nextBtn.onclick = goNext;
+    const sayExp = document.getElementById('say-exp');
+    if (sayExp) sayExp.onclick = () => speak(task.sayExplain, true);
   }
 
   function handleAnswer(ok, meta) {
@@ -366,7 +371,7 @@
         target: hasAnalogs ? Math.min(2, base.analogs.length) : 1,
         idx: session.mastery ? session.mastery.idx + 1 : 0
       };
-      speak('Ничего страшного! Давай разберём правило из Азбуки. ' + (session.task.rule || ''), false);
+      speak(session.task.sayExplain || session.task.rule || '', false);
     }
     saveProgress(progress);
     renderLesson();
