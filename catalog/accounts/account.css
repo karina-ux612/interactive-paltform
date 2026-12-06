@@ -45,3 +45,11 @@ html.classroom-pending, .classroom-pending body, body[data-teacher] { background
 .teacher-main .fio-toggle { background:#f2f8f5; padding:10px 12px; border-radius:8px; border:1px solid #cfe0d8; font-weight:600; }
 .teacher-main .role-note { margin:6px 0 12px; font-size:14px; color:#385b4e; }
 .teacher-main [hidden] { display:none !important; }
+.teacher-main .pw-mini { background:#e6f0ec; color:#183a36; border:1px solid #b5cbc2; padding:6px 10px; font-size:13px; white-space:nowrap; }
+.teacher-main .pw-mini:hover { background:#d4e6df; }
+.teacher-main .form-status { margin:10px 0 0; font-weight:650; color:#1c6b4d; }
+.teacher-main .form-status.err { color:#b42318; }
+.teacher-main .created-card { margin-top:14px; padding:14px 16px; border-radius:12px; background:#edf8f2; border:1px solid #9ad3b5; }
+.teacher-main .created-card p { margin:6px 0 10px; font-size:14.5px; }
+.teacher-main .invite-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:12px 0 14px; }
+.teacher-main .invite-msg { font-size:13.5px; font-weight:650; color:#1c6b4d; }

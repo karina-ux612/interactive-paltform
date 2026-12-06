@@ -27,11 +27,13 @@
     document.body.prepend(panel);
     return panel;
   }
-  function showGate(setup) {
+  function showGate(setup, inviteInfo) {
     const box = panel();
     box.append(el('p', 'Учебная платформа'), el('h1', setup ? 'Настроить класс' : teacherPage ? 'Вход для учителя' : 'Вход в курсы'));
     box.append(el('p', setup ? 'Первую настройку выполняет учитель на этом компьютере. Задайте своё имя и пароль. В кабинете вы сможете добавить других учителей и учеников.' :
-      teacherPage ? 'Выберите своё имя и введите пароль.' : 'Введите фамилию и имя (логин) и пароль, которые выдал учитель. Если учитель настроил вход по ФИО — введите фамилию и имя в оба поля.'));
+      teacherPage ? 'Выберите своё имя и введите пароль.' :
+      inviteInfo ? ('Аккаунт «' + inviteInfo.name + '» готов к входу! Введите пароль, который выдал преподаватель.') :
+      'Введите фамилию и имя (логин) и пароль, которые выдал преподаватель.'));
     const form = el('form');
     let name;
     if (teacherPage && !setup) {
@@ -42,9 +44,10 @@
     } else {
       name = input(form, setup ? 'Имя учителя' : 'Фамилия и имя (логин)', 'text', 'username', 1);
       if (!setup) name.placeholder = 'Например: Алина Некрасова';
+      if (inviteInfo?.name) name.value = inviteInfo.name;
     }
     if (setup) name.value = 'Учитель';
-    const pw = input(form, setup ? 'Пароль учителя (от 10 символов)' : (teacherPage ? 'Пароль' : 'Пароль (или фамилия и имя)'), 'password', setup ? 'new-password' : 'current-password', setup ? 10 : 1);
+    const pw = input(form, setup ? 'Пароль учителя (от 10 символов)' : 'Пароль', 'password', setup ? 'new-password' : 'current-password', setup ? 10 : 1);
     const confirmation = setup ? input(form, 'Повторите пароль', 'password', 'new-password', 10) : null;
     const feedback = el('p'); feedback.setAttribute('role', 'status');
     const submit = el('button', setup ? 'Создать класс' : 'Войти');
@@ -98,6 +101,19 @@
   }
   async function start() {
     if (!window.crypto?.subtle) throw Error('Для входа откройте платформу с флешки в актуальном Chrome или Edge либо используйте сайт по HTTPS.');
+    const params = new URLSearchParams(location.search);
+    const inviteToken = params.get('invite');
+    let inviteInfo = null;
+    if (inviteToken && !teacherPage) {
+      inviteInfo = await accounts.acceptInvite(inviteToken);
+      try {
+        params.delete('invite');
+        const cleanUrl = location.pathname + (params.toString() ? '?' + params.toString() : '') + location.hash;
+        history.replaceState(null, '', cleanUrl);
+      } catch { /* ignore */ }
+      showGate(false, inviteInfo);
+      return;
+    }
     await accounts.restore();
     const user = accounts.current();
     if (!user || (teacherPage && !accounts.isTeacher(user))) { showGate(!accounts.read()); return; }

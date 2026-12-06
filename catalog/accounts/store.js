@@ -124,7 +124,7 @@ const Classroom = (() => {
       effectivePassword = normalize(cleanName);
       if (effectivePassword.length < 2) throw Error('Введите фамилию и имя (минимум 2 символа).');
     } else {
-      validPassword(password, role === 'teacher' ? 10 : 6);
+      validPassword(password, role === 'teacher' ? 10 : 4);
     }
     const credential = await credentials(effectivePassword);
     return serialized(() => {
@@ -198,10 +198,10 @@ const Classroom = (() => {
       if (normName.length < 2) throw Error('Введите фамилию и имя (минимум 2 символа).');
       if (!user.fioLogin || normalize(user.name) !== normName) next = await credentials(normName);
     } else if (password) {
-      validPassword(password, isTeacher(user) ? 10 : 6);
+      validPassword(password, isTeacher(user) ? 10 : 4);
       next = await credentials(password);
     } else if (user.fioLogin && opts.fioLogin === false) {
-      throw Error('Задайте новый пароль (от 6 символов), чтобы отключить вход по ФИО.');
+      throw Error('Задайте новый пароль (от 4 символов), чтобы отключить вход по ФИО.');
     }
     return serialized(() => {
       const db = read(), editor = teacher(db);
@@ -323,5 +323,58 @@ const Classroom = (() => {
       localStorage.setItem(key, JSON.stringify({ ...target, v:2, cur:profile.id, profiles:[profile], settings:target.settings || archive.settings || {} }));
     });
   }
-  return { isTeacher, addAccount, assignSchoolProfile, exportClass, importClass, adminURL, homeURL, rosterKey, read, current, teacher, restore, setup, login, logout, update, prefix, dataKey };
+  function toBase64Url(str) {
+    const bin = Array.from(bytes(str), b => String.fromCharCode(b)).join('');
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function fromBase64Url(b64) {
+    const pad = b64.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((b64.length + 3) % 4);
+    const bin = atob(pad);
+    const arr = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+    return new TextDecoder().decode(arr);
+  }
+  function createInvite(id) {
+    teacher();
+    const db = read();
+    const u = db?.users.find(x => x.id === id && x.role === 'student');
+    if (!u) throw Error('Выберите аккаунт ученика.');
+    let grade = 1;
+    try {
+      const sd = JSON.parse(localStorage.getItem(prefix(id) + 'eduquest_platform') || '{}');
+      if (sd.profiles?.[0]?.grade) grade = sd.profiles[0].grade;
+    } catch { /* ignore */ }
+    const payload = { v: 1, u: { id: u.id, role: 'student', name: u.name, salt: u.salt, hash: u.hash }, g: grade };
+    if (u.fioLogin) payload.u.fioLogin = true;
+    const url = new URL(homeURL);
+    url.searchParams.set('invite', toBase64Url(JSON.stringify(payload)));
+    return url.href;
+  }
+  async function acceptInvite(token) {
+    let data;
+    try { data = JSON.parse(fromBase64Url(token)); } catch { throw Error('Ссылка приглашения повреждена.'); }
+    const u = data?.u;
+    if (!u || !/^(seat-\d+|user-[a-f0-9]{32})$/.test(u.id) || u.role !== 'student' ||
+        typeof u.name !== 'string' || !u.name.trim() || u.name.length > 64 ||
+        !/^[a-f0-9]{32}$/.test(u.salt) || !/^[a-f0-9]{64}$/.test(u.hash)) {
+      throw Error('Ссылка приглашения недействительна.');
+    }
+    const clean = { id: u.id, role: 'student', name: u.name.trim(), salt: u.salt, hash: u.hash };
+    if (u.fioLogin) clean.fioLogin = true;
+    await serialized(() => {
+      const db = read() || { users: [] };
+      const idx = db.users.findIndex(x => x.id === clean.id || (x.role === 'student' && normalize(x.name) === normalize(clean.name)));
+      if (idx >= 0) db.users[idx] = Object.assign({}, db.users[idx], clean, { disabled: false });
+      else db.users.push(clean);
+      localStorage.setItem(rosterKey, JSON.stringify(db));
+      if ([1, 2, 3].includes(Number(data.g))) {
+        const schoolKey = prefix(clean.id) + 'eduquest_platform';
+        if (localStorage.getItem(schoolKey) === null) {
+          localStorage.setItem(schoolKey, JSON.stringify(defaultSchoolProfile(clean.name, data.g)));
+        }
+      }
+    });
+    return { id: clean.id, name: clean.name };
+  }
+  return { isTeacher, addAccount, createInvite, acceptInvite, assignSchoolProfile, exportClass, importClass, adminURL, homeURL, rosterKey, read, current, teacher, restore, setup, login, logout, update, prefix, dataKey };
 })();

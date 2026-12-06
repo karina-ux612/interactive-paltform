@@ -24,7 +24,10 @@
       total: workshops[key].steps.length, answers: data('computer-skills:progress:v1:' + key) || 0,
       questions: topic.questions.length
     }));
-    return { passed, topics };
+    const oge = data('oge-prep:v1');
+    const ogeDone = oge?.modules ? Object.values(oge.modules).filter(m => m?.done).length : 0;
+    const ogePoints = oge?.points || 0;
+    return { passed, topics, ogeDone, ogePoints };
   }
   function table(titles) {
     const table = el('table'), head = table.createTHead().insertRow();
@@ -45,8 +48,8 @@
       fioCheck = field('Вход по ФИО (фамилия и имя = логин и пароль)', 'checkbox', '');
       fioCheck.checked = Boolean(user.fioLogin);
     }
-    const password = field('Новый пароль (оставьте пустым, чтобы сохранить текущий)', 'password', '');
-    password.autocomplete = 'new-password'; password.minLength = Classroom.isTeacher(user) ? 10 : 6; password.maxLength = 128;
+    const password = field('Новый пароль (оставьте пустым, чтобы сохранить текущий)', 'text', '');
+    password.autocomplete = 'new-password'; password.minLength = Classroom.isTeacher(user) ? 10 : 4; password.maxLength = 128;
     const pwLabel = password.closest('label');
     function syncManagePw() {
       if (!fioCheck) return;
@@ -111,9 +114,29 @@
       return;
     }
     detail.replaceChildren(h, schoolLink(user.id,'Открыть профиль, отчёт и настройки школьного курса'));
+    const inviteRow = el('div'); inviteRow.className = 'invite-row';
+    const inviteBtn = el('button', '📋 Скопировать ссылку для входа ученика (для другого ПК / телефона)');
+    inviteBtn.type = 'button';
+    const inviteMsg = el('span'); inviteMsg.className = 'invite-msg';
+    inviteBtn.onclick = async () => {
+      try {
+        const url = Classroom.createInvite(user.id);
+        const text = `Доступ на учебную платформу\nЛогин: ${user.name}\nСсылка для входа: ${url}`;
+        await navigator.clipboard.writeText(text);
+        inviteMsg.textContent = 'Скопировано! Отправьте ученику вместе с паролем.';
+      } catch {
+        const url = Classroom.createInvite(user.id);
+        prompt('Скопируйте ссылку для входа ученика:', url);
+      }
+    };
+    inviteRow.append(inviteBtn, inviteMsg);
+    detail.append(inviteRow);
     try {
+      const p = progress(selected);
+      const ogeInfo = el('p', `Подготовка к ОГЭ (9 класс): пройдено модулей — ${p.ogeDone} из 8, набрано баллов — ${p.ogePoints}.`);
+      detail.append(ogeInfo);
       const t = table(['Компьютерный курс','Шаги практикума','Вопросы теста']), body = t.createTBody();
-      for (const topic of progress(selected).topics) {
+      for (const topic of p.topics) {
         const row = body.insertRow();
         for (const text of [topic.title, topic.steps + ' / ' + topic.total, topic.answers + ' / ' + topic.questions]) row.insertCell().textContent = text;
       }
@@ -144,43 +167,87 @@
     detail.append(manage(user, () => { list(); h.textContent = Classroom.read().users.find(u => u.id === selected).name; }));
   }
   const create = document.querySelector('#new-account form');
-  const role = create.elements.role, password = create.elements.password, fioLogin = create.elements.fioLogin, grade = create.elements.grade;
-  const studentOnly = create.querySelectorAll('.student-only'), passwordRow = create.querySelector('.password-row');
+  const role = create.elements.role, password = create.elements.password, grade = create.elements.grade;
+  const studentOnly = create.querySelectorAll('.student-only');
+  const genBtn = document.getElementById('gen-pw'), fioBtn = document.getElementById('fio-pw');
+  const createdCard = document.getElementById('created-card');
+
   function syncCreateForm() {
     const isStudent = role.value === 'student';
     studentOnly.forEach(node => { node.hidden = !isStudent; });
-    const useFio = isStudent && Boolean(fioLogin?.checked);
-    if (passwordRow) passwordRow.hidden = useFio;
-    password.required = !useFio;
-    password.minLength = isStudent ? 6 : 10;
-    if (useFio) password.value = '';
-    create.querySelector('.role-note').textContent = !isStudent
-      ? 'От 10 символов. Учитель получит доступ к управлению классом.'
-      : useFio
-        ? 'Ученик сможет зайти, введя свои фамилию и имя в оба поля («Фамилия и имя» и «Пароль»). Весь прогресс сохранится за ним.'
-        : 'Для ученика с отдельным паролем — от 6 символов.';
+    password.minLength = isStudent ? 4 : 10;
+    password.placeholder = isStudent ? 'Придумайте пароль (от 4 символов)' : 'Пароль учителя (от 10 символов)';
+    create.querySelector('.role-note').textContent = isStudent
+      ? 'Ученику автоматически откроются все курсы: «Школа открытий», «Компьютерные курсы» и «Подготовка к ОГЭ». Пароль — от 4 символов.'
+      : 'От 10 символов. Учитель получит полный доступ к управлению классом и учениками.';
   }
   role.onchange = syncCreateForm;
-  if (fioLogin) fioLogin.onchange = syncCreateForm;
   syncCreateForm();
+
+  if (genBtn) {
+    genBtn.onclick = () => {
+      const words = ['kurs', 'urok', 'start', 'zvezda', 'klass', 'oge'];
+      const w = words[Math.floor(Math.random() * words.length)];
+      const num = Math.floor(100 + Math.random() * 900);
+      password.value = role.value === 'teacher' ? (w + num + 'teach' + Math.floor(10 + Math.random() * 89)) : (w + num);
+      password.focus();
+    };
+  }
+  if (fioBtn) {
+    fioBtn.onclick = () => {
+      const n = create.elements.login.value.trim();
+      if (!n) { create.elements.login.focus(); return; }
+      password.value = n;
+    };
+  }
+
   create.onsubmit = async e => {
     e.preventDefault();
-    const submit = create.querySelector('button'), msg = create.querySelector('[role=status]');
+    const submit = create.querySelector('button[type=submit]'), msg = create.querySelector('[role=status]');
+    const name = create.elements.login.value.trim();
+    const pw = password.value;
+    const isStudent = role.value === 'student';
+    const minLen = isStudent ? 4 : 10;
+
+    msg.classList.remove('err');
+    if (createdCard) createdCard.hidden = true;
+    if (!name) { msg.classList.add('err'); msg.textContent = 'Введите фамилию и имя (логин).'; create.elements.login.focus(); return; }
+    if (pw.length < minLen) { msg.classList.add('err'); msg.textContent = 'Слишком короткий пароль: нужно минимум ' + minLen + ' символов.'; password.focus(); return; }
+
     submit.disabled = true;
+    msg.textContent = 'Создаём аккаунт…';
     try {
-      const name = create.elements.login.value;
-      const isStudent = role.value === 'student';
-      const useFio = isStudent && Boolean(fioLogin?.checked);
-      const opts = isStudent ? { fioLogin: useFio, grade: Number(grade?.value || 1) } : undefined;
-      selected = await Classroom.addAccount(role.value, name, password.value, opts);
+      const sameAsFio = isStudent && pw.trim().toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru');
+      const opts = isStudent ? { fioLogin: sameAsFio, grade: Number(grade?.value || 1) } : undefined;
+      selected = await Classroom.addAccount(role.value, name, pw, opts);
       create.elements.login.value = ''; password.value = '';
       list(); show();
-      msg.textContent = useFio
-        ? 'Аккаунт ученика создан: ' + name.trim() + ' (' + (grade?.value || 1) + ' класс). Вход: введите «' + name.trim() + '» как логин и как пароль.'
-        : 'Аккаунт создан: ' + name.trim() + '.';
+      msg.textContent = 'Аккаунт успешно создан!';
+
+      if (isStudent && createdCard) {
+        const inviteUrl = Classroom.createInvite(selected);
+        createdCard.hidden = false;
+        createdCard.replaceChildren();
+        const title = el('strong', '✅ Ученик добавлен: ' + name);
+        const info = el('p', 'Логин: ' + name + '  ·  Пароль: ' + pw);
+        const hint = el('p', 'На этом компьютере ученик может зайти сразу (нажмите «Выйти» справа сверху). Для входа с домашнего ПК или телефона отправьте ему ссылку ниже:');
+        const copyBtn = el('button', '📋 Скопировать логин, пароль и ссылку для входа');
+        copyBtn.type = 'button';
+        const copyStatus = el('span'); copyStatus.className = 'invite-msg';
+        copyBtn.onclick = async () => {
+          const txt = `Учебная платформа (Школа открытий, Компьютерные курсы, ОГЭ)\nСсылка для входа: ${inviteUrl}\nЛогин: ${name}\nПароль: ${pw}`;
+          try { await navigator.clipboard.writeText(txt); copyStatus.textContent = ' Скопировано!'; }
+          catch { prompt('Скопируйте данные для ученика:', txt); }
+        };
+        createdCard.append(title, info, hint, copyBtn, copyStatus);
+      }
       create.elements.login.focus();
-    } catch (error) { msg.textContent = error.message; }
-    finally { submit.disabled = false; }
+    } catch (error) {
+      msg.classList.add('err');
+      msg.textContent = error.message || 'Не удалось создать аккаунт.';
+    } finally {
+      submit.disabled = false;
+    }
   };
   list(); show();
   const backup = document.getElementById('class-copy');

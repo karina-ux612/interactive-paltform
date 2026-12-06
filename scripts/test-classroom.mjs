@@ -15,7 +15,7 @@ class Storage extends Map {
 }
 function tab(localStorage, search = '') {
   return runInNewContext(source + '\nClassroom', {
-    localStorage, sessionStorage: new Storage(), crypto: webcrypto, URL, URLSearchParams, TextEncoder, TextDecoder,
+    localStorage, sessionStorage: new Storage(), crypto: webcrypto, URL, URLSearchParams, TextEncoder, TextDecoder, btoa, atob,
     document: { currentScript: { src:'https://example.test/catalog/accounts/store.js' } },
     location: { search, replace() {} }, navigator: { locks: { request: (_, action) => Promise.resolve().then(action) } }
   });
@@ -136,4 +136,35 @@ test('student FIO login preserves progress across logins and renames', async () 
   const thirdTab = tab(local);
   await thirdTab.login('Некрасова Алина', 'Некрасова Алина', false);
   assert.equal(JSON.parse(local.getItem(thirdTab.dataKey('eduquest_platform'))).profiles[0].stars, 15);
+});
+
+test('two teachers create student with custom password and cross-device invite link', async () => {
+  const teacherStorage = new Storage(), karina = tab(teacherStorage), pw1 = webcrypto.randomUUID(), pw2 = webcrypto.randomUUID();
+  await karina.setup('Карина Андреевна', pw1);
+  await karina.addAccount('teacher', 'Влад', pw2);
+  const studentId = await karina.addAccount('student', 'Иван Петров', '2026', { grade: 3 });
+
+  // Student logs in on the teacher's computer
+  const samePc = tab(teacherStorage);
+  await samePc.login('Иван Петров', '2026', false);
+  assert.equal(samePc.current().name, 'Иван Петров');
+
+  // Teacher generates invite link for student's home computer
+  await karina.login('Влад', pw2, true);
+  const inviteUrl = new URL(karina.createInvite(studentId));
+  const token = inviteUrl.searchParams.get('invite');
+  assert.ok(token && !inviteUrl.href.includes('2026'));
+
+  // Brand-new browser on student's home device
+  const homeStorage = new Storage(), homeTab = tab(homeStorage);
+  const info = await homeTab.acceptInvite(token);
+  assert.equal(info.name, 'Иван Петров');
+  await homeTab.login('Иван Петров', '2026', false);
+  homeStorage.setItem(homeTab.dataKey('oge-prep:v1'), JSON.stringify({ points: 40, modules: { 'math-numbers': { done: true } } }));
+  await homeTab.logout();
+
+  // Re-login on home device preserves all progress
+  const homeAgain = tab(homeStorage);
+  await homeAgain.login('иван петров', '2026', false);
+  assert.equal(JSON.parse(homeStorage.getItem(homeAgain.dataKey('oge-prep:v1'))).points, 40);
 });
