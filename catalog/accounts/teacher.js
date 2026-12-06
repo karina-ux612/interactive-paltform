@@ -34,6 +34,27 @@
     for (const title of titles) head.append(el('th', title));
     return table;
   }
+  function buildCourseCheckboxes(container, selectedIds) {
+    const allIds = Classroom.COURSES.map(c => c.id);
+    const active = Array.isArray(selectedIds) && selectedIds.length ? selectedIds : allIds;
+    for (const c of Classroom.COURSES) {
+      const label = el('label'); label.className = 'course-opt';
+      const cb = el('input'); cb.type = 'checkbox'; cb.name = 'courses'; cb.value = c.id;
+      cb.checked = active.includes(c.id);
+      label.append(cb, el('span', c.title + ' (' + c.subtitle + ')'));
+      container.append(label);
+    }
+  }
+  function readSelectedCourses(root) {
+    return Array.from(root.querySelectorAll('input[name="courses"]:checked'), cb => cb.value);
+  }
+  function courseLabels(user) {
+    const list = Array.isArray(user.courses) && user.courses.length
+      ? Classroom.COURSES.filter(c => user.courses.includes(c.id))
+      : Classroom.COURSES;
+    return list.map(c => c.title).join(', ');
+  }
+
   function manage(user, refreshed) {
     const form = el('form'); form.className = 'fields';
     function field(title, type, value) {
@@ -44,7 +65,12 @@
     const name = field('Фамилия и имя (логин)', 'text', user.name);
     name.maxLength = 64; name.required = true;
     let fioCheck = null;
+    let coursesBox = null;
     if (!Classroom.isTeacher(user)) {
+      coursesBox = el('fieldset'); coursesBox.className = 'course-picker';
+      coursesBox.append(el('legend', 'Открытые курсы для ученика'));
+      buildCourseCheckboxes(coursesBox, user.courses);
+      form.append(coursesBox);
       fioCheck = field('Вход по ФИО (фамилия и имя = логин и пароль)', 'checkbox', '');
       fioCheck.checked = Boolean(user.fioLogin);
     }
@@ -68,7 +94,9 @@
     form.onsubmit = async e => {
       e.preventDefault(); submit.disabled = true;
       try {
-        const opts = fioCheck ? { fioLogin: fioCheck.checked } : undefined;
+        const pickedCourses = coursesBox ? readSelectedCourses(coursesBox) : undefined;
+        if (coursesBox && !pickedCourses.length) throw Error('Выберите хотя бы один курс для ученика.');
+        const opts = fioCheck ? { fioLogin: fioCheck.checked, courses: pickedCourses } : undefined;
         await Classroom.update(user.id, name.value, password.value, Boolean(blocked?.checked), opts);
         if (user.id === me && password.value) { await Classroom.logout(); return; }
         password.value = '';
@@ -113,7 +141,7 @@
         }));
       return;
     }
-    detail.replaceChildren(h, schoolLink(user.id,'Открыть профиль, отчёт и настройки школьного курса'));
+    detail.replaceChildren(h, el('p', 'Открытые курсы: ' + courseLabels(user) + '.'), schoolLink(user.id,'Открыть профиль, отчёт и настройки школьного курса'));
     const inviteRow = el('div'); inviteRow.className = 'invite-row';
     const inviteBtn = el('button', '📋 Скопировать ссылку для входа ученика (для другого ПК / телефона)');
     inviteBtn.type = 'button';
@@ -171,6 +199,8 @@
   const studentOnly = create.querySelectorAll('.student-only');
   const genBtn = document.getElementById('gen-pw'), fioBtn = document.getElementById('fio-pw');
   const createdCard = document.getElementById('created-card');
+  const createCoursesBox = document.getElementById('create-courses');
+  if (createCoursesBox) buildCourseCheckboxes(createCoursesBox, null);
 
   function syncCreateForm() {
     const isStudent = role.value === 'student';
@@ -178,7 +208,7 @@
     password.minLength = isStudent ? 4 : 10;
     password.placeholder = isStudent ? 'Придумайте пароль (от 4 символов)' : 'Пароль учителя (от 10 символов)';
     create.querySelector('.role-note').textContent = isStudent
-      ? 'Ученику автоматически откроются все курсы: «Школа открытий», «Компьютерные курсы» и «Подготовка к ОГЭ». Пароль — от 4 символов.'
+      ? 'Отметьте нужные курсы (например, только «Подготовка к ОГЭ» или все сразу). Пароль — от 4 символов.'
       : 'От 10 символов. Учитель получит полный доступ к управлению классом и учениками.';
   }
   role.onchange = syncCreateForm;
@@ -208,17 +238,19 @@
     const pw = password.value;
     const isStudent = role.value === 'student';
     const minLen = isStudent ? 4 : 10;
+    const pickedCourses = isStudent && createCoursesBox ? readSelectedCourses(createCoursesBox) : undefined;
 
     msg.classList.remove('err');
     if (createdCard) createdCard.hidden = true;
     if (!name) { msg.classList.add('err'); msg.textContent = 'Введите фамилию и имя (логин).'; create.elements.login.focus(); return; }
     if (pw.length < minLen) { msg.classList.add('err'); msg.textContent = 'Слишком короткий пароль: нужно минимум ' + minLen + ' символов.'; password.focus(); return; }
+    if (isStudent && createCoursesBox && !pickedCourses.length) { msg.classList.add('err'); msg.textContent = 'Отметьте хотя бы один курс для ученика.'; return; }
 
     submit.disabled = true;
     msg.textContent = 'Создаём аккаунт…';
     try {
       const sameAsFio = isStudent && pw.trim().toLocaleLowerCase('ru') === name.toLocaleLowerCase('ru');
-      const opts = isStudent ? { fioLogin: sameAsFio, grade: Number(grade?.value || 1) } : undefined;
+      const opts = isStudent ? { fioLogin: sameAsFio, grade: Number(grade?.value || 1), courses: pickedCourses } : undefined;
       selected = await Classroom.addAccount(role.value, name, pw, opts);
       create.elements.login.value = ''; password.value = '';
       list(); show();
@@ -226,16 +258,17 @@
 
       if (isStudent && createdCard) {
         const inviteUrl = Classroom.createInvite(selected);
+        const openedTitles = Classroom.COURSES.filter(c => !pickedCourses || pickedCourses.includes(c.id)).map(c => c.title).join(', ');
         createdCard.hidden = false;
         createdCard.replaceChildren();
         const title = el('strong', '✅ Ученик добавлен: ' + name);
-        const info = el('p', 'Логин: ' + name + '  ·  Пароль: ' + pw);
-        const hint = el('p', 'На этом компьютере ученик может зайти сразу (нажмите «Выйти» справа сверху). Для входа с домашнего ПК или телефона отправьте ему ссылку ниже:');
+        const info = el('p', 'Логин: ' + name + '  ·  Пароль: ' + pw + '  ·  Курсы: ' + openedTitles);
+        const hint = el('p', 'Для онлайн-занятий отправьте ученику эту персональную ссылку — по ней откроются только выбранные для него курсы:');
         const copyBtn = el('button', '📋 Скопировать логин, пароль и ссылку для входа');
         copyBtn.type = 'button';
         const copyStatus = el('span'); copyStatus.className = 'invite-msg';
         copyBtn.onclick = async () => {
-          const txt = `Учебная платформа (Школа открытий, Компьютерные курсы, ОГЭ)\nСсылка для входа: ${inviteUrl}\nЛогин: ${name}\nПароль: ${pw}`;
+          const txt = `Учебная платформа\nОткрытые курсы: ${openedTitles}\nПерсональная ссылка для входа: ${inviteUrl}\nЛогин: ${name}\nПароль: ${pw}`;
           try { await navigator.clipboard.writeText(txt); copyStatus.textContent = ' Скопировано!'; }
           catch { prompt('Скопируйте данные для ученика:', txt); }
         };

@@ -168,3 +168,24 @@ test('two teachers create student with custom password and cross-device invite l
   await homeAgain.login('иван петров', '2026', false);
   assert.equal(JSON.parse(homeStorage.getItem(homeAgain.dataKey('oge-prep:v1'))).points, 40);
 });
+
+test('per-student course permissions and remembered teacher login on phone', async () => {
+  const phoneStorage = new Storage(), karinaPhone = tab(phoneStorage);
+  await karinaPhone.activateOwner('Карина Андреевна', 'karina99', true);
+  // Closing and reopening browser tab on phone remembers Karina automatically
+  const reopenedPhone = tab(phoneStorage);
+  await reopenedPhone.restore();
+  assert.equal(reopenedPhone.teacher().name, 'Карина Андреевна');
+
+  // Create student with access ONLY to OGE Prep
+  const sid = await reopenedPhone.addAccount('student', 'Дмитрий 9А', 'oge2026', { courses: ['oge-prep'] });
+  const inviteUrl = new URL(reopenedPhone.createInvite(sid));
+
+  // Student opens invite link on home device
+  const studentHome = new Storage(), stTab = tab(studentHome);
+  await stTab.acceptInvite(inviteUrl.searchParams.get('invite'));
+  await stTab.login('Дмитрий 9А', 'oge2026', false, true);
+  assert.equal(stTab.canAccessCourse(stTab.current(), 'oge-prep'), true);
+  assert.equal(stTab.canAccessCourse(stTab.current(), 'school-discoveries'), false);
+  assert.equal(stTab.canAccessCourse(stTab.current(), 'computer-skills'), false);
+});

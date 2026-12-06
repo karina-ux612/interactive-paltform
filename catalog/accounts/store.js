@@ -2,6 +2,32 @@
 const Classroom = (() => {
   const rosterKey = 'interactive-paltform:classroom:v1';
   const sessionKey = rosterKey + ':session';
+  const rememberKey = rosterKey + ':remember';
+  const COURSES = [
+    { id: 'school-discoveries', title: 'Школа открытий', subtitle: '1–3 классы', path: 'apps/school-discoveries/' },
+    { id: 'computer-skills', title: 'Компьютерные курсы', subtitle: 'Word, Excel, PowerPoint, Scratch, ИИ', path: 'apps/computer-skills/' },
+    { id: 'oge-prep', title: 'Подготовка к ОГЭ', subtitle: '9 класс · Математика и Обществознание', path: 'apps/oge-prep/' }
+  ];
+  const OWNERS = ['Карина Андреевна', 'Влад'];
+  const validCourseIds = new Set(COURSES.map(c => c.id));
+  function cleanCourses(list) {
+    if (!Array.isArray(list)) return null;
+    const filtered = [...new Set(list.filter(id => validCourseIds.has(id)))];
+    return filtered.length ? filtered : null;
+  }
+  function canAccessCourse(user, courseId) {
+    if (!user) return false;
+    if (isTeacher(user)) return true;
+    if (!Array.isArray(user.courses) || !user.courses.length) return true;
+    return user.courses.includes(courseId);
+  }
+  function courseFromPath(pathname) {
+    const p = String(pathname || '');
+    if (p.includes('/school-discoveries/') || p.includes('/Школа открытий')) return 'school-discoveries';
+    if (p.includes('/computer-skills/')) return 'computer-skills';
+    if (p.includes('/oge-prep/')) return 'oge-prep';
+    return null;
+  }
   const root = new URL('../../', document.currentScript.src);
   const adminURL = new URL('teacher.html', root).href;
   const homeURL = new URL('index.html', root).href;
@@ -53,10 +79,13 @@ const Classroom = (() => {
     const salt = random(16), secret = await derive(password, salt);
     return { salt, hash: await digest(secret) };
   }
-  function setSession(db, user, secret) {
+  function setSession(db, user, secret, remember) {
     const token = random(16);
     db.session = token;
-    sessionStorage.setItem(sessionKey, JSON.stringify({ id: user.id, secret, token }));
+    const payload = JSON.stringify({ id: user.id, secret, token });
+    sessionStorage.setItem(sessionKey, payload);
+    if (remember) localStorage.setItem(rememberKey, payload);
+    else localStorage.removeItem(rememberKey);
     localStorage.setItem(rosterKey, JSON.stringify(db));
     active = user; nonce = token; proof = user.hash;
   }
@@ -70,12 +99,15 @@ const Classroom = (() => {
     return user;
   }
   async function restore() {
-    const raw = sessionStorage.getItem(sessionKey);
+    const raw = sessionStorage.getItem(sessionKey) || localStorage.getItem(rememberKey);
     if (!raw) return;
     const s = JSON.parse(raw), db = read();
     const u = db?.users.find(u => u.id === s.id && !u.disabled);
     if (u && s.token === db.session && await digest(s.secret) === u.hash) {
       active = u; nonce = s.token; proof = u.hash;
+      sessionStorage.setItem(sessionKey, raw);
+    } else {
+      localStorage.removeItem(rememberKey);
     }
   }
   function validName(name) {
@@ -100,13 +132,29 @@ const Classroom = (() => {
       settings: {}
     };
   }
-  async function setup(name, password) {
+  async function setup(name, password, remember) {
     validName(name); validPassword(password, 10);
     const salt = random(16), secret = await derive(password, salt);
     const admin = { id: 'teacher', role: 'teacher', name: name.trim(), salt, hash: await digest(secret) };
     return serialized(() => {
       if (read()) throw Error('Класс уже создан. Обновите страницу для входа.');
-      setSession({ users: [admin] }, admin, secret);
+      setSession({ users: [admin] }, admin, secret, Boolean(remember));
+    });
+  }
+  async function activateOwner(name, password, remember) {
+    validName(name); validPassword(password, 6);
+    const cleanName = name.trim();
+    const salt = random(16), secret = await derive(password, salt);
+    const hash = await digest(secret);
+    return serialized(() => {
+      const db = read() || { users: [] };
+      if (db.users.some(u => isTeacher(u) && normalize(u.name) === normalize(cleanName))) {
+        throw Error('Этот преподаватель уже активирован на устройстве. Введите его пароль.');
+      }
+      const id = db.users.some(u => u.id === 'teacher') ? ('user-' + random(16)) : 'teacher';
+      const admin = { id, role: 'teacher', name: cleanName, salt, hash };
+      db.users.push(admin);
+      setSession(db, admin, secret, Boolean(remember));
     });
   }
   function uniqueName(users, name, except) {
@@ -133,6 +181,8 @@ const Classroom = (() => {
       const id = 'user-' + random(16);
       const record = { id, role, name: cleanName, ...credential };
       if (fioLogin) record.fioLogin = true;
+      const courses = role === 'student' ? cleanCourses(opts.courses) : null;
+      if (courses) record.courses = courses;
       db.users.push(record);
       localStorage.setItem(rosterKey, JSON.stringify(db));
       if (role === 'student' && [1, 2, 3].includes(Number(opts.grade))) {
@@ -153,7 +203,7 @@ const Classroom = (() => {
     const matches = users.filter(u => u.fioLogin && !u.disabled && wordSignature(u.name) === sig);
     return matches.length === 1 ? matches[0] : null;
   }
-  async function login(name, password, teacherOnly) {
+  async function login(name, password, teacherOnly, remember) {
     const db0 = read();
     const u = db0 ? findUserForLogin(db0.users, name, teacherOnly) : null;
     const message = 'Проверьте имя и пароль или обратитесь к учителю.';
@@ -173,7 +223,7 @@ const Classroom = (() => {
     return serialized(() => {
       const db = read(), next = db.users.find(v => v.id === u.id);
       if (next.disabled || next.hash !== u.hash || next.name !== u.name) throw Error(message);
-      setSession(db, next, secret);
+      setSession(db, next, secret, Boolean(remember));
     });
   }
   async function logout() {
@@ -181,6 +231,7 @@ const Classroom = (() => {
       const db = read();
       if (db && current(db)) { db.session = null; localStorage.setItem(rosterKey, JSON.stringify(db)); }
       sessionStorage.removeItem(sessionKey);
+      localStorage.removeItem(rememberKey);
       active = null;
     });
     location.replace(homeURL);
@@ -213,6 +264,11 @@ const Classroom = (() => {
       if (!isTeacher(u)) {
         if (wantFio) u.fioLogin = true;
         else delete u.fioLogin;
+        if (opts.courses !== undefined) {
+          const nextCourses = cleanCourses(opts.courses);
+          if (nextCourses) u.courses = nextCourses;
+          else delete u.courses;
+        }
       }
       localStorage.setItem(rosterKey, JSON.stringify(db));
       if (!isTeacher(u) && prevName !== cleanName) {
@@ -346,6 +402,7 @@ const Classroom = (() => {
     } catch { /* ignore */ }
     const payload = { v: 1, u: { id: u.id, role: 'student', name: u.name, salt: u.salt, hash: u.hash }, g: grade };
     if (u.fioLogin) payload.u.fioLogin = true;
+    if (Array.isArray(u.courses) && u.courses.length) payload.u.courses = u.courses;
     const url = new URL(homeURL);
     url.searchParams.set('invite', toBase64Url(JSON.stringify(payload)));
     return url.href;
@@ -361,6 +418,8 @@ const Classroom = (() => {
     }
     const clean = { id: u.id, role: 'student', name: u.name.trim(), salt: u.salt, hash: u.hash };
     if (u.fioLogin) clean.fioLogin = true;
+    const courses = cleanCourses(u.courses);
+    if (courses) clean.courses = courses;
     await serialized(() => {
       const db = read() || { users: [] };
       const idx = db.users.findIndex(x => x.id === clean.id || (x.role === 'student' && normalize(x.name) === normalize(clean.name)));
@@ -374,7 +433,7 @@ const Classroom = (() => {
         }
       }
     });
-    return { id: clean.id, name: clean.name };
+    return { id: clean.id, name: clean.name, courses };
   }
-  return { isTeacher, addAccount, createInvite, acceptInvite, assignSchoolProfile, exportClass, importClass, adminURL, homeURL, rosterKey, read, current, teacher, restore, setup, login, logout, update, prefix, dataKey };
+  return { COURSES, OWNERS, canAccessCourse, courseFromPath, isTeacher, addAccount, createInvite, acceptInvite, assignSchoolProfile, exportClass, importClass, adminURL, homeURL, rosterKey, read, current, teacher, restore, setup, activateOwner, login, logout, update, prefix, dataKey };
 })();

@@ -25,7 +25,10 @@
           </div>
         </label>
         <label class="student-only">Стартовый класс в «Школе открытий»<select name="grade"><option value="1">1 класс</option><option value="2">2 класс</option><option value="3">3 класс</option></select></label>
-        <p class="role-note">Ученику автоматически откроются все курсы: «Школа открытий», «Компьютерные курсы» и «Подготовка к ОГЭ». Пароль — от 4 символов.</p>
+        <fieldset class="student-only course-picker" id="create-courses">
+          <legend>Какие курсы открыть ученику</legend>
+        </fieldset>
+        <p class="role-note">Отметьте нужные курсы (например, только «Подготовка к ОГЭ» или все сразу). Пароль — от 4 символов.</p>
         <button type="submit">Создать аккаунт</button>
         <p role="status" class="form-status"></p>
         <div id="created-card" class="created-card" hidden></div>

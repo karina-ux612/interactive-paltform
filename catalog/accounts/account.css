@@ -53,3 +53,12 @@ html.classroom-pending, .classroom-pending body, body[data-teacher] { background
 .teacher-main .created-card p { margin:6px 0 10px; font-size:14.5px; }
 .teacher-main .invite-row { display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:12px 0 14px; }
 .teacher-main .invite-msg { font-size:13.5px; font-weight:650; color:#1c6b4d; }
+.account-screen .remember-row { display:flex; align-items:center; gap:8px; font-weight:500; font-size:14.5px; margin:10px 0 14px; cursor:pointer; }
+.account-screen .remember-row input { width:18px; min-height:18px; }
+.account-screen .owner-hint { margin:6px 0 10px; padding:10px 12px; border-radius:8px; background:#edf6f2; border:1px solid #bcd8cb; font-size:13.5px; color:#1b4d3b; }
+.account-screen .role-switch-btn { display:inline-block; margin-top:16px; padding:9px 14px; border-radius:8px; background:#edf4f0; border:1px solid #c2d6cc; color:#183a36; text-decoration:none; font-weight:650; font-size:14.5px; }
+.account-screen .role-switch-btn:hover { background:#ddebe4; }
+.teacher-main .course-picker { margin:12px 0; padding:10px 14px; border:1px solid #c9d8d1; border-radius:10px; background:#f7fbf9; }
+.teacher-main .course-picker legend { font-size:14px; font-weight:700; padding:0 6px; color:#183a36; }
+.teacher-main .course-opt { display:flex; align-items:center; gap:8px; margin:6px 0; font-size:14.5px; font-weight:500; cursor:pointer; }
+.courses > li[hidden] { display:none !important; }
