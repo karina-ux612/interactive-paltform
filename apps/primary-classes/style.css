@@ -428,16 +428,49 @@ body.primary-body {
 .pal-btn.v { background: var(--vowel); } .pal-btn.h { background: var(--hard); } .pal-btn.s { background: var(--soft); }
 .pal-btn:hover { transform: translateY(-2px); }
 
-.opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.opt-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
 .opt-card {
-  padding: 20px 16px; border-radius: 24px; background: linear-gradient(180deg, #FFFFFF, #FFF5F9);
-  border: 3px solid #FBCFE8; font-family: inherit; font-size: 28px; font-weight: 900; color: var(--ink);
-  cursor: pointer; box-shadow: 0 7px 0 #F9A8D4; transition: transform .14s ease, border-color .14s ease;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 16px 14px;
+  border-radius: 26px;
+  background: linear-gradient(180deg, #FFFFFF, #FFF5F9);
+  border: 3px solid #FBCFE8;
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 900;
+  color: var(--ink);
+  cursor: pointer;
+  box-shadow: 0 7px 0 #F9A8D4;
+  transition: transform .14s ease, border-color .14s ease, box-shadow .14s ease;
 }
 .opt-card:hover { transform: translateY(-4px); border-color: #3B82F6; box-shadow: 0 9px 0 #93C5FD; }
 .opt-card.right { background: #DCFCE7; border-color: var(--soft); box-shadow: 0 7px 0 #86EFAC; }
 .opt-card.wrong { background: #FEE2E2; border-color: var(--vowel); box-shadow: 0 7px 0 #FCA5A5; }
-.opt-card.small-text { font-size: 19px; font-weight: 800; }
+.opt-card.small-text { font-size: 19px; font-weight: 850; }
+.opt-pic {
+  width: 132px;
+  height: 112px;
+  border-radius: 18px;
+  object-fit: cover;
+  display: block;
+  border: 3px solid #FFE4EE;
+  box-shadow: 0 6px 14px rgba(42, 30, 61, 0.1);
+}
+.opt-svg-box {
+  width: 120px;
+  height: 92px;
+  border-radius: 18px;
+  background: #FFF9FC;
+  border: 2px solid #FBCFE8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
 
 .build-tray {
   min-height: 86px; display: flex; justify-content: center; align-items: center; gap: 12px; flex-wrap: wrap;

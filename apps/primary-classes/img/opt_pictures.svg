@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200">
+  <rect width="240" height="200" rx="22" fill="#FFF8EE"/>
+  <!-- Wooden easel legs -->
+  <line x1="120" y1="24" x2="62" y2="184" stroke="#B45309" stroke-width="8" stroke-linecap="round"/>
+  <line x1="120" y1="24" x2="178" y2="184" stroke="#B45309" stroke-width="8" stroke-linecap="round"/>
+  <!-- Picture frame -->
+  <rect x="44" y="34" width="152" height="114" rx="14" fill="#FFFFFF" stroke="#D97706" stroke-width="7"/>
+  <!-- Sky & meadow inside painting -->
+  <rect x="52" y="42" width="136" height="98" rx="8" fill="#DBEAFE"/>
+  <path d="M52 114 Q120 96 188 114 L188 140 L52 140 Z" fill="#4ADE80"/>
+  <!-- Sun -->
+  <circle cx="84" cy="70" r="16" fill="#FBBF24"/>
+  <!-- Cute flower -->
+  <line x1="144" y1="122" x2="144" y2="96" stroke="#16A34A" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="144" cy="88" r="7" fill="#F472B6"/><circle cx="136" cy="94" r="7" fill="#F472B6"/>
+  <circle cx="152" cy="94" r="7" fill="#F472B6"/><circle cx="144" cy="94" r="6" fill="#FDE047"/>
+  <!-- Paint palette & brush -->
+  <ellipse cx="186" cy="158" rx="34" ry="22" fill="#FDE68A" stroke="#D97706" stroke-width="3"/>
+  <circle cx="170" cy="152" r="5" fill="#EF4444"/><circle cx="184" cy="146" r="5" fill="#3B82F6"/>
+  <circle cx="198" cy="154" r="5" fill="#22C55E"/><circle cx="176" cy="166" r="5" fill="#EC4899"/>
+</svg>

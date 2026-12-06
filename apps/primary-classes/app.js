@@ -192,6 +192,56 @@
       : null;
   }
 
+  function optionVisual(opt) {
+    const s = String(opt || '').trim();
+    const imgMap = {
+      'Звуки': 'img/opt_sounds.jpg',
+      'Буквы': 'img/opt_letters.jpg',
+      'Картинки': 'img/opt_pictures.svg',
+      'Хлопки': 'img/opt_clap.jpg',
+      'Гласный': 'img/slide_vowels.jpg',
+      'Согласный': 'img/slide_train.jpg',
+      'Мурзик': 'img/opt_cat.jpg',
+      'Соня': 'img/slide_story.jpg',
+      'Рыжик': 'img/hero_fox.jpg',
+      'Тёплое молоко': 'img/opt_milk.svg',
+      'Зелёную траву': 'img/slide_forest.jpg'
+    };
+    if (imgMap[s]) return `<img class="opt-pic" src="${imgMap[s]}" alt="">`;
+
+    if (/^1 слог/i.test(s)) {
+      return `<div class="opt-svg-box"><svg viewBox="0 0 100 60" width="90" height="54"><path d="M22 42 Q50 10 78 42" fill="none" stroke="#EC4899" stroke-width="6" stroke-linecap="round"/><circle cx="50" cy="46" r="7" fill="#2563EB"/></svg></div>`;
+    }
+    if (/^2 слог/i.test(s)) {
+      return `<div class="opt-svg-box"><svg viewBox="0 0 110 60" width="98" height="54"><path d="M12 42 Q32 14 50 42 M60 42 Q80 14 98 42" fill="none" stroke="#EC4899" stroke-width="5.5" stroke-linecap="round"/><circle cx="31" cy="46" r="6" fill="#2563EB"/><circle cx="79" cy="46" r="6" fill="#2563EB"/></svg></div>`;
+    }
+    if (/^3 слог/i.test(s)) {
+      return `<div class="opt-svg-box"><svg viewBox="0 0 120 60" width="106" height="54"><path d="M8 42 Q22 16 36 42 M46 42 Q60 16 74 42 M84 42 Q98 16 112 42" fill="none" stroke="#EC4899" stroke-width="5" stroke-linecap="round"/><circle cx="22" cy="46" r="5" fill="#2563EB"/><circle cx="60" cy="46" r="5" fill="#2563EB"/><circle cx="98" cy="46" r="5" fill="#2563EB"/></svg></div>`;
+    }
+    if (/красн/i.test(s)) {
+      return `<div class="opt-svg-box"><span class="sq v" style="width:52px;height:52px;border-radius:14px"></span></div>`;
+    }
+    if (/син/i.test(s)) {
+      return `<div class="opt-svg-box"><span class="sq h" style="width:52px;height:52px;border-radius:14px"></span></div>`;
+    }
+    if (/зел[её]н/i.test(s)) {
+      return `<div class="opt-svg-box"><span class="sq s" style="width:52px;height:52px;border-radius:14px"></span></div>`;
+    }
+    if (/1-й слог/i.test(s)) {
+      return `<div class="opt-svg-box"><svg viewBox="0 0 110 60" width="98" height="54"><rect x="12" y="24" width="38" height="24" rx="8" fill="#EF4444"/><line x1="29" y1="18" x2="38" y2="8" stroke="#EF4444" stroke-width="5" stroke-linecap="round"/><rect x="60" y="24" width="38" height="24" rx="8" fill="#CBD5E1"/></svg></div>`;
+    }
+    if (/2-й слог/i.test(s)) {
+      return `<div class="opt-svg-box"><svg viewBox="0 0 110 60" width="98" height="54"><rect x="12" y="24" width="38" height="24" rx="8" fill="#CBD5E1"/><rect x="60" y="24" width="38" height="24" rx="8" fill="#EF4444"/><line x1="77" y1="18" x2="86" y2="8" stroke="#EF4444" stroke-width="5" stroke-linecap="round"/></svg></div>`;
+    }
+    if (/снег/i.test(s)) {
+      return `<div class="opt-svg-box"><svg viewBox="0 0 80 80" width="64" height="64"><g stroke="#38BDF8" stroke-width="5" stroke-linecap="round"><line x1="40" y1="12" x2="40" y2="68"/><line x1="12" y1="40" x2="68" y2="40"/><line x1="20" y1="20" x2="60" y2="60"/><line x1="60" y1="20" x2="20" y2="60"/></g></svg></div>`;
+    }
+    if (/^[А-ЯЁ]$/.test(s)) {
+      return `<div class="opt-svg-box" style="background:linear-gradient(135deg,#FFF7E6,#EFF6FF);border-color:#93C5FD"><span style="font-size:42px;font-weight:900;color:#2563EB">${s}</span></div>`;
+    }
+    return '';
+  }
+
   function renderLesson() {
     const { lesson, pos, task, mastery, feedback } = session;
     const dots = lesson.tasks.map((_, i) => `<i class="${i < pos ? 'done' : i === pos ? 'cur' : ''}"></i>`).join('');
@@ -220,7 +270,9 @@
           if (idx === task.a) cls = 'right';
           else if (idx === feedback.picked) cls = 'wrong';
         }
-        return `<button type="button" class="opt-card ${task.smallText ? 'small-text' : ''} ${cls}" data-ch="${idx}" ${session.answered ? 'disabled' : ''}>${opt}</button>`;
+        const vis = optionVisual(opt);
+        const labelHtml = /^[А-ЯЁ]$/.test(String(opt).trim()) ? '' : `<span>${opt}</span>`;
+        return `<button type="button" class="opt-card ${task.smallText ? 'small-text' : ''} ${cls}" data-ch="${idx}" ${session.answered ? 'disabled' : ''}>${vis}${labelHtml}</button>`;
       }).join('') + `</div>`;
     } else if (task.type === 'scheme') {
       const st = session.schemeState;

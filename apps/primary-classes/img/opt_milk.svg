@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 200" width="240" height="200">
+  <rect width="240" height="200" rx="22" fill="#FFF5F9"/>
+  <!-- Table shadow -->
+  <ellipse cx="120" cy="158" rx="74" ry="16" fill="#FBCFE8"/>
+  <!-- Warm steam curls -->
+  <path d="M92 78 Q84 62 94 48" fill="none" stroke="#93C5FD" stroke-width="5" stroke-linecap="round"/>
+  <path d="M120 72 Q112 54 122 38" fill="none" stroke="#93C5FD" stroke-width="5" stroke-linecap="round"/>
+  <path d="M148 78 Q140 62 150 48" fill="none" stroke="#93C5FD" stroke-width="5" stroke-linecap="round"/>
+  <!-- Ceramic bowl -->
+  <path d="M48 102 Q52 162 120 162 Q188 162 192 102 Z" fill="#60A5FA" stroke="#1D4ED8" stroke-width="4"/>
+  <!-- Milk surface -->
+  <ellipse cx="120" cy="102" rx="72" ry="18" fill="#FFFFFF" stroke="#93C5FD" stroke-width="4"/>
+  <!-- Cute pink heart on bowl -->
+  <path d="M120 144 C104 132 104 118 113 118 C117 118 120 122 120 122 C120 122 123 118 127 118 C136 118 136 132 120 144 Z" fill="#F472B6"/>
+</svg>
