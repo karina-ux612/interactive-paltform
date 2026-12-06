@@ -256,7 +256,7 @@ const Classroom = (() => {
     const suffix = key.slice(rosterKey.length + 1);
     const end = suffix.indexOf(':');
     if (!ids.has(suffix.slice(0, end))) return false;
-    return /^(eduquest_platform(?:_backups)?|computer-skills:(?:progress|workshop):v1:(?:word|excel|powerpoint|ai|scratch-move|scratch-score))$/.test(suffix.slice(end + 1));
+    return /^(eduquest_platform(?:_backups)?|oge-prep:v1|computer-skills:(?:progress|workshop):v1:(?:word|excel|powerpoint|ai|scratch-move|scratch-score))$/.test(suffix.slice(end + 1));
   }
   async function exportClass(password) {
     const admin = teacher();

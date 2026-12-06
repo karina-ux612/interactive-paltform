@@ -34,6 +34,18 @@ h2 { margin: 0; font-size: clamp(29px, 4vw, 48px); line-height: 1.05; letter-spa
 .course-body > p:not(.grade) { max-width: 30ch; margin: 16px 0 28px; color: #3c5147; font-size: 17px; line-height: 1.5; }
 .open { display: inline-flex; gap: 18px; align-items: center; min-height: 46px; padding: 0 17px; border-radius: 12px; color: #fff; background: #245e42; font-weight: 700; }
 .course:hover .open { background: #194833; }
+.course.oge-card {
+  background: linear-gradient(135deg, #120F22 0%, #1F1233 55%, #3B0D25 100%);
+  border-color: #6D28D9;
+  color: #F8F7FC;
+  box-shadow: 0 16px 40px rgba(24, 12, 46, .24);
+}
+.course.oge-card:hover { border-color: #FB7185; box-shadow: 0 20px 48px rgba(159, 18, 57, .32); }
+.course.oge-card img { background: #0B0A14; }
+.course.oge-card .grade { color: #FDA4AF; }
+.course.oge-card .course-body > p:not(.grade) { color: #D4CCE8; }
+.course.oge-card .open { background: linear-gradient(135deg, #7C3AED, #BE123C); }
+.course.oge-card:hover .open { filter: brightness(1.1); }
 
 @media (max-width: 640px) {
   main { padding: 28px 20px 48px; }

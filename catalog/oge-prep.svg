@@ -1,0 +1,97 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" width="900" height="560">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0B0A14"/>
+      <stop offset="52%" stop-color="#1A102E"/>
+      <stop offset="100%" stop-color="#3B0D25"/>
+    </linearGradient>
+    <radialGradient id="glow1" cx="24%" cy="28%" r="48%">
+      <stop offset="0%" stop-color="#8B5CF6" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow2" cx="80%" cy="76%" r="50%">
+      <stop offset="0%" stop-color="#BE123C" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#BE123C" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#A78BFA"/>
+      <stop offset="55%" stop-color="#E879F9"/>
+      <stop offset="100%" stop-color="#FB7185"/>
+    </linearGradient>
+    <linearGradient id="card1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#261B44" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#141024" stop-opacity="0.95"/>
+    </linearGradient>
+    <linearGradient id="card2" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#43122A" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#1B0E1D" stop-opacity="0.95"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="560" fill="url(#bg)"/>
+  <rect width="900" height="560" fill="url(#glow1)"/>
+  <rect width="900" height="560" fill="url(#glow2)"/>
+
+  <!-- Subtle grid -->
+  <g stroke="#FFFFFF" stroke-opacity="0.045" stroke-width="1">
+    <path d="M0 80 H900 M0 160 H900 M0 240 H900 M0 320 H900 M0 400 H900 M0 480 H900"/>
+    <path d="M100 0 V560 M200 0 V560 M300 0 V560 M400 0 V560 M500 0 V560 M600 0 V560 M700 0 V560 M800 0 V560"/>
+  </g>
+
+  <!-- Top badge -->
+  <rect x="64" y="54" width="194" height="40" rx="20" fill="#FFFFFF" fill-opacity="0.09" stroke="#A78BFA" stroke-opacity="0.55" stroke-width="1.5"/>
+  <circle cx="88" cy="74" r="6" fill="#FB7185"/>
+  <text x="106" y="80" fill="#F5F3FF" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" font-weight="700" letter-spacing="0.5">9 КЛАСС · ФИПИ</text>
+
+  <!-- Main title -->
+  <text x="64" y="168" fill="#FFFFFF" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="60" font-weight="900" letter-spacing="-1.5">ОГЭ 2026</text>
+  <rect x="64" y="186" width="210" height="6" rx="3" fill="url(#accent)"/>
+  <text x="64" y="232" fill="#D8D2EC" font-family="system-ui, -apple-system, Segoe UI, sans-serif" font-size="22" font-weight="500">Математика и Обществознание</text>
+
+  <!-- Left Subject Card: Math -->
+  <g transform="translate(64, 276)">
+    <rect width="368" height="222" rx="26" fill="url(#card1)" stroke="#8B5CF6" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="24" y="24" width="56" height="56" rx="16" fill="#7C3AED" fill-opacity="0.28" stroke="#A78BFA" stroke-opacity="0.6"/>
+    <text x="52" y="61" text-anchor="middle" fill="#DDD6FE" font-family="Georgia, serif" font-size="30" font-weight="700">π</text>
+    <text x="98" y="48" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="24" font-weight="800">Математика</text>
+    <text x="98" y="74" fill="#B9AEDB" font-family="system-ui, sans-serif" font-size="15" font-weight="600">Алгебра · Геометрия · Вероятность</text>
+    <!-- Formula bar -->
+    <rect x="24" y="104" width="320" height="48" rx="14" fill="#0B0A14" fill-opacity="0.65" stroke="#A78BFA" stroke-opacity="0.3"/>
+    <text x="42" y="135" fill="#C4B5FD" font-family="Georgia, serif" font-size="22" font-style="italic">D = b² − 4ac</text>
+    <text x="232" y="134" fill="#FB7185" font-family="system-ui, sans-serif" font-size="18" font-weight="800">S = ½ah</text>
+    <!-- Progress bar -->
+    <rect x="24" y="174" width="320" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.1"/>
+    <rect x="24" y="174" width="230" height="10" rx="5" fill="url(#accent)"/>
+    <text x="24" y="204" fill="#A78BFA" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Интерактивные тренажёры + презентация</text>
+  </g>
+
+  <!-- Right Subject Card: Social Studies -->
+  <g transform="translate(468, 276)">
+    <rect width="368" height="222" rx="26" fill="url(#card2)" stroke="#E11D48" stroke-opacity="0.55" stroke-width="2"/>
+    <rect x="24" y="24" width="56" height="56" rx="16" fill="#BE123C" fill-opacity="0.32" stroke="#FB7185" stroke-opacity="0.65"/>
+    <!-- Scales icon -->
+    <g stroke="#FECDD3" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round" transform="translate(36,36)">
+      <path d="M16 4 V28 M8 28 H24 M6 10 H26"/>
+      <path d="M6 10 L2 19 H10 Z M26 10 L22 19 H30 Z"/>
+    </g>
+    <text x="98" y="48" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="24" font-weight="800">Обществознание</text>
+    <text x="98" y="74" fill="#E8B8C8" font-family="system-ui, sans-serif" font-size="15" font-weight="600">Право · Экономика · Политика</text>
+    <!-- Pill tags -->
+    <rect x="24" y="104" width="146" height="42" rx="12" fill="#0B0A14" fill-opacity="0.65" stroke="#FB7185" stroke-opacity="0.35"/>
+    <text x="97" y="130" text-anchor="middle" fill="#FECDD3" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Конституция РФ</text>
+    <rect x="184" y="104" width="160" height="42" rx="12" fill="#0B0A14" fill-opacity="0.65" stroke="#A78BFA" stroke-opacity="0.35"/>
+    <text x="264" y="130" text-anchor="middle" fill="#DDD6FE" font-family="system-ui, sans-serif" font-size="15" font-weight="700">Кодификатор ФИПИ</text>
+    <!-- Progress bar -->
+    <rect x="24" y="174" width="320" height="10" rx="5" fill="#FFFFFF" fill-opacity="0.1"/>
+    <rect x="24" y="174" width="256" height="10" rx="5" fill="url(#accent)"/>
+    <text x="24" y="204" fill="#FDA4AF" font-family="system-ui, sans-serif" font-size="13" font-weight="700">Разбор ошибок по ФГОС + закрепление</text>
+  </g>
+
+  <!-- Floating geometric badge top-right -->
+  <g transform="translate(650, 52)">
+    <rect width="186" height="176" rx="28" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5"/>
+    <circle cx="93" cy="76" r="46" fill="none" stroke="url(#accent)" stroke-width="10" stroke-dasharray="245 45" stroke-linecap="round"/>
+    <text x="93" y="85" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="30" font-weight="900">«5»</text>
+    <text x="93" y="148" text-anchor="middle" fill="#D8D2EC" font-family="system-ui, sans-serif" font-size="14" font-weight="700">Цель — максимум</text>
+  </g>
+</svg>

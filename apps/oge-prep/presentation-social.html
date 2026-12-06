@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Презентация 9 класс · ОГЭ по обществознанию: 6 блоков ФИПИ и Конституция РФ</title>
+  <style>
+    :root {
+      --bg: #0A0912; --card: #161228; --violet: #8B5CF6; --violet-l: #C4B5FD;
+      --burgundy: #9F1239; --rose: #FB7185; --text: #F8F7FC; --muted: #B8B0D0; --ok: #10B981;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      overflow: hidden;
+    }
+    body {
+      background-image:
+        radial-gradient(700px 460px at 85% 12%, rgba(190, 18, 60, .3), transparent 62%),
+        radial-gradient(660px 440px at 12% 88%, rgba(124, 58, 237, .28), transparent 62%);
+      display: flex; flex-direction: column;
+    }
+    .deck-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 24px; border-bottom: 1px solid rgba(251,113,133,.22);
+      background: rgba(10,9,18,.75); backdrop-filter: blur(8px);
+    }
+    .deck-top a, .deck-top button {
+      color: var(--text); text-decoration: none; font: 700 14px/1 system-ui, sans-serif;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid rgba(251,113,133,.32);
+      background: rgba(255,255,255,.06); cursor: pointer;
+    }
+    .deck-top button:hover, .deck-top a:hover { background: rgba(190,18,60,.25); }
+    .prog-line { height: 4px; background: rgba(255,255,255,.08); }
+    .prog-line i { display: block; height: 100%; background: linear-gradient(90deg, var(--burgundy), var(--violet-l)); transition: width .25s ease; }
+
+    .stage {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: clamp(16px, 3vw, 40px); overflow-y: auto;
+    }
+    .slide {
+      display: none; width: min(1040px, 100%);
+      padding: clamp(26px, 4vw, 52px); border-radius: 28px;
+      background: linear-gradient(145deg, rgba(46,13,31,.94), rgba(18,13,32,.96) 54%, rgba(28,18,54,.94));
+      border: 1px solid rgba(251,113,133,.32);
+      box-shadow: 0 28px 70px rgba(0,0,0,.5);
+      animation: fade .28s ease;
+    }
+    .slide.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    .badge {
+      display: inline-flex; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: .05em;
+      background: rgba(225,29,72,.22); color: #FECDD3; border: 1px solid rgba(251,113,133,.45);
+    }
+    .badge.v { background: rgba(139,92,246,.22); color: var(--violet-l); border-color: rgba(167,139,250,.45); }
+    h1 { margin: 16px 0 12px; font-size: clamp(32px, 4.8vw, 52px); line-height: 1.08; letter-spacing: -.03em; }
+    h2 { margin: 14px 0 14px; font-size: clamp(26px, 3.6vw, 40px); line-height: 1.12; letter-spacing: -.02em; }
+    .grad { background: linear-gradient(90deg, #FDA4AF, #E879F9, #C4B5FD); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { font-size: clamp(17px, 2vw, 21px); color: var(--muted); max-width: 64ch; margin: 0 0 22px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 18px; }
+    .box {
+      padding: 18px 20px; border-radius: 18px; background: rgba(10,9,18,.62);
+      border: 1px solid rgba(251,113,133,.28);
+    }
+    .box.v { border-color: rgba(167,139,250,.35); background: rgba(26,18,52,.55); }
+    .box h3 { margin: 0 0 8px; font-size: 18px; color: #fff; }
+    .box p, .box li { margin: 0; font-size: 15.5px; color: var(--muted); line-height: 1.45; }
+    .box ul { margin: 6px 0 0; padding-left: 18px; }
+
+    .mini-check {
+      margin-top: 18px; padding: 14px 18px; border-radius: 16px;
+      background: rgba(225,29,72,.14); border: 1px dashed rgba(251,113,133,.45);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .mini-check button {
+      padding: 9px 16px; border-radius: 10px; border: 0; font-weight: 750; cursor: pointer;
+      background: linear-gradient(135deg, var(--burgundy), var(--violet)); color: #fff;
+    }
+    .ans { display: none; color: var(--ok); font-weight: 750; }
+    .ans.show { display: inline; }
+
+    .deck-nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 14px 24px; border-top: 1px solid rgba(251,113,133,.2);
+      background: rgba(10,9,18,.82);
+    }
+    .nav-btn {
+      padding: 11px 22px; border-radius: 12px; border: 0; cursor: pointer; font: 750 15px/1 system-ui, sans-serif;
+      background: linear-gradient(135deg, var(--burgundy), var(--violet)); color: #fff;
+    }
+    .nav-btn:disabled { opacity: .35; cursor: default; }
+    .dots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .dots button {
+      width: 12px; height: 12px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+      background: rgba(255,255,255,.22); transition: transform .15s, background .15s;
+    }
+    .dots button.on { background: var(--violet-l); transform: scale(1.25); }
+
+    @media print {
+      html, body { height: auto; overflow: visible; background: #fff; color: #111; }
+      .deck-top, .deck-nav, .prog-line, .mini-check button { display: none !important; }
+      .stage { display: block; padding: 0; }
+      .slide { display: block !important; page-break-after: always; box-shadow: none; background: #1e132b; color: #fff; margin: 0 0 16px; }
+      .ans { display: inline !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="deck-top">
+    <a href="index.html">← В блок «Подготовка к ОГЭ»</a>
+    <strong id="counter">Слайд 1 / 8</strong>
+    <div style="display:flex;gap:8px">
+      <button type="button" onclick="window.print()">Печать / PDF</button>
+      <button type="button" id="fs-btn">На весь экран</button>
+    </div>
+  </header>
+  <div class="prog-line"><i id="pline" style="width:12.5%"></i></div>
+
+  <main class="stage">
+    <!-- Слайд 1 -->
+    <section class="slide active">
+      <span class="badge">9 класс · Презентация к ОГЭ</span>
+      <h1>ОГЭ по <span class="grad">обществознанию</span>:<br>6 блоков ФИПИ и Конституция РФ</h1>
+      <p class="lead">Ключевые термины, схемы и алгоритмы решения заданий ОГЭ по человеку, экономике, политике и праву.</p>
+      <div class="grid-3">
+        <div class="box"><h3>3 часа (180 мин)</h3><p>Время выполнения экзаменационной работы</p></div>
+        <div class="box v"><h3>24 задания</h3><p>16 с кратким ответом + 8 с развёрнутым</p></div>
+        <div class="box"><h3>Максимум: 37 баллов</h3><p>«3»: 14–23 · «4»: 24–31 · «5»: 32–37</p></div>
+      </div>
+    </section>
+
+    <!-- Слайд 2 -->
+    <section class="slide">
+      <span class="badge v">Слайд 2 · Человек и общество</span>
+      <h2>Биосоциальная сущность и 4 сферы</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Человек = природа + общество</h3>
+          <ul>
+            <li><b>Биологическое:</b> анатомия, инстинкты, сон, пища, цвет глаз.</li>
+            <li><b>Социальное:</b> речь, мышление, труд, мораль, дружба, гражданственность.</li>
+          </ul>
+        </div>
+        <div class="box v">
+          <h3>Четыре сферы общества</h3>
+          <ul>
+            <li><b>Экономическая</b> — производство, рынок, налоги.</li>
+            <li><b>Политическая</b> — государство, партии, выборы.</li>
+            <li><b>Социальная</b> — семья, группы, социальная помощь.</li>
+            <li><b>Духовная</b> — наука, образование, культура, мораль.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайд 3 -->
+    <section class="slide">
+      <span class="badge">Слайд 3 · Экономика</span>
+      <h2>Факторы производства и доходы</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Запоминаем пары ФИПИ</h3>
+          <ul>
+            <li><b>Труд</b> → заработная плата</li>
+            <li><b>Земля</b> → рента</li>
+            <li><b>Капитал</b> → процент</li>
+            <li><b>Предпринимательство</b> → прибыль</li>
+          </ul>
+        </div>
+        <div class="box v">
+          <h3>Прямые и косвенные налоги</h3>
+          <ul>
+            <li><b>Прямые:</b> НДФЛ (13%), налог на прибыль, транспортный, земельный, имущественный.</li>
+            <li><b>Косвенные (в цене товара):</b> НДС, акцизы, таможенные пошлины.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mini-check">
+        <span><b>Мини-проверка:</b> Какой доход получает владелец земельного участка?</span>
+        <button type="button" onclick="this.nextElementSibling.classList.add('show')">Показать ответ</button>
+        <span class="ans">Рента (фактор производства — земля)</span>
+      </div>
+    </section>
+
+    <!-- Слайд 4 -->
+    <section class="slide">
+      <span class="badge v">Слайд 4 · Политика</span>
+      <h2>Государство и политические режимы</h2>
+      <div class="grid-3">
+        <div class="box">
+          <h3>Демократия</h3>
+          <p>Источник власти — народ, свободные выборы, разделение властей, защита прав человека.</p>
+        </div>
+        <div class="box v">
+          <h3>Авторитаризм</h3>
+          <p>Власть сосредоточена в одних руках, оппозиция ограничена, но личная жизнь и бизнес частично свободны.</p>
+        </div>
+        <div class="box">
+          <h3>Тоталитаризм</h3>
+          <p>Полный контроль государства над всеми сферами жизни, одна обязательная идеология, цензура.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайд 5 -->
+    <section class="slide">
+      <span class="badge">Слайд 5 · Конституция РФ (ст. 10)</span>
+      <h2>Разделение властей в России</h2>
+      <div class="grid-3">
+        <div class="box v">
+          <h3>Законодательная</h3>
+          <p><b>Федеральное Собрание РФ</b> (Государственная Дума + Совет Федерации). Принимает федеральные законы.</p>
+        </div>
+        <div class="box">
+          <h3>Исполнительная</h3>
+          <p><b>Правительство РФ</b>. Разрабатывает и исполняет федеральный бюджет, управляет экономикой и соцсферой.</p>
+        </div>
+        <div class="box v">
+          <h3>Судебная</h3>
+          <p><b>Конституционный и Верховный Суды РФ</b>. Осуществляют правосудие независимо от других ветвей.</p>
+        </div>
+      </div>
+      <p class="lead" style="margin-top:16px;font-size:16px"><b>Президент РФ</b> — глава государства и гарант Конституции РФ, обеспечивает согласованную работу всех ветвей власти.</p>
+    </section>
+
+    <!-- Слайд 6 -->
+    <section class="slide">
+      <span class="badge v">Слайд 6 · Конституция РФ</span>
+      <h2>Конституционные обязанности гражданина</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Обязательно знать для ОГЭ!</h3>
+          <ul>
+            <li>Соблюдать Конституцию и законы РФ.</li>
+            <li>Платить законно установленные налоги и сборы.</li>
+            <li>Сохранять природу и окружающую среду.</li>
+            <li>Беречь памятники истории и культуры.</li>
+          </ul>
+        </div>
+        <div class="box v">
+          <h3>И ещё три важные обязанности</h3>
+          <ul>
+            <li>Получить основное общее образование (9 классов).</li>
+            <li>Защищать Отечество.</li>
+            <li>Заботиться о детях и нетрудоспособных родителях.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайд 7 -->
+    <section class="slide">
+      <span class="badge">Слайд 7 · Право</span>
+      <h2>4 вида юридической ответственности</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Административная (КоАП)</h3>
+          <p>Нарушение ПДД, безбилетный проезд, мелкое хулиганство → штраф, предупреждение.</p>
+        </div>
+        <div class="box v">
+          <h3>Уголовная (УК РФ)</h3>
+          <p>Преступления (кража, грабёж, тяжкий вред) → штраф, обязательные работы, лишение свободы.</p>
+        </div>
+        <div class="box v">
+          <h3>Дисциплинарная (ТК РФ)</h3>
+          <p>Опоздание, прогул, нарушение трудового распорядка → замечание, выговор, увольнение.</p>
+        </div>
+        <div class="box">
+          <h3>Гражданско-правовая (ГК РФ)</h3>
+          <p>Нарушение договора, причинение имущественного вреда → возмещение убытков, неустойка.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайд 8 -->
+    <section class="slide">
+      <span class="badge v">Слайд 8 · Стратегия на «5»</span>
+      <h2>Алгоритм идеального ответа во 2-й части</h2>
+      <div class="grid-2">
+        <div class="box">
+          <ul>
+            <li><b>Задание №1 (термин):</b> выпиши 2 понятия по теме и раскрой смысл одного из них через род + 2 признака.</li>
+            <li><b>Задание №5 (картинка):</b> отвечай строго по пунктам — каждый вопрос с новой строки.</li>
+          </ul>
+        </div>
+        <div class="box v">
+          <ul>
+            <li><b>Задания по тексту (№21–24):</b> №21 — план (3–4 пункта), №22 — ответы находи прямо в тексте, №23 — приводи конкретные примеры с действующим лицом!</li>
+            <li><b>Практика:</b> пройдите все 4 тренажёра по обществознанию в блоке «Подготовка к ОГЭ».</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="deck-nav">
+    <button class="nav-btn" id="prev-btn" type="button">← Назад</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="next-btn" type="button">Вперёд →</button>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dotsBox = document.getElementById('dots');
+    const counter = document.getElementById('counter');
+    const pline = document.getElementById('pline');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    let cur = 0;
+
+    slides.forEach((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Слайд ' + (i + 1));
+      b.onclick = () => show(i);
+      dotsBox.appendChild(b);
+    });
+
+    function show(i) {
+      cur = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === cur));
+      Array.from(dotsBox.children).forEach((d, idx) => d.classList.toggle('on', idx === cur));
+      counter.textContent = 'Слайд ' + (cur + 1) + ' / ' + slides.length;
+      pline.style.width = ((cur + 1) / slides.length * 100) + '%';
+      prevBtn.disabled = cur === 0;
+      nextBtn.disabled = cur === slides.length - 1;
+    }
+
+    prevBtn.onclick = () => show(cur - 1);
+    nextBtn.onclick = () => show(cur + 1);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') show(cur + 1);
+      else if (e.key === 'ArrowLeft') show(cur - 1);
+    });
+    document.getElementById('fs-btn').onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
+    show(0);
+  </script>
+</body>
+</html>

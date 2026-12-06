@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Презентация 9 класс · ОГЭ по математике: формулы и стратегия на «5»</title>
+  <style>
+    :root {
+      --bg: #0A0912; --card: #161228; --violet: #8B5CF6; --violet-l: #C4B5FD;
+      --burgundy: #9F1239; --rose: #FB7185; --text: #F8F7FC; --muted: #B8B0D0; --ok: #10B981;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; height: 100%; background: var(--bg); color: var(--text);
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+      overflow: hidden;
+    }
+    body {
+      background-image:
+        radial-gradient(700px 460px at 14% 12%, rgba(124, 58, 237, .28), transparent 62%),
+        radial-gradient(660px 440px at 88% 85%, rgba(159, 18, 57, .32), transparent 62%);
+      display: flex; flex-direction: column;
+    }
+    .deck-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 24px; border-bottom: 1px solid rgba(167,139,250,.2);
+      background: rgba(10,9,18,.75); backdrop-filter: blur(8px);
+    }
+    .deck-top a, .deck-top button {
+      color: var(--text); text-decoration: none; font: 700 14px/1 system-ui, sans-serif;
+      padding: 9px 14px; border-radius: 10px; border: 1px solid rgba(167,139,250,.3);
+      background: rgba(255,255,255,.06); cursor: pointer;
+    }
+    .deck-top button:hover, .deck-top a:hover { background: rgba(139,92,246,.22); }
+    .prog-line { height: 4px; background: rgba(255,255,255,.08); }
+    .prog-line i { display: block; height: 100%; background: linear-gradient(90deg, var(--violet), var(--rose)); transition: width .25s ease; }
+
+    .stage {
+      flex: 1; display: flex; align-items: center; justify-content: center;
+      padding: clamp(16px, 3vw, 40px); overflow-y: auto;
+    }
+    .slide {
+      display: none; width: min(1040px, 100%);
+      padding: clamp(26px, 4vw, 52px); border-radius: 28px;
+      background: linear-gradient(145deg, rgba(25,20,46,.96), rgba(16,12,30,.96) 58%, rgba(56,12,32,.9));
+      border: 1px solid rgba(167,139,250,.32);
+      box-shadow: 0 28px 70px rgba(0,0,0,.5);
+      animation: fade .28s ease;
+    }
+    .slide.active { display: block; }
+    @keyframes fade { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+    .badge {
+      display: inline-flex; padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      text-transform: uppercase; letter-spacing: .05em;
+      background: rgba(139,92,246,.2); color: var(--violet-l); border: 1px solid rgba(167,139,250,.4);
+    }
+    .badge.hot { background: rgba(225,29,72,.2); color: #FECDD3; border-color: rgba(251,113,133,.45); }
+    h1 { margin: 16px 0 12px; font-size: clamp(32px, 4.8vw, 54px); line-height: 1.08; letter-spacing: -.03em; }
+    h2 { margin: 14px 0 14px; font-size: clamp(26px, 3.6vw, 40px); line-height: 1.12; letter-spacing: -.02em; }
+    .grad { background: linear-gradient(90deg, #C4B5FD, #F472B6, #FB7185); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .lead { font-size: clamp(17px, 2vw, 21px); color: var(--muted); max-width: 64ch; margin: 0 0 22px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 18px; }
+    .box {
+      padding: 18px 20px; border-radius: 18px; background: rgba(10,9,18,.62);
+      border: 1px solid rgba(167,139,250,.26);
+    }
+    .box.hot { border-color: rgba(251,113,133,.42); background: rgba(54,12,30,.45); }
+    .box h3 { margin: 0 0 8px; font-size: 18px; color: #fff; }
+    .box p, .box li { margin: 0; font-size: 15.5px; color: var(--muted); line-height: 1.45; }
+    .box ul { margin: 6px 0 0; padding-left: 18px; }
+    .formula {
+      font-family: 'Cambria Math', Georgia, serif; font-size: 24px; font-weight: 700;
+      color: var(--violet-l); margin: 8px 0;
+    }
+    .mini-check {
+      margin-top: 18px; padding: 14px 18px; border-radius: 16px;
+      background: rgba(139,92,246,.14); border: 1px dashed rgba(196,181,253,.45);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .mini-check button {
+      padding: 9px 16px; border-radius: 10px; border: 0; font-weight: 750; cursor: pointer;
+      background: linear-gradient(135deg, var(--violet), var(--burgundy)); color: #fff;
+    }
+    .ans { display: none; color: var(--ok); font-weight: 750; }
+    .ans.show { display: inline; }
+
+    .deck-nav {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 14px 24px; border-top: 1px solid rgba(167,139,250,.2);
+      background: rgba(10,9,18,.82);
+    }
+    .nav-btn {
+      padding: 11px 22px; border-radius: 12px; border: 0; cursor: pointer; font: 750 15px/1 system-ui, sans-serif;
+      background: linear-gradient(135deg, var(--violet), var(--burgundy)); color: #fff;
+    }
+    .nav-btn:disabled { opacity: .35; cursor: default; }
+    .dots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .dots button {
+      width: 12px; height: 12px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
+      background: rgba(255,255,255,.22); transition: transform .15s, background .15s;
+    }
+    .dots button.on { background: var(--rose); transform: scale(1.25); }
+
+    @media print {
+      html, body { height: auto; overflow: visible; background: #fff; color: #111; }
+      .deck-top, .deck-nav, .prog-line, .mini-check button { display: none !important; }
+      .stage { display: block; padding: 0; }
+      .slide { display: block !important; page-break-after: always; box-shadow: none; background: #161228; color: #fff; margin: 0 0 16px; }
+      .ans { display: inline !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="deck-top">
+    <a href="index.html">← В блок «Подготовка к ОГЭ»</a>
+    <strong id="counter">Слайд 1 / 8</strong>
+    <div style="display:flex;gap:8px">
+      <button type="button" onclick="window.print()">Печать / PDF</button>
+      <button type="button" id="fs-btn">На весь экран</button>
+    </div>
+  </header>
+  <div class="prog-line"><i id="pline" style="width:12.5%"></i></div>
+
+  <main class="stage">
+    <!-- Слайд 1 -->
+    <section class="slide active">
+      <span class="badge hot">9 класс · Презентация к ОГЭ</span>
+      <h1>ОГЭ по <span class="grad">математике</span>:<br>формулы, ловушки и стратегия на «5»</h1>
+      <p class="lead">Полный разбор ключевых тем первой части ФИПИ, справочных формул и частых ошибок, на которых теряют баллы девятиклассники.</p>
+      <div class="grid-3">
+        <div class="box"><h3>3 ч 55 мин</h3><p>Общая продолжительность экзамена</p></div>
+        <div class="box"><h3>25 заданий</h3><p>19 с кратким ответом + 6 развёрнутых</p></div>
+        <div class="box hot"><h3>Обязательно: ≥ 2 балла</h3><p>Минимум по геометрии для зачёта ОГЭ!</p></div>
+      </div>
+    </section>
+
+    <!-- Слайд 2 -->
+    <section class="slide">
+      <span class="badge">Слайд 2 · Структура и шкала</span>
+      <h2>Как получить нужную оценку на ОГЭ</h2>
+      <p class="lead">Максимальный первичный балл — 31. Порог засчитывается только при наличии минимум 2 баллов за геометрию (№15–19, 23–25).</p>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Шкала перевода баллов</h3>
+          <ul>
+            <li><b>«3»</b> — от 8 до 14 баллов (из них ≥ 2 геометрия)</li>
+            <li><b>«4»</b> — от 15 до 21 балла (из них ≥ 2 геометрия)</li>
+            <li><b>«5»</b> — от 22 до 31 балла (из них ≥ 2 геометрия)</li>
+          </ul>
+        </div>
+        <div class="box hot">
+          <h3>Золотое правило времени</h3>
+          <ul>
+            <li>Первые <b>60–75 минут</b> — уверенно решаем задания №6–19.</li>
+            <li>Следующие <b>30 минут</b> — практико-ориентированные №1–5.</li>
+            <li>Остаток времени — №20–25 и двойная проверка бланка!</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайд 3 -->
+    <section class="slide">
+      <span class="badge">Слайд 3 · ОГЭ №6 и №8</span>
+      <h2>Дроби и свойства степеней</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Степени (база ФИПИ)</h3>
+          <div class="formula">aᵐ · aⁿ = aᵐ⁺ⁿ &nbsp;|&nbsp; aᵐ : aⁿ = aᵐ⁻ⁿ</div>
+          <div class="formula">(aᵐ)ⁿ = aᵐ·ⁿ &nbsp;|&nbsp; a⁰ = 1</div>
+          <p>Отрицательная степень переворачивает дробь: <b>a⁻ⁿ = 1 / aⁿ</b>.</p>
+        </div>
+        <div class="box hot">
+          <h3>Быстрые десятичные дроби</h3>
+          <ul>
+            <li>1/2 = 0,5 · 1/4 = 0,25 · 3/4 = 0,75</li>
+            <li>1/5 = 0,2 · 1/8 = 0,125 · 1/20 = 0,05</li>
+            <li>В бланк ОГЭ записываем <b>только десятичную дробь через запятую</b>!</li>
+          </ul>
+        </div>
+      </div>
+      <div class="mini-check">
+        <span><b>Мини-проверка:</b> Чему равно (2³)⁴ : 2¹⁰?</span>
+        <button type="button" onclick="this.nextElementSibling.classList.add('show')">Показать ответ</button>
+        <span class="ans">2¹² : 2¹⁰ = 2² = 4</span>
+      </div>
+    </section>
+
+    <!-- Слайд 4 -->
+    <section class="slide">
+      <span class="badge">Слайд 4 · ОГЭ №9 и №13</span>
+      <h2>Квадратные уравнения и неравенства</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Дискриминант и Виет</h3>
+          <div class="formula">D = b² − 4ac</div>
+          <div class="formula">x₁,₂ = (−b ± √D) / 2a</div>
+          <p>Для x² + px + q = 0: сумма корней <b>−p</b>, произведение <b>q</b>.</p>
+        </div>
+        <div class="box hot">
+          <h3>Главная ловушка №13</h3>
+          <p>При умножении или делении неравенства на <b>отрицательное число</b> знак неравенства разворачивается!</p>
+          <div class="formula">−3x ≥ 12 &nbsp;⇒&nbsp; x ≤ −4</div>
+          <p>Внимательно читайте, какой корень просят в №9: <b>меньший</b> или <b>больший</b>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайд 5 -->
+    <section class="slide">
+      <span class="badge">Слайд 5 · ОГЭ №15–17</span>
+      <h2>Геометрия: треугольники и площади</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Обязательные теоремы</h3>
+          <ul>
+            <li>Сумма углов треугольника: <b>180°</b>.</li>
+            <li>Теорема Пифагора: <b>a² + b² = c²</b> (пифагоровы тройки: 3-4-5, 5-12-13, 6-8-10).</li>
+            <li>Катет против угла 30° равен <b>половине гипотенузы</b>.</li>
+          </ul>
+        </div>
+        <div class="box hot">
+          <h3>Формулы площадей</h3>
+          <div class="formula">S△ = ½ · a · h</div>
+          <div class="formula">Sтрап = ((a + b) / 2) · h</div>
+          <div class="formula">Sромб = ½ · d₁ · d₂</div>
+        </div>
+      </div>
+      <div class="mini-check">
+        <span><b>Мини-проверка:</b> Основания трапеции 5 и 9, высота 4. Найдите площадь.</span>
+        <button type="button" onclick="this.nextElementSibling.classList.add('show')">Показать ответ</button>
+        <span class="ans">S = ((5 + 9) / 2) · 4 = 7 · 4 = 28</span>
+      </div>
+    </section>
+
+    <!-- Слайд 6 -->
+    <section class="slide">
+      <span class="badge">Слайд 6 · ОГЭ №10</span>
+      <h2>Теория вероятностей за 10 секунд</h2>
+      <div class="grid-2">
+        <div class="box">
+          <h3>Классическая формула</h3>
+          <div class="formula">P(A) = m / n</div>
+          <p><b>m</b> — количество нужных (благоприятных) исходов.<br><b>n</b> — общее количество всех возможных исходов.</p>
+        </div>
+        <div class="box hot">
+          <h3>Проверка на адекватность</h3>
+          <ul>
+            <li>Вероятность всегда лежит от <b>0 до 1</b> (не может быть 1,5 или −0,2!).</li>
+            <li>Если просят «НЕ выученный» или «НЕ синий» — не забудьте вычесть из общего числа!</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайд 7 -->
+    <section class="slide">
+      <span class="badge">Слайд 7 · ОГЭ №11</span>
+      <h2>Чтение графиков функций</h2>
+      <div class="grid-3">
+        <div class="box">
+          <h3>Прямая: y = kx + b</h3>
+          <p><b>k &gt; 0</b> — идёт вверх.<br><b>k &lt; 0</b> — идёт вниз.<br><b>b</b> — точка пересечения с осью Y.</p>
+        </div>
+        <div class="box">
+          <h3>Парабола: y = ax²+bx+c</h3>
+          <p><b>a &gt; 0</b> — ветви вверх.<br><b>a &lt; 0</b> — ветви вниз.<br><b>c</b> — точка пересечения с осью Y.</p>
+        </div>
+        <div class="box hot">
+          <h3>Гипербола: y = k / x</h3>
+          <p><b>k &gt; 0</b> — I и III четверти.<br><b>k &lt; 0</b> — II и IV четверти.<br>Чем больше |k|, тем дальше от осей.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Слайд 8 -->
+    <section class="slide">
+      <span class="badge hot">Слайд 8 · Чек-лист перед сдачей</span>
+      <h2>5 шагов, чтобы не потерять баллы</h2>
+      <div class="grid-2">
+        <div class="box">
+          <ul>
+            <li><b>1. Перечитай вопрос:</b> просят угол или сторону? Меньший корень или больший?</li>
+            <li><b>2. Единицы измерения:</b> не пиши «см», «°», «%» в бланк №1 — только число!</li>
+            <li><b>3. Запятая и минус:</b> каждый знак в отдельной клетке бланка.</li>
+          </ul>
+        </div>
+        <div class="box hot">
+          <ul>
+            <li><b>4. Используй справочные материалы:</b> формулы площадей, корней и прогрессий выдаются на экзамене!</li>
+            <li><b>5. Закрепите на практике:</b> вернитесь в блок «Подготовка к ОГЭ» и пройдите все 4 тренажёра по математике.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="deck-nav">
+    <button class="nav-btn" id="prev-btn" type="button">← Назад</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="next-btn" type="button">Вперёд →</button>
+  </footer>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    const dotsBox = document.getElementById('dots');
+    const counter = document.getElementById('counter');
+    const pline = document.getElementById('pline');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    let cur = 0;
+
+    slides.forEach((_, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Слайд ' + (i + 1));
+      b.onclick = () => show(i);
+      dotsBox.appendChild(b);
+    });
+
+    function show(i) {
+      cur = Math.max(0, Math.min(slides.length - 1, i));
+      slides.forEach((s, idx) => s.classList.toggle('active', idx === cur));
+      Array.from(dotsBox.children).forEach((d, idx) => d.classList.toggle('on', idx === cur));
+      counter.textContent = 'Слайд ' + (cur + 1) + ' / ' + slides.length;
+      pline.style.width = ((cur + 1) / slides.length * 100) + '%';
+      prevBtn.disabled = cur === 0;
+      nextBtn.disabled = cur === slides.length - 1;
+    }
+
+    prevBtn.onclick = () => show(cur - 1);
+    nextBtn.onclick = () => show(cur + 1);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'ArrowRight' || e.key === ' ') show(cur + 1);
+      else if (e.key === 'ArrowLeft') show(cur - 1);
+    });
+    document.getElementById('fs-btn').onclick = () => {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    };
+    show(0);
+  </script>
+</body>
+</html>
