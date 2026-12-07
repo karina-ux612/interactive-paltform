@@ -6,15 +6,16 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+html { scroll-behavior: smooth; overflow-x: hidden; }
 body {
   margin: 0;
   background: radial-gradient(85% 65% at 72% 14%, #5B21B6 0%, #2E1065 46%, #160736 100%);
   background-attachment: fixed;
   overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
 }
 
-/* ====== Верхняя шапка ====== */
+/* ====== Чистая верхняя шапка ====== */
 .site-topbar {
   position: relative;
   z-index: 10;
@@ -23,75 +24,64 @@ body {
   backdrop-filter: blur(12px);
 }
 .topbar-inner {
-  max-width: 1240px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 13px 24px;
+  padding: 12px 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 14px;
 }
 .brand-lockup {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
   color: #FFFFFF;
   text-decoration: none;
+  min-width: 0;
 }
 .brand-logo {
   display: block;
-  width: 40px;
-  height: 40px;
-  border-radius: 12px;
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  flex: 0 0 auto;
   box-shadow: 0 6px 18px rgba(124, 58, 237, 0.45);
 }
 .brand-name {
-  font-size: 19px;
+  font-size: clamp(16px, 2.5vw, 19px);
   font-weight: 800;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
-.topbar-nav {
-  display: flex;
-  align-items: center;
-  gap: 24px;
-}
-.topbar-nav a {
-  color: #DDD6FE;
-  text-decoration: none;
-  font-size: 14.5px;
-  font-weight: 600;
-  transition: color 0.15s ease;
-}
-.topbar-nav a:hover { color: #FFFFFF; }
 
 .topbar-btn {
   display: inline-flex;
   align-items: center;
-  padding: 9px 18px;
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 18px;
   border-radius: 12px;
   background: rgba(255, 255, 255, 0.14);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.26);
   color: #FFFFFF;
   text-decoration: none;
   font-size: 14px;
   font-weight: 750;
+  flex: 0 0 auto;
   transition: background 0.16s ease, color 0.16s ease;
 }
-.topbar-btn:hover {
-  background: #FFFFFF;
-  color: #2E1065;
-}
+.topbar-btn:hover { background: #FFFFFF; color: #2E1065; }
 
 /* ====== Фиолетовый Hero с Живой орбитой вокруг УП ====== */
 .hero-showcase {
   position: relative;
-  max-width: 1240px;
+  max-width: 1200px;
   margin: 0 auto;
-  padding: 46px 24px 36px;
+  padding: 40px 24px 28px;
   color: #FFFFFF;
 }
 
-/* Светящиеся парящие геометрические значки */
 .glow-shapes {
   position: absolute;
   inset: 0;
@@ -99,79 +89,64 @@ body {
   overflow: hidden;
   z-index: 0;
 }
-.gs {
-  position: absolute;
-  opacity: 0.88;
-}
+.gs { position: absolute; opacity: 0.86; }
 .gs-heart {
-  width: 48px; height: 48px;
-  top: 26px; left: 46%;
+  width: 44px; height: 44px;
+  top: 22px; left: 45%;
   filter: drop-shadow(0 0 18px rgba(244, 114, 182, 0.85));
   animation: gsFloat 5.6s ease-in-out infinite;
 }
 .gs-star {
-  width: 44px; height: 44px;
-  bottom: 24px; left: 12%;
-  filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.8));
+  width: 40px; height: 40px;
+  bottom: 20px; left: 10%;
+  filter: drop-shadow(0 0 18px rgba(253, 224, 71, 0.82));
   animation: gsSpin 14s linear infinite;
 }
 .gs-square {
-  width: 42px; height: 42px;
-  top: 52px; right: 5%;
-  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.8));
+  width: 38px; height: 38px;
+  top: 44px; right: 5%;
+  filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.82));
   animation: gsSpinRev 18s linear infinite;
 }
 .gs-tri {
-  width: 44px; height: 44px;
-  bottom: 34px; right: 11%;
-  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.78));
+  width: 40px; height: 40px;
+  bottom: 28px; right: 9%;
+  filter: drop-shadow(0 0 18px rgba(251, 191, 36, 0.8));
   animation: gsFloat2 6.4s ease-in-out infinite;
-}
-.gs-star2 {
-  width: 28px; height: 28px;
-  top: 120px; left: 4%;
-  filter: drop-shadow(0 0 14px rgba(196, 181, 253, 0.9));
-  animation: gsSpin 11s linear infinite;
 }
 
 @keyframes gsFloat {
   0%, 100% { transform: translateY(0) rotate(-8deg) scale(1); }
-  50% { transform: translateY(-14px) rotate(10deg) scale(1.1); }
+  50% { transform: translateY(-13px) rotate(10deg) scale(1.1); }
 }
 @keyframes gsFloat2 {
   0%, 100% { transform: translateY(0) rotate(6deg); }
-  50% { transform: translateY(12px) rotate(-14deg); }
+  50% { transform: translateY(11px) rotate(-14deg); }
 }
-@keyframes gsSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
-}
-@keyframes gsSpinRev {
-  from { transform: rotate(360deg); }
-  to { transform: rotate(0deg); }
-}
+@keyframes gsSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes gsSpinRev { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
 
 .orbit-hero-grid {
   position: relative;
   z-index: 2;
   display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 36px;
+  grid-template-columns: 1.08fr 0.92fr;
+  gap: 32px;
   align-items: center;
 }
 
 .hero-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
-  padding: 7px 15px;
+  gap: 8px;
+  padding: 7px 14px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.12);
   border: 1px solid rgba(255, 255, 255, 0.22);
-  font-size: 13.5px;
+  font-size: 13px;
   font-weight: 700;
   color: #E9D5FF;
-  margin-bottom: 18px;
+  margin-bottom: 16px;
 }
 .live-dot {
   width: 8px; height: 8px;
@@ -182,37 +157,38 @@ body {
 
 .hero-greeting {
   display: inline-flex;
-  margin: 0 0 14px;
-  padding: 7px 16px;
+  margin: 0 0 12px;
+  padding: 7px 15px;
   border-radius: 999px;
   background: rgba(52, 211, 153, 0.18);
   border: 1px solid rgba(52, 211, 153, 0.42);
   color: #D1FAE5;
-  font-size: 14.5px;
+  font-size: 14px;
   font-weight: 700;
 }
 
 .hero-copy h1 {
-  margin: 0 0 18px;
-  font-size: clamp(32px, 4.6vw, 56px);
-  line-height: 1.06;
+  margin: 0 0 14px;
+  font-size: clamp(28px, 4.6vw, 52px);
+  line-height: 1.08;
   letter-spacing: -0.03em;
   font-weight: 850;
 }
 
 .hero-lead {
-  max-width: 50ch;
-  margin: 0 0 28px;
+  max-width: 48ch;
+  margin: 0 0 24px;
   color: #DDD6FE;
-  font-size: clamp(16px, 1.8vw, 19px);
-  line-height: 1.52;
+  font-size: clamp(15.5px, 1.8vw, 18.5px);
+  line-height: 1.5;
 }
 
 .hero-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 15px 30px;
+  min-height: 50px;
+  padding: 13px 28px;
   border-radius: 16px;
   background: #FFFFFF;
   color: #2E1065;
@@ -228,10 +204,10 @@ body {
   box-shadow: 0 18px 40px rgba(10, 3, 28, 0.48);
 }
 
-/* ====== Сцена 3D-орбиты вокруг логотипа УП ====== */
+/* ====== Живая 3D-орбита (полностью адаптивная под телефон!) ====== */
 .orbit-stage {
   position: relative;
-  height: 410px;
+  height: 360px;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -241,10 +217,10 @@ body {
 
 .orbit-ambient {
   position: absolute;
-  width: 340px;
-  height: 340px;
+  width: 290px;
+  height: 290px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(168, 85, 247, 0.42) 0%, rgba(124, 58, 237, 0.12) 55%, transparent 72%);
+  background: radial-gradient(circle, rgba(168, 85, 247, 0.44) 0%, rgba(124, 58, 237, 0.14) 55%, transparent 72%);
   filter: blur(18px);
 }
 
@@ -253,86 +229,73 @@ body {
   border-radius: 50%;
 }
 .ring-outer {
-  width: 374px;
-  height: 374px;
-  border: 1.5px dashed rgba(221, 214, 254, 0.34);
-  animation: orbitSpin 26s linear infinite reverse;
+  width: 316px;
+  height: 316px;
+  border: 1.5px dashed rgba(221, 214, 254, 0.36);
+  animation: orbitSpin 24s linear infinite reverse;
 }
 .ring-inner {
-  width: 256px;
-  height: 256px;
-  border: 1.5px solid rgba(221, 214, 254, 0.38);
-  animation: orbitSpin 18s linear infinite;
+  width: 214px;
+  height: 214px;
+  border: 1.5px solid rgba(221, 214, 254, 0.4);
+  animation: orbitSpin 16s linear infinite;
 }
 
-.orbit-planet {
+/* Светящиеся значки на орбите */
+.orbit-orb {
   position: absolute;
-  white-space: nowrap;
-}
-.orbit-planet span {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 15px;
-  border-radius: 999px;
-  font-size: 13.5px;
-  font-weight: 800;
-  color: #1E1B4B;
-  box-shadow: 0 10px 24px rgba(10, 3, 28, 0.36);
-}
-.ring-outer .orbit-planet,
-.ring-outer .orbit-spark { animation: orbitCounter 26s linear infinite reverse; }
-.ring-inner .orbit-planet,
-.ring-inner .orbit-spark { animation: orbitCounter 18s linear infinite; }
-
-.p-top    { top: -18px; left: 50%; margin-left: -74px; }
-.p-top span { background: linear-gradient(135deg, #BAE6FD, #38BDF8); }
-
-.p-bottom { bottom: -18px; left: 50%; margin-left: -86px; }
-.p-bottom span { background: linear-gradient(135deg, #FBCFE8, #F472B6); }
-
-.p-left   { top: 50%; left: -64px; margin-top: -18px; }
-.p-left span { background: linear-gradient(135deg, #FEF08A, #FBBF24); }
-
-.p-right  { top: 50%; right: -56px; margin-top: -18px; }
-.p-right span { background: linear-gradient(135deg, #A7F3D0, #34D399); }
-
-/* Маленькие светящиеся значки прямо на кольцах орбиты */
-.orbit-spark {
-  position: absolute;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  border-radius: 16px;
   display: grid;
   place-items: center;
-  font-size: 16px;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  backdrop-filter: blur(6px);
-  box-shadow: 0 0 18px rgba(192, 132, 252, 0.75);
+  background: rgba(255, 255, 255, 0.14);
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  backdrop-filter: blur(8px);
 }
-.s-left   { top: 50%; left: -17px; margin-top: -17px; }
-.s-right  { top: 50%; right: -17px; margin-top: -17px; color: #FDE047; }
-.s-top    { top: -17px; left: 50%; margin-left: -17px; color: #F472B6; }
-.s-bottom { bottom: -17px; left: 50%; margin-left: -17px; color: #38BDF8; }
+.orbit-orb svg { width: 28px; height: 28px; }
+.orbit-orb.orb-sm { width: 38px; height: 38px; border-radius: 50%; }
+.orbit-orb.orb-sm svg { width: 22px; height: 22px; }
+
+.orb-pink  { box-shadow: 0 0 22px rgba(251, 113, 133, 0.72); }
+.orb-gold  { box-shadow: 0 0 22px rgba(253, 224, 71, 0.7); }
+.orb-sky   { box-shadow: 0 0 22px rgba(56, 189, 248, 0.72); }
+.orb-amber { box-shadow: 0 0 22px rgba(251, 191, 36, 0.7); }
+.orb-mint  { box-shadow: 0 0 18px rgba(52, 211, 153, 0.72); }
+.orb-lilac { box-shadow: 0 0 18px rgba(192, 132, 252, 0.75); }
+.orb-rose  { box-shadow: 0 0 18px rgba(244, 114, 182, 0.72); }
+.orb-cyan  { box-shadow: 0 0 18px rgba(125, 211, 252, 0.72); }
+
+.ring-outer .orbit-orb { animation: orbitCounter 24s linear infinite reverse; }
+.ring-inner .orbit-orb { animation: orbitCounter 16s linear infinite; }
+
+.orb-top    { top: -24px; left: 50%; margin-left: -24px; }
+.orb-bottom { bottom: -24px; left: 50%; margin-left: -24px; }
+.orb-left   { top: 50%; left: -24px; margin-top: -24px; }
+.orb-right  { top: 50%; right: -24px; margin-top: -24px; }
+
+.orb-sm.orb-top    { top: -19px; margin-left: -19px; }
+.orb-sm.orb-bottom { bottom: -19px; margin-left: -19px; }
+.orb-sm.orb-left   { left: -19px; margin-top: -19px; }
+.orb-sm.orb-right  { right: -19px; margin-top: -19px; }
 
 .orbit-core {
   position: relative;
-  width: 122px;
-  height: 122px;
+  width: 112px;
+  height: 112px;
   display: grid;
   place-items: center;
 }
 .orbit-core img {
   position: relative;
   z-index: 2;
-  width: 118px;
-  height: 118px;
+  width: 108px;
+  height: 108px;
   filter: drop-shadow(0 18px 34px rgba(10, 3, 28, 0.52));
 }
 .orbit-pulse {
   position: absolute;
-  inset: -24px;
+  inset: -22px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(192, 132, 252, 0.65) 0%, transparent 70%);
   animation: corePulse 3.4s ease-in-out infinite;
@@ -346,30 +309,26 @@ body {
 main#courses {
   max-width: 1200px;
   margin: 10px auto 0;
-  padding: 44px 28px 76px;
+  padding: 40px 26px 76px;
   background: #F6F5FC;
-  border-radius: 40px 40px 0 0;
+  border-radius: 36px 36px 0 0;
   box-shadow: 0 -16px 48px rgba(10, 3, 28, 0.25);
 }
 
-.section-head { margin-bottom: 28px; }
+.section-head { margin-bottom: 24px; }
 .section-head h2 {
   margin: 0;
-  font-size: clamp(26px, 3.6vw, 38px);
-  line-height: 1.1;
+  font-size: clamp(24px, 3.6vw, 36px);
+  line-height: 1.12;
   letter-spacing: -0.03em;
   color: #1E1B4B;
 }
-.section-head p {
-  margin: 8px 0 0;
-  color: #5B537B;
-  font-size: 16px;
-}
+.section-head p { margin: 8px 0 0; color: #5B537B; font-size: 15.5px; }
 
 .courses {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 24px;
+  gap: 22px;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -384,7 +343,7 @@ main#courses {
   text-decoration: none;
   background: #FFFFFF;
   border: 1.5px solid #E9E3FF;
-  border-radius: 28px;
+  border-radius: 26px;
   box-shadow: 0 12px 30px rgba(76, 29, 149, 0.06);
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
@@ -412,11 +371,11 @@ main#courses {
 
 .course-pill {
   position: absolute;
-  top: 14px;
-  left: 14px;
-  padding: 6px 13px;
+  top: 12px;
+  left: 12px;
+  padding: 5px 12px;
   border-radius: 999px;
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 750;
   box-shadow: 0 6px 16px rgba(17, 7, 46, 0.16);
 }
@@ -429,23 +388,23 @@ main#courses {
   display: flex;
   flex-direction: column;
   flex: 1;
-  padding: 24px 26px 26px;
+  padding: 20px 22px 22px;
 }
 .course-body h3 {
   margin: 0;
-  font-size: clamp(22px, 2.4vw, 28px);
+  font-size: clamp(20px, 2.4vw, 26px);
   line-height: 1.15;
   letter-spacing: -0.025em;
 }
 .course-body > p {
-  margin: 10px 0 18px;
+  margin: 9px 0 16px;
   color: #524B6E;
-  font-size: 15.5px;
-  line-height: 1.5;
+  font-size: 15px;
+  line-height: 1.48;
   flex: 1;
 }
 
-.course-progress { margin: 0 0 18px; }
+.course-progress { margin: 0 0 16px; }
 .cp-track {
   height: 8px;
   border-radius: 999px;
@@ -467,7 +426,7 @@ main#courses {
   align-self: flex-start;
   gap: 10px;
   align-items: center;
-  min-height: 44px;
+  min-height: 46px;
   padding: 0 20px;
   border-radius: 14px;
   color: #FFFFFF;
@@ -475,19 +434,13 @@ main#courses {
   font-weight: 750;
   font-size: 15px;
   box-shadow: 0 8px 20px rgba(109, 40, 217, 0.22);
-  transition: filter 0.16s ease;
 }
-.course:hover .open { filter: brightness(1.08); }
 
 .course.oge-card {
   background: linear-gradient(135deg, #141029 0%, #24133D 55%, #3E102C 100%);
   border-color: #6D28D9;
   color: #F8F7FC;
   box-shadow: 0 16px 38px rgba(24, 12, 46, 0.24);
-}
-.course.oge-card:hover {
-  border-color: #FB7185;
-  box-shadow: 0 22px 48px rgba(159, 18, 57, 0.3);
 }
 .course.oge-card .course-media { background: #0B0A14; }
 .course.oge-card .course-body > p { color: #D4CCE8; }
@@ -496,20 +449,48 @@ main#courses {
 .course.oge-card .cp-text { color: #FDA4AF; }
 .course.oge-card .open { background: linear-gradient(135deg, #7C3AED, #BE123C); }
 
-@media (max-width: 960px) {
-  .topbar-nav { display: none; }
-  .orbit-hero-grid { grid-template-columns: 1fr; text-align: center; }
+/* ====== Адаптация под планшеты и телефоны ====== */
+@media (max-width: 900px) {
+  .orbit-hero-grid { grid-template-columns: 1fr; text-align: center; gap: 18px; }
   .hero-lead { margin-left: auto; margin-right: auto; }
+  .hero-actions { display: flex; justify-content: center; }
   .courses { grid-template-columns: 1fr; }
 }
 
-@media (max-width: 600px) {
-  .hero-showcase { padding: 28px 16px 18px; }
-  .orbit-stage { height: 320px; transform: scale(0.8); }
-  main#courses { padding: 30px 16px 56px; border-radius: 28px 28px 0 0; }
+@media (max-width: 560px) {
+  .topbar-inner { padding: 10px 14px; }
+  .hero-showcase { padding: 22px 16px 12px; }
+  .hero-cta { width: 100%; max-width: 320px; }
+  .gs-heart { width: 30px; height: 30px; top: 10px; left: 82%; }
+  .gs-star  { width: 28px; height: 28px; bottom: 8px; left: 6%; }
+  .gs-square, .gs-tri { display: none; }
+
+  /* Аккуратная компактная орбита на узком экране телефона */
+  .orbit-stage { height: 268px; }
+  .orbit-ambient { width: 210px; height: 210px; }
+  .ring-outer { width: 230px; height: 230px; }
+  .ring-inner { width: 152px; height: 152px; }
+  .orbit-orb { width: 38px; height: 38px; border-radius: 12px; }
+  .orbit-orb svg { width: 21px; height: 21px; }
+  .orbit-orb.orb-sm { width: 30px; height: 30px; }
+  .orbit-orb.orb-sm svg { width: 17px; height: 17px; }
+  .orb-top    { top: -19px; margin-left: -19px; }
+  .orb-bottom { bottom: -19px; margin-left: -19px; }
+  .orb-left   { left: -19px; margin-top: -19px; }
+  .orb-right  { right: -19px; margin-top: -19px; }
+  .orb-sm.orb-top    { top: -15px; margin-left: -15px; }
+  .orb-sm.orb-bottom { bottom: -15px; margin-left: -15px; }
+  .orb-sm.orb-left   { left: -15px; margin-top: -15px; }
+  .orb-sm.orb-right  { right: -15px; margin-top: -15px; }
+  .orbit-core { width: 82px; height: 82px; }
+  .orbit-core img { width: 80px; height: 80px; }
+
+  main#courses { padding: 26px 14px 48px; border-radius: 26px 26px 0 0; }
+  .course-body { padding: 18px 18px 20px; }
+  .open { width: 100%; justify-content: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orbit-ring, .orbit-planet, .orbit-spark, .orbit-pulse, .gs { animation: none !important; }
+  .orbit-ring, .orbit-orb, .orbit-pulse, .gs { animation: none !important; }
   .course, .course-media img, .hero-cta { transition: none; }
 }

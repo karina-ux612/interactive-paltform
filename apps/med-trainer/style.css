@@ -616,7 +616,28 @@ body {
   .match-row { grid-template-columns: 1fr; }
 }
 @media (max-width: 560px) {
-  .pairs-nav { grid-template-columns: 1fr; }
-  .med-panel { padding: 18px 16px; }
-  .med-hero { padding: 20px 18px; }
+  .med-wrap { padding: 14px 12px 48px; }
+  .pairs-nav { grid-template-columns: 1fr; gap: 10px; }
+  .pair-btn { padding: 13px 15px; }
+  .med-panel { padding: 16px 14px; border-radius: 20px; }
+  .med-hero { padding: 18px 16px; border-radius: 22px; }
+  .grade-row { gap: 7px; }
+  .grade-cell { padding: 10px 6px; }
+  .grade-val { font-size: 22px; }
+  .q-card { padding: 16px 14px; }
+  .q-text { font-size: 16.5px; }
+  .q-opt { padding: 12px 13px; font-size: 15px; }
+  .sim-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+  }
+  .sim-tab { flex: 0 0 auto; white-space: nowrap; }
+  .table-scroll { -webkit-overflow-scrolling: touch; }
+  .sim-search, .form-grid input, .form-grid select, .match-row select, .task-input-row input {
+    font-size: 16px;
+  }
+  .btn-primary, .btn-secondary, .btn-danger { width: 100%; }
+  .btn-sm { width: auto; }
 }

@@ -15,10 +15,34 @@ html.classroom-pending:has(body.has-landing-hero) {
 }
 .classroom-pending body.has-landing-hero .login-orbs { display: none; }
 .classroom-pending body.has-landing-hero .account-screen {
-  margin: 112px auto 84px;
+  margin: 104px auto 72px;
   background: #FFFFFF;
-  border-color: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 28px 70px rgba(8, 2, 24, 0.45);
+  border-color: rgba(255, 255, 255, 0.94);
+  box-shadow: 0 28px 70px rgba(8, 2, 24, 0.48);
+}
+@media (max-width: 560px) {
+  .classroom-pending body.has-landing-hero .account-screen {
+    margin: 92px 14px 48px;
+    padding: 26px 18px 22px;
+    border-radius: 24px;
+  }
+  .account-screen input, .account-screen select, .teacher-main input, .teacher-main select {
+    font-size: 16px;
+  }
+  .account-bar {
+    flex-wrap: wrap;
+    padding: 8px 14px;
+    gap: 8px;
+    font-size: 14px;
+  }
+  .teacher-main {
+    padding: 18px 14px 48px;
+  }
+  .teacher-main table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
 }
 .classroom-pending body { display:block; margin:0; width:auto; height:auto; overflow-x:hidden; overflow-y:auto; }
 

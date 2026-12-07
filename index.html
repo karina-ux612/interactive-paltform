@@ -6,60 +6,45 @@
   <meta name="theme-color" content="#2E1065">
   <title>Учебная платформа — УП</title>
   <link rel="icon" type="image/svg+xml" href="catalog/logo-up.svg">
-  <link rel="stylesheet" href="catalog/style.css?v=5">
-  <link rel="stylesheet" href="catalog/accounts/account.css?v=5">
-  <script defer src="catalog/accounts/cloud.js?v=5"></script>
-  <script defer src="catalog/accounts/store.js?v=5"></script>
-  <script defer src="catalog/accounts/access.js?v=5"></script>
-  <script defer src="catalog/home.js?v=5"></script>
+  <link rel="stylesheet" href="catalog/style.css?v=6">
+  <link rel="stylesheet" href="catalog/accounts/account.css?v=6">
+  <script defer src="catalog/accounts/cloud.js?v=6"></script>
+  <script defer src="catalog/accounts/store.js?v=6"></script>
+  <script defer src="catalog/accounts/access.js?v=6"></script>
+  <script defer src="catalog/home.js?v=6"></script>
 </head>
 <body class="has-landing-hero">
   <noscript>Включите JavaScript для входа в учебную платформу.</noscript>
 
-  <!-- Полупрозрачная верхняя шапка -->
+  <!-- Чистая верхняя шапка (без списка курсов до входа) -->
   <header class="site-topbar">
     <div class="topbar-inner">
       <a class="brand-lockup" href="index.html">
         <img class="brand-logo" src="catalog/logo-up.svg" width="40" height="40" alt="УП">
         <span class="brand-name">Учебная платформа</span>
       </a>
-      <nav class="topbar-nav" aria-label="Направления">
-        <a href="#login-section" class="js-smart-jump">Начальная школа</a>
-        <a href="#login-section" class="js-smart-jump">Подготовка к ОГЭ</a>
-        <a href="#login-section" class="js-smart-jump">Компьютерные курсы</a>
-        <a href="#login-section" class="js-smart-jump">Медтренажёр</a>
-      </nav>
-      <a class="topbar-btn js-smart-jump" id="topbar-cta" href="#login-section">Войти в кабинет</a>
+      <a class="topbar-btn js-smart-jump" id="topbar-cta" href="#login-section">Войти</a>
     </div>
   </header>
 
-  <!-- Уникальный фиолетовый Hero-блок с Живой орбитой вокруг логотипа УП -->
+  <!-- Фиолетовый Hero-блок с Живой орбитой вокруг логотипа УП (без раскрытия курсов до входа) -->
   <section class="hero-showcase" id="orbit-hero">
-    <!-- Светящиеся геометрические значки на фоне -->
     <div class="glow-shapes" aria-hidden="true">
-      <!-- Светящееся сердечко -->
       <svg class="gs gs-heart" viewBox="0 0 64 64" fill="none">
         <defs><linearGradient id="gHeart" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#FB7185"/><stop offset="1" stop-color="#EC4899"/></linearGradient></defs>
         <path d="M32 54C32 54 9 40.5 9 23C9 15 15.2 9 22.8 9C27.2 9 30.4 11.4 32 14.4C33.6 11.4 36.8 9 41.2 9C48.8 9 55 15 55 23C55 40.5 32 54 32 54Z" fill="url(#gHeart)"/>
       </svg>
-      <!-- Светящаяся звёздочка -->
       <svg class="gs gs-star" viewBox="0 0 64 64" fill="none">
         <defs><linearGradient id="gStar" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse"><stop stop-color="#FDE047"/><stop offset="1" stop-color="#34D399"/></linearGradient></defs>
         <path d="M32 4L39 25L60 32L39 39L32 60L25 39L4 32L25 25L32 4Z" fill="url(#gStar)"/>
       </svg>
-      <!-- Светящийся квадратик -->
       <svg class="gs gs-square" viewBox="0 0 64 64" fill="none">
         <defs><linearGradient id="gSq" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#38BDF8"/><stop offset="1" stop-color="#818CF8"/></linearGradient></defs>
         <rect x="12" y="12" width="40" height="40" rx="11" stroke="url(#gSq)" stroke-width="5" fill="url(#gSq)" fill-opacity="0.2"/>
       </svg>
-      <!-- Светящийся треугольничек -->
       <svg class="gs gs-tri" viewBox="0 0 64 64" fill="none">
         <defs><linearGradient id="gTri" x1="10" y1="10" x2="56" y2="56" gradientUnits="userSpaceOnUse"><stop stop-color="#F472B6"/><stop offset="1" stop-color="#FBBF24"/></linearGradient></defs>
         <path d="M32 10L54 50H10L32 10Z" stroke="url(#gTri)" stroke-width="5" stroke-linejoin="round" fill="url(#gTri)" fill-opacity="0.22"/>
-      </svg>
-      <!-- Вторая маленькая звёздочка -->
-      <svg class="gs gs-star2" viewBox="0 0 64 64" fill="none">
-        <path d="M32 6L38 26L58 32L38 38L32 58L26 38L6 32L26 26L32 6Z" fill="#C4B5FD"/>
       </svg>
     </div>
 
@@ -68,49 +53,65 @@
         <p id="hero-greeting" class="hero-greeting" hidden></p>
         <div class="hero-eyebrow">
           <span class="live-dot"></span>
-          Интерактивная образовательная система
+          Личный учебный кабинет
         </div>
         <h1>Ваша орбита знаний и уверенных результатов</h1>
-        <p class="hero-lead">Начальные классы, подготовка к ОГЭ, компьютерные практикумы и медицинский тренажёр — в одном современном личном кабинете.</p>
+        <p class="hero-lead">Войдите по личному логину и паролю, чтобы открыть доступные вам уроки, тесты и интерактивные тренажёры.</p>
         <div class="hero-actions">
           <a class="hero-cta js-smart-jump" id="hero-cta-btn" href="#login-section">Войти в личный кабинет ↓</a>
         </div>
       </div>
 
-      <!-- Живая 3D-орбита вокруг логотипа УП -->
+      <!-- Живая 3D-орбита вокруг логотипа УП со светящимися значками -->
       <div class="orbit-stage" id="orbit-stage" aria-hidden="true">
         <div class="orbit-ambient"></div>
 
         <!-- Внешняя орбита -->
         <div class="orbit-ring ring-outer">
-          <div class="orbit-planet p-top"><span>🩺 Медтренажёр</span></div>
-          <div class="orbit-planet p-bottom"><span>📚 Начальные классы</span></div>
-          <div class="orbit-spark s-left">💖</div>
-          <div class="orbit-spark s-right">✦</div>
+          <div class="orbit-orb orb-top orb-pink">
+            <svg viewBox="0 0 36 36" fill="none"><path d="M18 30C18 30 5 22.5 5 13C5 8.5 8.5 5 12.8 5C15.3 5 17.1 6.3 18 8C18.9 6.3 20.7 5 23.2 5C27.5 5 31 8.5 31 13C31 22.5 18 30 18 30Z" fill="#FB7185"/></svg>
+          </div>
+          <div class="orbit-orb orb-bottom orb-gold">
+            <svg viewBox="0 0 36 36" fill="none"><path d="M18 3L22 14L33 18L22 22L18 33L14 22L3 18L14 14L18 3Z" fill="#FDE047"/></svg>
+          </div>
+          <div class="orbit-orb orb-left orb-sky">
+            <svg viewBox="0 0 36 36" fill="none"><rect x="7" y="7" width="22" height="22" rx="6" stroke="#38BDF8" stroke-width="3.5" fill="#38BDF8" fill-opacity="0.28"/></svg>
+          </div>
+          <div class="orbit-orb orb-right orb-amber">
+            <svg viewBox="0 0 36 36" fill="none"><path d="M18 6L30 28H6L18 6Z" stroke="#FBBF24" stroke-width="3.5" stroke-linejoin="round" fill="#FBBF24" fill-opacity="0.28"/></svg>
+          </div>
         </div>
 
         <!-- Внутренняя орбита -->
         <div class="orbit-ring ring-inner">
-          <div class="orbit-planet p-left"><span>🎓 ОГЭ · 9 класс</span></div>
-          <div class="orbit-planet p-right"><span>💻 IT и Scratch</span></div>
-          <div class="orbit-spark s-top">▲</div>
-          <div class="orbit-spark s-bottom">◆</div>
+          <div class="orbit-orb orb-sm orb-top orb-mint">
+            <svg viewBox="0 0 36 36" fill="none"><path d="M18 4L21.5 14.5L32 18L21.5 21.5L18 32L14.5 21.5L4 18L14.5 14.5L18 4Z" fill="#34D399"/></svg>
+          </div>
+          <div class="orbit-orb orb-sm orb-bottom orb-lilac">
+            <svg viewBox="0 0 36 36" fill="none"><circle cx="18" cy="18" r="10" stroke="#E9D5FF" stroke-width="3.5" fill="#C084FC" fill-opacity="0.35"/></svg>
+          </div>
+          <div class="orbit-orb orb-sm orb-left orb-rose">
+            <svg viewBox="0 0 36 36" fill="none"><path d="M18 7L29 18L18 29L7 18L18 7Z" stroke="#F472B6" stroke-width="3.2" fill="#F472B6" fill-opacity="0.3"/></svg>
+          </div>
+          <div class="orbit-orb orb-sm orb-right orb-cyan">
+            <svg viewBox="0 0 36 36" fill="none"><path d="M18 29C18 29 6 22 6 13.5C6 9.5 9.2 6.5 13 6.5C15.2 6.5 17 7.6 18 9.2C19 7.6 20.8 6.5 23 6.5C26.8 6.5 30 9.5 30 13.5C30 22 18 29 18 29Z" fill="#7DD3FC"/></svg>
+          </div>
         </div>
 
         <!-- Центральный светящийся логотип УП -->
         <div class="orbit-core">
           <div class="orbit-pulse"></div>
-          <img src="catalog/logo-up.svg" width="118" height="118" alt="УП">
+          <img src="catalog/logo-up.svg" width="112" height="112" alt="УП">
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Карточки курсов (видны сразу после входа) -->
+  <!-- Карточки курсов (скрыты до входа, видны ТОЛЬКО после авторизации) -->
   <main id="courses">
     <div class="section-head">
-      <h2>Выбери свой курс</h2>
-      <p>Нажми на нужную карточку, чтобы открыть уроки, задания и презентации.</p>
+      <h2>Ваши доступные курсы</h2>
+      <p>Выберите нужный курс, чтобы открыть уроки, тесты и тренажёры.</p>
     </div>
 
     <ul class="courses" aria-label="Курсы">
