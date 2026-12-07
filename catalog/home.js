@@ -7,6 +7,13 @@
     const user = Classroom.current?.();
     if (!user) return;
 
+    // Когда пользователь уже вошёл — кнопки в шапке ведут сразу к курсам
+    document.querySelectorAll('.js-smart-jump').forEach(a => { a.setAttribute('href', '#courses'); });
+    const heroBtn = document.getElementById('hero-cta-btn');
+    if (heroBtn) heroBtn.textContent = 'Перейти к курсам ↓';
+    const topBtn = document.getElementById('topbar-cta');
+    if (topBtn) topBtn.textContent = 'Мои курсы';
+
     const greetEl = document.getElementById('hero-greeting');
     if (greetEl) {
       const firstName = String(user.name || '').trim().split(/\s+/)[0] || user.name;

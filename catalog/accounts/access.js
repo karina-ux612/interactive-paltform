@@ -24,14 +24,20 @@
   }
 
   function panel() {
-    if (!document.querySelector('.login-orbs')) {
+    const heroShowcase = document.querySelector('.hero-showcase');
+    if (!heroShowcase && !document.querySelector('.login-orbs')) {
       const orbs = el('div'); orbs.className = 'login-orbs'; orbs.setAttribute('aria-hidden', 'true');
       orbs.innerHTML = '<span class="lo1"></span><span class="lo2"></span><span class="lo3"></span><span class="lo4"></span><span class="lo5"></span>';
       document.body.prepend(orbs);
     }
     const p = el('section');
     p.className = 'account-screen';
-    document.body.prepend(p);
+    p.id = 'login-section';
+    if (heroShowcase) {
+      heroShowcase.insertAdjacentElement('afterend', p);
+    } else {
+      document.body.prepend(p);
+    }
     return p;
   }
 

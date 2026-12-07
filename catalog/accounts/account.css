@@ -1,12 +1,16 @@
 /* Стильный светлый дизайн входа и кабинета преподавателя (для детей и взрослых):
    нежно-голубой / нежно-розовый градиент, мягкие плавающие кружочки и интерактивная сова на окне входа. */
-.classroom-pending body > :not(.account-screen):not(.login-orbs):not(noscript) { display:none !important; }
+.classroom-pending body > :not(.account-screen):not(.login-orbs):not(noscript):not(.site-topbar):not(.hero-showcase) { display:none !important; }
 
 html.classroom-pending, .classroom-pending body, body[data-teacher] {
   min-height: 100%;
-  background: linear-gradient(145deg, #EEF6FF 0%, #F7F2FF 48%, #FFF0F7 100%);
+  background: linear-gradient(145deg, #F8F7FF 0%, #F4F1FF 52%, #FDF4FA 100%);
   background-attachment: fixed;
   color: #25203A;
+}
+.classroom-pending body.has-landing-hero .login-orbs { display: none; }
+.classroom-pending body.has-landing-hero .account-screen {
+  margin: 120px auto 72px;
 }
 .classroom-pending body { display:block; margin:0; width:auto; height:auto; overflow-x:hidden; overflow-y:auto; }
 

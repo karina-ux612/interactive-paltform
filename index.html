@@ -3,171 +3,225 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#4C1D95">
-  <title>Учебная платформа — выбор курса</title>
+  <meta name="theme-color" content="#4A22B8">
+  <title>Учебная платформа — курсы для 1–9 классов и ОГЭ</title>
   <link rel="icon" type="image/svg+xml" href="catalog/logo-up.svg">
-  <link rel="stylesheet" href="catalog/style.css?v=2">
-  <link rel="stylesheet" href="catalog/accounts/account.css?v=2">
-  <script defer src="catalog/accounts/cloud.js?v=2"></script>
-  <script defer src="catalog/accounts/store.js?v=2"></script>
-  <script defer src="catalog/accounts/access.js?v=2"></script>
-  <script defer src="catalog/home.js?v=2"></script>
+  <link rel="stylesheet" href="catalog/style.css?v=3">
+  <link rel="stylesheet" href="catalog/accounts/account.css?v=3">
+  <script defer src="catalog/accounts/cloud.js?v=3"></script>
+  <script defer src="catalog/accounts/store.js?v=3"></script>
+  <script defer src="catalog/accounts/access.js?v=3"></script>
+  <script defer src="catalog/home.js?v=3"></script>
 </head>
-<body>
+<body class="has-landing-hero">
   <noscript>Включите JavaScript для входа в учебную платформу.</noscript>
 
-  <section class="hero-banner">
-    <div class="hero-glow g1" aria-hidden="true"></div>
-    <div class="hero-glow g2" aria-hidden="true"></div>
+  <!-- Чистая верхняя полоса навигации -->
+  <header class="site-topbar">
+    <div class="topbar-inner">
+      <a class="brand-lockup" href="index.html">
+        <img class="brand-logo" src="catalog/logo-up.svg" width="38" height="38" alt="УП">
+        <span class="brand-name">Учебная платформа</span>
+      </a>
+      <nav class="topbar-nav" aria-label="Направления">
+        <a href="#login-section" class="js-smart-jump">Начальная школа</a>
+        <a href="#login-section" class="js-smart-jump">Подготовка к ОГЭ</a>
+        <a href="#login-section" class="js-smart-jump">Компьютерные курсы</a>
+      </nav>
+      <a class="topbar-btn js-smart-jump" id="topbar-cta" href="#login-section">Войти в кабинет</a>
+    </div>
+  </header>
 
-    <div class="hero-inner">
-      <div class="brand-row">
-        <a class="brand-lockup" href="index.html">
-          <img class="brand-logo" src="catalog/logo-up.svg" width="44" height="44" alt="УП">
-          <span class="brand-text">
-            <strong>Учебная платформа</strong>
-            <span>Начальные классы · ОГЭ · IT</span>
-          </span>
-        </a>
+  <!-- Большой фиолетовый блок (виден сразу, даже до входа!) -->
+  <section class="hero-showcase">
+    <div class="hero-card">
+      <div class="hero-bg-words" aria-hidden="true">
+        <span>А Б В</span><span>2 + 2</span><span>ОГЭ 2026</span><span>Scratch</span><span>f(x)</span><span>чтение</span><span>логика</span><span>HTML</span>
       </div>
 
       <div class="hero-copy">
         <p id="hero-greeting" class="hero-greeting" hidden></p>
-        <h1>Учиться легко, когда каждый урок — в радость</h1>
-        <p class="hero-lead">Интерактивные тренажёры, наглядные презентации и бережное сопровождение от первых слогов до уверенной сдачи ОГЭ.</p>
-        <a class="hero-cta" href="#courses">Выбрать курс <span aria-hidden="true">↓</span></a>
+        <h1>Учёба, в которую<br>хочется возвращаться</h1>
+        <p class="hero-lead">Интерактивные уроки для начальной школы, компьютерные практикумы и системная подготовка к ОГЭ в одном удобном кабинете</p>
+        <a class="hero-cta js-smart-jump" id="hero-cta-btn" href="#login-section">Открыть личный кабинет</a>
       </div>
-    </div>
 
-    <!-- Бесконечная плавная лента портретов и вращающихся значков -->
-    <div class="marquee-wrap" aria-hidden="true">
-      <div class="marquee-track">
-        <!-- Группа 1 -->
-        <div class="marquee-group">
-          <figure class="m-photo m-squircle m-teacher">
-            <img src="catalog/media/teacher-karina.jpg" width="164" height="164" alt="">
-            <figcaption>Преподаватель</figcaption>
-          </figure>
+      <!-- Крупная плавная лента: портреты в цветных карточках + крупные стеклянные значки -->
+      <div class="marquee-wrap" aria-hidden="true">
+        <div class="marquee-track">
+          <!-- Группа 1 -->
+          <div class="marquee-group">
+            <figure class="m-card m-card-violet m-teacher">
+              <span class="m-accent-dot"></span>
+              <img src="catalog/media/teacher-karina.jpg" width="224" height="224" alt="">
+              <figcaption>Преподаватель</figcaption>
+            </figure>
 
-          <div class="m-badge m-spin-slow">
-            <svg viewBox="0 0 80 80" fill="none">
-              <defs><linearGradient id="mh1" x1="10" y1="10" x2="70" y2="70" gradientUnits="userSpaceOnUse"><stop stop-color="#FB7185"/><stop offset="1" stop-color="#F43F5E"/></linearGradient></defs>
-              <path d="M40 68C40 68 12 51.5 12 29.5C12 19.5 19.8 12 29 12C34.4 12 38.2 14.8 40 18.2C41.8 14.8 45.6 12 51 12C60.2 12 68 19.5 68 29.5C68 51.5 40 68 40 68Z" fill="url(#mh1)"/>
-              <ellipse cx="27" cy="26" rx="5" ry="3" transform="rotate(-28 27 26)" fill="#FFFFFF" opacity="0.45"/>
-            </svg>
+            <div class="m-icon m-float-1">
+              <svg viewBox="0 0 200 200" fill="none">
+                <defs>
+                  <linearGradient id="hgOuter" x1="25" y1="25" x2="175" y2="175" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FFFFFF" stop-opacity="0.34"/>
+                    <stop offset="1" stop-color="#C4B5FD" stop-opacity="0.18"/>
+                  </linearGradient>
+                  <linearGradient id="hgInner" x1="45" y1="45" x2="155" y2="155" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FB7185"/>
+                    <stop offset="1" stop-color="#EC4899"/>
+                  </linearGradient>
+                </defs>
+                <path d="M100 176C100 176 22 130 22 72C22 44 43 24 68 24C84 24 94 33 100 44C106 33 116 24 132 24C157 24 178 44 178 72C178 130 100 176 100 176Z" fill="url(#hgOuter)" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/>
+                <path d="M100 154C100 154 42 119 42 75C42 56 56 42 74 42C86 42 95 49 100 58C105 49 114 42 126 42C144 42 158 56 158 75C158 119 100 154 100 154Z" fill="url(#hgInner)"/>
+                <circle cx="76" cy="78" r="22" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2.5"/>
+              </svg>
+            </div>
+
+            <figure class="m-card m-card-amber">
+              <span class="m-accent-bar"></span>
+              <img src="catalog/media/student-boy-1.jpg" width="224" height="224" alt="">
+            </figure>
+
+            <div class="m-icon m-float-2">
+              <svg viewBox="0 0 210 200" fill="none">
+                <rect x="82" y="28" width="112" height="66" rx="18" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="2"/>
+                <rect x="16" y="52" width="144" height="66" rx="18" fill="#F43F5E"/>
+                <circle cx="38" cy="70" r="5" fill="#FFFFFF" fill-opacity="0.6"/>
+                <circle cx="54" cy="70" r="5" fill="#FFFFFF" fill-opacity="0.6"/>
+                <rect x="18" y="108" width="124" height="64" rx="18" fill="#FFFFFF" fill-opacity="0.26" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2"/>
+                <circle cx="158" cy="126" r="18" fill="#FFFFFF" fill-opacity="0.28"/>
+                <path d="M150 126L156 132L167 120" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="158" cy="164" r="18" fill="#34D399" fill-opacity="0.88"/>
+                <path d="M150 164L156 170L167 158" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
+
+            <figure class="m-card m-card-pink">
+              <span class="m-accent-dot"></span>
+              <img src="catalog/media/student-girl-1.jpg" width="224" height="224" alt="">
+            </figure>
+
+            <div class="m-icon m-spin-gentle">
+              <svg viewBox="0 0 200 200" fill="none">
+                <defs>
+                  <linearGradient id="sg1" x1="30" y1="30" x2="170" y2="170" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="#FDE047"/>
+                    <stop offset="1" stop-color="#34D399"/>
+                  </linearGradient>
+                </defs>
+                <path d="M100 12L122 78L188 100L122 122L100 188L78 122L12 100L78 78L100 12Z" fill="#FFFFFF" fill-opacity="0.2" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="2"/>
+                <path d="M100 36L116 84L164 100L116 116L100 164L84 116L36 100L84 84L100 36Z" fill="url(#sg1)"/>
+                <circle cx="100" cy="100" r="14" fill="#FFFFFF" fill-opacity="0.72"/>
+              </svg>
+            </div>
+
+            <figure class="m-card m-card-sky">
+              <span class="m-accent-bar"></span>
+              <img src="catalog/media/student-girl-2.jpg" width="224" height="224" alt="">
+            </figure>
+
+            <div class="m-icon m-float-1">
+              <svg viewBox="0 0 200 200" fill="none">
+                <rect x="24" y="24" width="152" height="152" rx="40" fill="#FFFFFF" fill-opacity="0.2" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="2"/>
+                <path d="M52 72C52 65 58 60 65 60H86C94 60 100 66 100 74V138C100 132 94 128 87 128H64C57 128 52 123 52 116V72Z" fill="#FFFFFF"/>
+                <path d="M148 72C148 65 142 60 135 60H114C106 60 100 66 100 74V138C100 132 106 128 113 128H136C143 128 148 123 148 116V72Z" fill="#DDD6FE"/>
+                <circle cx="148" cy="52" r="14" fill="#FBBF24"/>
+              </svg>
+            </div>
+
+            <figure class="m-card m-card-mint">
+              <span class="m-accent-dot"></span>
+              <img src="catalog/media/student-boy-2.jpg" width="224" height="224" alt="">
+            </figure>
+
+            <div class="m-icon m-float-2">
+              <svg viewBox="0 0 200 200" fill="none">
+                <circle cx="100" cy="100" r="76" fill="#FFFFFF" fill-opacity="0.2" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="2"/>
+                <path d="M100 42L116 82L158 86L126 114L136 156L100 134L64 156L74 114L42 86L84 82L100 42Z" fill="#FBBF24"/>
+                <circle cx="136" cy="58" r="10" fill="#38BDF8"/>
+              </svg>
+            </div>
           </div>
 
-          <figure class="m-photo m-circle">
-            <img src="catalog/media/student-girl-1.jpg" width="156" height="156" alt="">
-          </figure>
+          <!-- Группа 2 (точный дубликат для бесшовного движения влево) -->
+          <div class="marquee-group">
+            <figure class="m-card m-card-violet m-teacher">
+              <span class="m-accent-dot"></span>
+              <img src="catalog/media/teacher-karina.jpg" width="224" height="224" alt="">
+              <figcaption>Преподаватель</figcaption>
+            </figure>
 
-          <div class="m-badge m-rotate">
-            <svg viewBox="0 0 80 80" fill="none">
-              <defs><linearGradient id="ms1" x1="8" y1="8" x2="72" y2="72" gradientUnits="userSpaceOnUse"><stop stop-color="#FDE047"/><stop offset="1" stop-color="#34D399"/></linearGradient></defs>
-              <path d="M40 6L48.5 31.5L74 40L48.5 48.5L40 74L31.5 48.5L6 40L31.5 31.5L40 6Z" fill="url(#ms1)"/>
-              <circle cx="40" cy="40" r="6" fill="#FFFFFF" opacity="0.65"/>
-            </svg>
-          </div>
+            <div class="m-icon m-float-1">
+              <svg viewBox="0 0 200 200" fill="none">
+                <path d="M100 176C100 176 22 130 22 72C22 44 43 24 68 24C84 24 94 33 100 44C106 33 116 24 132 24C157 24 178 44 178 72C178 130 100 176 100 176Z" fill="url(#hgOuter)" stroke="#FFFFFF" stroke-opacity="0.28" stroke-width="2"/>
+                <path d="M100 154C100 154 42 119 42 75C42 56 56 42 74 42C86 42 95 49 100 58C105 49 114 42 126 42C144 42 158 56 158 75C158 119 100 154 100 154Z" fill="url(#hgInner)"/>
+                <circle cx="76" cy="78" r="22" stroke="#FFFFFF" stroke-opacity="0.6" stroke-width="2.5"/>
+              </svg>
+            </div>
 
-          <figure class="m-photo m-pill">
-            <img src="catalog/media/student-boy-1.jpg" width="164" height="164" alt="">
-          </figure>
+            <figure class="m-card m-card-amber">
+              <span class="m-accent-bar"></span>
+              <img src="catalog/media/student-boy-1.jpg" width="224" height="224" alt="">
+            </figure>
 
-          <div class="m-badge m-sway">
-            <svg viewBox="0 0 80 80" fill="none">
-              <defs><linearGradient id="mb1" x1="12" y1="12" x2="68" y2="68" gradientUnits="userSpaceOnUse"><stop stop-color="#C084FC"/><stop offset="1" stop-color="#60A5FA"/></linearGradient></defs>
-              <rect x="8" y="8" width="64" height="64" rx="22" fill="url(#mb1)"/>
-              <path d="M22 29C22 26.8 23.8 25 26 25H34C37.3 25 40 27.7 40 31V53C40 50.8 37.8 49.2 35 49.2H25.5C23.6 49.2 22 47.6 22 45.7V29Z" fill="#FFFFFF"/>
-              <path d="M58 29C58 26.8 56.2 25 54 25H46C42.7 25 40 27.7 40 31V53C40 50.8 42.2 49.2 45 49.2H54.5C56.4 49.2 58 47.6 58 45.7V29Z" fill="#EDE9FE"/>
-            </svg>
-          </div>
+            <div class="m-icon m-float-2">
+              <svg viewBox="0 0 210 200" fill="none">
+                <rect x="82" y="28" width="112" height="66" rx="18" fill="#FFFFFF" fill-opacity="0.22" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="2"/>
+                <rect x="16" y="52" width="144" height="66" rx="18" fill="#F43F5E"/>
+                <circle cx="38" cy="70" r="5" fill="#FFFFFF" fill-opacity="0.6"/>
+                <circle cx="54" cy="70" r="5" fill="#FFFFFF" fill-opacity="0.6"/>
+                <rect x="18" y="108" width="124" height="64" rx="18" fill="#FFFFFF" fill-opacity="0.26" stroke="#FFFFFF" stroke-opacity="0.35" stroke-width="2"/>
+                <circle cx="158" cy="126" r="18" fill="#FFFFFF" fill-opacity="0.28"/>
+                <path d="M150 126L156 132L167 120" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="158" cy="164" r="18" fill="#34D399" fill-opacity="0.88"/>
+                <path d="M150 164L156 170L167 158" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </div>
 
-          <figure class="m-photo m-circle">
-            <img src="catalog/media/student-girl-2.jpg" width="156" height="156" alt="">
-          </figure>
+            <figure class="m-card m-card-pink">
+              <span class="m-accent-dot"></span>
+              <img src="catalog/media/student-girl-1.jpg" width="224" height="224" alt="">
+            </figure>
 
-          <div class="m-badge m-rotate-rev">
-            <svg viewBox="0 0 80 80" fill="none">
-              <defs><linearGradient id="mst1" x1="10" y1="10" x2="70" y2="70" gradientUnits="userSpaceOnUse"><stop stop-color="#FBBF24"/><stop offset="1" stop-color="#F97316"/></linearGradient></defs>
-              <path d="M40 8L47.8 27.2L68.5 29L52.8 42.6L57.6 63L40 52L22.4 63L27.2 42.6L11.5 29L32.2 27.2L40 8Z" fill="url(#mst1)"/>
-            </svg>
-          </div>
+            <div class="m-icon m-spin-gentle">
+              <svg viewBox="0 0 200 200" fill="none">
+                <path d="M100 12L122 78L188 100L122 122L100 188L78 122L12 100L78 78L100 12Z" fill="#FFFFFF" fill-opacity="0.2" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="2"/>
+                <path d="M100 36L116 84L164 100L116 116L100 164L84 116L36 100L84 84L100 36Z" fill="url(#sg1)"/>
+                <circle cx="100" cy="100" r="14" fill="#FFFFFF" fill-opacity="0.72"/>
+              </svg>
+            </div>
 
-          <figure class="m-photo m-squircle">
-            <img src="catalog/media/student-boy-2.jpg" width="164" height="164" alt="">
-          </figure>
+            <figure class="m-card m-card-sky">
+              <span class="m-accent-bar"></span>
+              <img src="catalog/media/student-girl-2.jpg" width="224" height="224" alt="">
+            </figure>
 
-          <div class="m-badge m-sway">
-            <svg viewBox="0 0 80 80" fill="none">
-              <defs><linearGradient id="ml1" x1="10" y1="10" x2="70" y2="70" gradientUnits="userSpaceOnUse"><stop stop-color="#34D399"/><stop offset="1" stop-color="#38BDF8"/></linearGradient></defs>
-              <circle cx="40" cy="40" r="32" fill="url(#ml1)"/>
-              <path d="M43 18L24 44H39L37 62L56 36H41L43 18Z" fill="#FFFFFF"/>
-            </svg>
-          </div>
-        </div>
+            <div class="m-icon m-float-1">
+              <svg viewBox="0 0 200 200" fill="none">
+                <rect x="24" y="24" width="152" height="152" rx="40" fill="#FFFFFF" fill-opacity="0.2" stroke="#FFFFFF" stroke-opacity="0.32" stroke-width="2"/>
+                <path d="M52 72C52 65 58 60 65 60H86C94 60 100 66 100 74V138C100 132 94 128 87 128H64C57 128 52 123 52 116V72Z" fill="#FFFFFF"/>
+                <path d="M148 72C148 65 142 60 135 60H114C106 60 100 66 100 74V138C100 132 106 128 113 128H136C143 128 148 123 148 116V72Z" fill="#DDD6FE"/>
+                <circle cx="148" cy="52" r="14" fill="#FBBF24"/>
+              </svg>
+            </div>
 
-        <!-- Группа 2 (точный дубликат для бесшовного бесконечного цикла) -->
-        <div class="marquee-group">
-          <figure class="m-photo m-squircle m-teacher">
-            <img src="catalog/media/teacher-karina.jpg" width="164" height="164" alt="">
-            <figcaption>Преподаватель</figcaption>
-          </figure>
+            <figure class="m-card m-card-mint">
+              <span class="m-accent-dot"></span>
+              <img src="catalog/media/student-boy-2.jpg" width="224" height="224" alt="">
+            </figure>
 
-          <div class="m-badge m-spin-slow">
-            <svg viewBox="0 0 80 80" fill="none">
-              <path d="M40 68C40 68 12 51.5 12 29.5C12 19.5 19.8 12 29 12C34.4 12 38.2 14.8 40 18.2C41.8 14.8 45.6 12 51 12C60.2 12 68 19.5 68 29.5C68 51.5 40 68 40 68Z" fill="url(#mh1)"/>
-              <ellipse cx="27" cy="26" rx="5" ry="3" transform="rotate(-28 27 26)" fill="#FFFFFF" opacity="0.45"/>
-            </svg>
-          </div>
-
-          <figure class="m-photo m-circle">
-            <img src="catalog/media/student-girl-1.jpg" width="156" height="156" alt="">
-          </figure>
-
-          <div class="m-badge m-rotate">
-            <svg viewBox="0 0 80 80" fill="none">
-              <path d="M40 6L48.5 31.5L74 40L48.5 48.5L40 74L31.5 48.5L6 40L31.5 31.5L40 6Z" fill="url(#ms1)"/>
-              <circle cx="40" cy="40" r="6" fill="#FFFFFF" opacity="0.65"/>
-            </svg>
-          </div>
-
-          <figure class="m-photo m-pill">
-            <img src="catalog/media/student-boy-1.jpg" width="164" height="164" alt="">
-          </figure>
-
-          <div class="m-badge m-sway">
-            <svg viewBox="0 0 80 80" fill="none">
-              <rect x="8" y="8" width="64" height="64" rx="22" fill="url(#mb1)"/>
-              <path d="M22 29C22 26.8 23.8 25 26 25H34C37.3 25 40 27.7 40 31V53C40 50.8 37.8 49.2 35 49.2H25.5C23.6 49.2 22 47.6 22 45.7V29Z" fill="#FFFFFF"/>
-              <path d="M58 29C58 26.8 56.2 25 54 25H46C42.7 25 40 27.7 40 31V53C40 50.8 42.2 49.2 45 49.2H54.5C56.4 49.2 58 47.6 58 45.7V29Z" fill="#EDE9FE"/>
-            </svg>
-          </div>
-
-          <figure class="m-photo m-circle">
-            <img src="catalog/media/student-girl-2.jpg" width="156" height="156" alt="">
-          </figure>
-
-          <div class="m-badge m-rotate-rev">
-            <svg viewBox="0 0 80 80" fill="none">
-              <path d="M40 8L47.8 27.2L68.5 29L52.8 42.6L57.6 63L40 52L22.4 63L27.2 42.6L11.5 29L32.2 27.2L40 8Z" fill="url(#mst1)"/>
-            </svg>
-          </div>
-
-          <figure class="m-photo m-squircle">
-            <img src="catalog/media/student-boy-2.jpg" width="164" height="164" alt="">
-          </figure>
-
-          <div class="m-badge m-sway">
-            <svg viewBox="0 0 80 80" fill="none">
-              <circle cx="40" cy="40" r="32" fill="url(#ml1)"/>
-              <path d="M43 18L24 44H39L37 62L56 36H41L43 18Z" fill="#FFFFFF"/>
-            </svg>
+            <div class="m-icon m-float-2">
+              <svg viewBox="0 0 200 200" fill="none">
+                <circle cx="100" cy="100" r="76" fill="#FFFFFF" fill-opacity="0.2" stroke="#FFFFFF" stroke-opacity="0.3" stroke-width="2"/>
+                <path d="M100 42L116 82L158 86L126 114L136 156L100 134L64 156L74 114L42 86L84 82L100 42Z" fill="#FBBF24"/>
+                <circle cx="136" cy="58" r="10" fill="#38BDF8"/>
+              </svg>
+            </div>
           </div>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- Карточки курсов (видны сразу после входа) -->
   <main id="courses">
     <div class="section-head">
       <h2>Выбери свой курс</h2>
