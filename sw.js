@@ -1,10 +1,16 @@
 /* Офлайн-кэш учебной платформы (Service Worker):
    при появлении интернета (например, раздача с телефона) кэширует открытые страницы, картинки и голос Брайана,
    чтобы после отключения Wi-Fi занятия продолжались без сбоев. */
-const CACHE_NAME = 'platform-offline-v1';
+const CACHE_NAME = 'platform-offline-v2';
 
 self.addEventListener('install', () => { self.skipWaiting(); });
-self.addEventListener('activate', (e) => { e.waitUntil(self.clients.claim()); });
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
+    caches.keys()
+      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
+});
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
