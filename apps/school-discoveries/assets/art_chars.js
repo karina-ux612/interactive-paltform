@@ -222,25 +222,48 @@ window.ART = ART;
     return wrap('robot', mood, s);
   }
 
-  /* ---------- ФИЛИН ПРОФЕССОР УХ ---------- */
+  /* ---------- СОВЁНОК-ПРОФЕССОР (глянцевый 3D-стиль с анимацией клюва) ---------- */
   function owl(mood) {
-    var s = shadow();
-    s += '<path d="M84 212 l-6 8 M90 212 l0 9 M96 212 l6 8 M110 212 l-6 8 M116 212 l0 9 M122 212 l6 8" stroke="#F2A541" stroke-width="5" stroke-linecap="round"/>';
-    s += '<path d="M100 38 C150 38 168 82 166 128 C164 176 138 214 100 214 C62 214 36 176 34 128 C32 82 50 38 100 38Z" fill="#7E5BA6"/>';
-    s += '<path d="M100 120 C128 120 142 146 140 172 C138 196 122 208 100 208 C78 208 62 196 60 172 C58 146 72 120 100 120Z" fill="#E7D9F5"/>';
-    for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) s += '<path d="M' + (78 + j * 16 + (i % 2) * 8) + ' ' + (148 + i * 16) + ' q6 6 12 0" stroke="#B9A1D6" stroke-width="3" fill="none"/>';
-    // крылья
-    if (mood === 'cheer') s += '<path d="M38 120 C10 90 14 70 24 64 C36 80 48 100 52 120Z" fill="#6A4A92"/><path d="M162 120 C190 90 186 70 176 64 C164 80 152 100 148 120Z" fill="#6A4A92"/>';
-    else if (mood === 'think') s += '<path d="M40 120 C24 150 30 180 46 190 C52 170 54 140 52 120Z" fill="#6A4A92"/><path d="M160 130 C150 120 128 112 112 120 C124 128 140 136 150 150Z" fill="#6A4A92"/>';
-    else s += '<path d="M40 120 C24 150 30 180 46 190 C52 170 54 140 52 120Z" fill="#6A4A92"/><path d="M160 120 C176 150 170 180 154 190 C148 170 146 140 148 120Z" fill="#6A4A92"/>';
-    // глаза-диски
-    s += '<circle cx="76" cy="92" r="26" fill="#FFF7E6"/><circle cx="124" cy="92" r="26" fill="#FFF7E6"/>';
-    s += eyes(mood, 76, 124, 92, 10);
-    s += '<circle cx="76" cy="92" r="27" fill="none" stroke="#3B2A55" stroke-width="4"/><circle cx="124" cy="92" r="27" fill="none" stroke="#3B2A55" stroke-width="4"/><path d="M103 90 h-6" stroke="#3B2A55" stroke-width="4"/>';
-    s += '<path d="M92 114 L100 128 L108 114Z" fill="#F2A541"/>';
-    if (mood === 'cheer' || mood === 'wow') s += '<path d="M94 128 q6 8 12 0" stroke="#7A2335" stroke-width="3" fill="none"/>';
-    // шапочка
-    s += '<path d="M50 50 L100 28 L150 50 L100 70Z" fill="#2E2140"/><rect x="72" y="50" width="56" height="16" rx="4" fill="#2E2140"/><path d="M150 50 v26" stroke="#F2C230" stroke-width="3"/><circle cx="150" cy="80" r="5" fill="#F2C230"/>';
+    var g = U('ow');
+    var s = '<defs>' +
+      '<radialGradient id="' + g + 'b" cx=".38" cy=".28" r=".72"><stop offset="0" stop-color="#D28E5D"/><stop offset=".55" stop-color="#A66138"/><stop offset="1" stop-color="#763F21"/></radialGradient>' +
+      '<radialGradient id="' + g + 'v" cx=".5" cy=".35" r=".7"><stop offset="0" stop-color="#FFF7E8"/><stop offset="1" stop-color="#F6D5B0"/></radialGradient>' +
+      '<linearGradient id="' + g + 'w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#C67B4B"/><stop offset="1" stop-color="#7B4121"/></linearGradient>' +
+      '<linearGradient id="' + g + 'bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE066"/><stop offset="1" stop-color="#F59E0B"/></linearGradient>' +
+      '</defs>';
+    s += shadow();
+    // лапки
+    s += '<path d="M80 210 l-6 9 M87 210 l0 10 M94 210 l6 9 M106 210 l-6 9 M113 210 l0 10 M120 210 l6 9" stroke="#F59E0B" stroke-width="5.5" stroke-linecap="round"/>';
+    // крылья (левое машет, как на референсе!)
+    if (mood === 'cheer') {
+      s += '<path d="M44 128 C8 94 12 66 28 60 C42 74 52 100 56 126Z" fill="url(#' + g + 'w)"/>';
+      s += '<path d="M156 128 C192 94 188 66 172 60 C158 74 148 100 144 126Z" fill="url(#' + g + 'w)"/>';
+    } else {
+      s += '<path d="M46 134 C12 114 8 88 22 82 C36 90 50 108 56 128Z" fill="url(#' + g + 'w)"/>';
+      s += '<path d="M154 126 C176 150 172 182 154 192 C146 172 144 144 146 126Z" fill="url(#' + g + 'w)"/>';
+    }
+    // ушки-кисточки
+    s += '<path d="M46 72 L36 32 C38 24 46 24 52 30 L80 54Z" fill="url(#' + g + 'b)"/>';
+    s += '<path d="M154 72 L164 32 C162 24 154 24 148 30 L120 54Z" fill="url(#' + g + 'b)"/>';
+    // пухлое глянцевое тельце
+    s += '<path d="M100 42 C148 42 168 80 166 132 C164 178 138 214 100 214 C62 214 36 178 34 132 C32 80 52 42 100 42Z" fill="url(#' + g + 'b)"/>';
+    // верхний глянцевый блик
+    s += '<ellipse cx="100" cy="60" rx="44" ry="14" fill="#FFFFFF" opacity=".16"/>';
+    // пузико с пёрышками
+    s += '<path d="M100 124 C128 124 144 148 142 174 C140 198 122 210 100 210 C78 210 60 198 58 174 C56 148 72 124 100 124Z" fill="url(#' + g + 'v)"/>';
+    for (var i = 0; i < 3; i++) for (var j = 0; j < 3; j++) s += '<path d="M' + (76 + j * 18 + (i % 2) * 6) + ' ' + (152 + i * 16) + ' q6 7 12 0" stroke="#D99B6C" stroke-width="3.2" fill="none" stroke-linecap="round"/>';
+    // выразительные большие глаза с глянцевыми бликами
+    s += '<circle cx="76" cy="94" r="26" fill="#FFF9F0" stroke="#7A4424" stroke-width="2.5"/><circle cx="124" cy="94" r="26" fill="#FFF9F0" stroke="#7A4424" stroke-width="2.5"/>';
+    s += eyes(mood, 76, 124, 94, 12.5, '#3A1F12');
+    s += blush(52, 148, 114, '#FF8A9B');
+    // клюв с анимацией разговора (.mc — закрыт/улыбка, .mo — открыт с язычком)
+    s += '<g class="mc"><path d="M90 108 Q100 102 110 108 L100 124 Z" fill="url(#' + g + 'bk)" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/></g>';
+    s += '<g class="mo">' +
+      '<path d="M90 106 Q100 99 110 106 L100 118 Z" fill="url(#' + g + 'bk)" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/>' +
+      '<ellipse cx="100" cy="122" rx="9" ry="8" fill="#881337"/>' +
+      '<ellipse cx="100" cy="125" rx="5.5" ry="3.5" fill="#FB7185"/>' +
+      '<path d="M92 122 Q100 133 108 122 Z" fill="#F59E0B" opacity=".9"/>' +
+      '</g>';
     return wrap('owl', mood, s);
   }
 
