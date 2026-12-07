@@ -90,6 +90,21 @@
     }
   }
 
+  // Интерактивный 3D-наклон орбиты при движении мышки
+  const orbitHero = document.getElementById('orbit-hero');
+  const orbitStage = document.getElementById('orbit-stage');
+  if (orbitHero && orbitStage && window.matchMedia('(pointer: fine)').matches) {
+    orbitHero.addEventListener('mousemove', e => {
+      const r = orbitHero.getBoundingClientRect();
+      const x = ((e.clientX - r.left) / r.width - 0.5) * 14;
+      const y = ((e.clientY - r.top) / r.height - 0.5) * -12;
+      orbitStage.style.transform = `perspective(700px) rotateY(${x}deg) rotateX(${y}deg)`;
+    });
+    orbitHero.addEventListener('mouseleave', () => {
+      orbitStage.style.transform = '';
+    });
+  }
+
   // Запускаем после того как access.js разблокирует страницу
   const obs = new MutationObserver(() => {
     if (!document.documentElement.classList.contains('classroom-pending')) {

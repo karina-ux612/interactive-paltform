@@ -8,9 +8,17 @@ html.classroom-pending, .classroom-pending body, body[data-teacher] {
   background-attachment: fixed;
   color: #25203A;
 }
+.classroom-pending body.has-landing-hero,
+html.classroom-pending:has(body.has-landing-hero) {
+  background: radial-gradient(85% 65% at 72% 14%, #5B21B6 0%, #2E1065 46%, #160736 100%);
+  background-attachment: fixed;
+}
 .classroom-pending body.has-landing-hero .login-orbs { display: none; }
 .classroom-pending body.has-landing-hero .account-screen {
-  margin: 120px auto 72px;
+  margin: 112px auto 84px;
+  background: #FFFFFF;
+  border-color: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 28px 70px rgba(8, 2, 24, 0.45);
 }
 .classroom-pending body { display:block; margin:0; width:auto; height:auto; overflow-x:hidden; overflow-y:auto; }
 
