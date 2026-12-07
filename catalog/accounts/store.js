@@ -7,7 +7,8 @@ const Classroom = (() => {
     { id: 'school-discoveries', title: 'Школа открытий', subtitle: '1–3 классы', path: 'apps/school-discoveries/' },
     { id: 'primary-classes', title: 'Начальные классы', subtitle: 'Чтение с нуля · ФГОС НОО', path: 'apps/primary-classes/' },
     { id: 'computer-skills', title: 'Компьютерные курсы', subtitle: 'Word, Excel, PowerPoint, Scratch, ИИ', path: 'apps/computer-skills/' },
-    { id: 'oge-prep', title: 'Подготовка к ОГЭ', subtitle: '9 класс · Математика и Обществознание', path: 'apps/oge-prep/' }
+    { id: 'oge-prep', title: 'Подготовка к ОГЭ', subtitle: '9 класс · Математика и Обществознание', path: 'apps/oge-prep/' },
+    { id: 'med-trainer', title: 'Медицинский тренажёр', subtitle: 'Курс для медсестёр · Тест и тренажёр', path: 'apps/med-trainer/' }
   ];
   const OWNERS = ['Карина Андреевна', 'Влад'];
   const validCourseIds = new Set(COURSES.map(c => c.id));
@@ -28,6 +29,7 @@ const Classroom = (() => {
     if (p.includes('/primary-classes/')) return 'primary-classes';
     if (p.includes('/computer-skills/')) return 'computer-skills';
     if (p.includes('/oge-prep/')) return 'oge-prep';
+    if (p.includes('/med-trainer/')) return 'med-trainer';
     return null;
   }
   const root = new URL('../../', document.currentScript.src);

@@ -30,7 +30,13 @@
     const prim = data('primary-classes:v1');
     const primDone = prim?.lessons ? Object.values(prim.lessons).filter(l => l?.done).length : 0;
     const primStars = prim?.stars || 0;
-    return { passed, topics, ogeDone, ogePoints, primDone, primStars };
+    const med = data('med-trainer:v1');
+    const medTestGrade = med?.test?.grade ?? null;
+    const medTestScore = med?.test?.score ?? null;
+    const medSimGrade = med?.sim?.grade ?? null;
+    const medSimDone = med?.sim?.correctCount ?? 0;
+    const medAvg = med?.avgGrade ?? null;
+    return { passed, topics, ogeDone, ogePoints, primDone, primStars, medTestGrade, medTestScore, medSimGrade, medSimDone, medAvg };
   }
   function table(titles) {
     const table = el('table'), head = table.createTHead().insertRow();
@@ -166,7 +172,8 @@
       const p = progress(selected);
       const primInfo = el('p', `Начальные классы (чтение с нуля): пройдено уроков — ${p.primDone} из 6, звёзд — ${p.primStars}.`);
       const ogeInfo = el('p', `Подготовка к ОГЭ (9 класс): пройдено модулей — ${p.ogeDone} из 8, набрано баллов — ${p.ogePoints}.`);
-      detail.append(primInfo, ogeInfo);
+      const medInfo = el('p', `Медицинский тренажёр (медсёстры): тест — ${p.medTestGrade != null ? p.medTestGrade + ' (' + p.medTestScore + '/77)' : 'не пройден'}, тренажёр — ${p.medSimGrade != null ? p.medSimGrade + ' (' + p.medSimDone + '/8)' : 'не проверен'}, средняя оценка — ${p.medAvg != null ? String(p.medAvg).replace('.', ',') : '—'}.`);
+      detail.append(primInfo, ogeInfo, medInfo);
       const t = table(['Компьютерный курс','Шаги практикума','Вопросы теста']), body = t.createTBody();
       for (const topic of p.topics) {
         const row = body.insertRow();

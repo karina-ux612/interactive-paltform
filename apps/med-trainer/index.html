@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru" class="classroom-pending">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0284C7">
+  <title>Медицинский тренажёр · Курс для медсестёр</title>
+  <link rel="icon" type="image/svg+xml" href="../../catalog/logo-up.svg">
+  <link rel="stylesheet" href="../../catalog/accounts/account.css?v=3">
+  <link rel="stylesheet" href="style.css?v=1">
+  <script defer src="../../catalog/accounts/cloud.js?v=3"></script>
+  <script defer src="../../catalog/accounts/store.js?v=3"></script>
+  <script defer src="../../catalog/accounts/access.js?v=3"></script>
+  <script defer src="data.js?v=1"></script>
+  <script defer src="app.js?v=1"></script>
+</head>
+<body>
+  <noscript>Включите JavaScript для работы с медицинским тренажёром.</noscript>
+
+  <div class="med-wrap">
+    <div class="med-top">
+      <a class="med-back" href="../../index.html">← Все курсы</a>
+      <span id="med-date-pill" class="pill pill-info">Учебная дата: 16.11.2026</span>
+    </div>
+
+    <p class="med-disclaimer">
+      <strong>Учебный медицинский тренажёр.</strong> Все пациенты, врачи и медицинские сведения полностью вымышлены и созданы исключительно для обучения медсестёр. Использование для реальной медицинской деятельности запрещено.
+    </p>
+
+    <header class="med-hero">
+      <div class="med-hero-grid">
+        <div>
+          <span class="med-badge">Сестринское дело · 4 пары</span>
+          <h1>Медицинский тренажёр</h1>
+          <p>Курс для медсестёр: две лекции, онлайн-тестирование с автоматической оценкой и интерактивный тренажёр работы в электронной медицинской системе.</p>
+        </div>
+        <div class="grade-box" aria-label="Итоговые оценки по курсу">
+          <p class="grade-box-title">Ваши оценки по курсу</p>
+          <div class="grade-row">
+            <div class="grade-cell">
+              <span class="grade-val" id="g-test">—</span>
+              <span class="grade-lbl">Тест (Пара 2)</span>
+            </div>
+            <div class="grade-cell">
+              <span class="grade-val" id="g-sim">—</span>
+              <span class="grade-lbl">Тренажёр (Пара 4)</span>
+            </div>
+            <div class="grade-cell avg">
+              <span class="grade-val" id="g-avg">—</span>
+              <span class="grade-lbl">Средняя оценка</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <nav class="pairs-nav" aria-label="Программа из 4 пар">
+      <button type="button" class="pair-btn active" data-pair="1">
+        <span class="pair-num">Пара 1</span>
+        <strong>Лекция 1</strong>
+        <span class="pair-sub">Основы МИС и безопасность</span>
+      </button>
+      <button type="button" class="pair-btn" data-pair="2">
+        <span class="pair-num">Пара 2</span>
+        <strong>Онлайн-тестирование</strong>
+        <span class="pair-sub">1 попытка · оценка 2–5</span>
+      </button>
+      <button type="button" class="pair-btn" data-pair="3">
+        <span class="pair-num">Пара 3</span>
+        <strong>Лекция 2</strong>
+        <span class="pair-sub">Работа постовой медсестры</span>
+      </button>
+      <button type="button" class="pair-btn" data-pair="4">
+        <span class="pair-num">Пара 4</span>
+        <strong>Учебный тренажёр</strong>
+        <span class="pair-sub">8 заданий · автопроверка</span>
+      </button>
+    </nav>
+
+    <main id="med-stage" class="med-panel" aria-live="polite"></main>
+  </div>
+</body>
+</html>

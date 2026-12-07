@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560" fill="none">
+  <defs>
+    <linearGradient id="medBg" x1="0" y1="0" x2="900" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E0F2FE"/>
+      <stop offset="50%" stop-color="#BAE6FD"/>
+      <stop offset="100%" stop-color="#7DD3FC"/>
+    </linearGradient>
+    <linearGradient id="medCard" x1="180" y1="80" x2="720" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#F0F9FF"/>
+    </linearGradient>
+    <linearGradient id="medBlue" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0284C7"/>
+      <stop offset="100%" stop-color="#0EA5E9"/>
+    </linearGradient>
+  </defs>
+  <rect width="900" height="560" fill="url(#medBg)"/>
+  <circle cx="140" cy="110" r="170" fill="#FFFFFF" opacity="0.35"/>
+  <circle cx="780" cy="460" r="200" fill="#0284C7" opacity="0.14"/>
+
+  <!-- Mock medical workstation card -->
+  <rect x="130" y="76" width="640" height="408" rx="34" fill="url(#medCard)" stroke="#FFFFFF" stroke-width="4"/>
+  <!-- Top bar inside card -->
+  <rect x="166" y="110" width="568" height="58" rx="16" fill="#E0F2FE"/>
+  <rect x="184" y="123" width="32" height="32" rx="10" fill="url(#medBlue)"/>
+  <path d="M200 131V147M192 139H208" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+  <rect x="232" y="131" width="180" height="14" rx="7" fill="#0369A1" opacity="0.85"/>
+  <rect x="610" y="125" width="108" height="28" rx="14" fill="#0284C7"/>
+
+  <!-- Left panel: patient vitals -->
+  <rect x="166" y="190" width="265" height="256" rx="22" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <circle cx="216" cy="240" r="24" fill="#BAE6FD"/>
+  <circle cx="216" cy="233" r="9" fill="#0284C7"/>
+  <path d="M201 254C204 246 210 243 216 243C222 243 228 246 231 254" stroke="#0284C7" stroke-width="3.5" stroke-linecap="round"/>
+  <rect x="254" y="226" width="144" height="13" rx="6.5" fill="#0F172A" opacity="0.75"/>
+  <rect x="254" y="248" width="96" height="10" rx="5" fill="#64748B" opacity="0.6"/>
+
+  <!-- Heartbeat / vitals bars -->
+  <rect x="190" y="286" width="216" height="56" rx="14" fill="#E0F2FE"/>
+  <path d="M206 316H246L258 296L272 332L286 306L298 316H390" stroke="#0284C7" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="190" y="358" width="100" height="64" rx="14" fill="#DCFCE7"/>
+  <rect x="210" y="380" width="60" height="12" rx="6" fill="#15803D"/>
+  <rect x="210" y="400" width="40" height="8" rx="4" fill="#16A34A" opacity="0.6"/>
+  <rect x="306" y="358" width="100" height="64" rx="14" fill="#E0F2FE"/>
+  <rect x="326" y="380" width="60" height="12" rx="6" fill="#0369A1"/>
+  <rect x="326" y="400" width="44" height="8" rx="4" fill="#0284C7" opacity="0.6"/>
+
+  <!-- Right panel: checklist & test -->
+  <rect x="454" y="190" width="280" height="118" rx="22" fill="#0284C7"/>
+  <rect x="480" y="218" width="140" height="14" rx="7" fill="#FFFFFF"/>
+  <rect x="480" y="244" width="190" height="10" rx="5" fill="#BAE6FD"/>
+  <rect x="480" y="268" width="110" height="18" rx="9" fill="#38BDF8"/>
+
+  <rect x="454" y="326" width="280" height="120" rx="22" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2"/>
+  <circle cx="488" cy="362" r="14" fill="#10B981"/>
+  <path d="M482 362L486 366L495 357" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="514" y="355" width="190" height="14" rx="7" fill="#334155" opacity="0.8"/>
+
+  <circle cx="488" cy="408" r="14" fill="#0EA5E9"/>
+  <path d="M482 408L486 412L495 403" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="514" y="401" width="155" height="14" rx="7" fill="#334155" opacity="0.65"/>
+</svg>

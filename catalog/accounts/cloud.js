@@ -30,7 +30,7 @@ window.PlatformCloud = (() => {
     const sep = rest.indexOf(':');
     if (sep < 0) return false;
     const suffix = rest.slice(sep + 1);
-    return /^(eduquest_platform|oge-prep:v1|primary-classes:v1|computer-skills:(?:progress|workshop):v1:(?:word|excel|powerpoint|ai|scratch-move|scratch-score))$/.test(suffix);
+    return /^(eduquest_platform|oge-prep:v1|primary-classes:v1|med-trainer:v1|computer-skills:(?:progress|workshop):v1:(?:word|excel|powerpoint|ai|scratch-move|scratch-score))$/.test(suffix);
   }
 
   function readPending() {

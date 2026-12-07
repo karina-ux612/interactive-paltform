@@ -78,6 +78,16 @@
     if (ogeDone > 0 || ogePts > 0) {
       setCardProgress('oge-prep', ogeDone, 8, `Модулей: ${ogeDone} из 8 · ${ogePts} б.`);
     }
+
+    // 5. Медицинский тренажёр
+    const med = readJson('med-trainer:v1');
+    if (med && (med.test?.grade != null || med.sim?.grade != null)) {
+      const doneParts = (med.test?.grade != null ? 1 : 0) + (med.sim?.grade != null ? 1 : 0);
+      const txt = med.avgGrade != null
+        ? `Тест: ${med.test.grade} · Тренажёр: ${med.sim.grade} · Средняя: ${String(med.avgGrade).replace('.', ',')}`
+        : (med.test?.grade != null ? `Тестирование сдано · Оценка: ${med.test.grade}` : `Тренажёр проверен · Оценка: ${med.sim.grade}`);
+      setCardProgress('med-trainer', doneParts, 2, txt);
+    }
   }
 
   // Запускаем после того как access.js разблокирует страницу
