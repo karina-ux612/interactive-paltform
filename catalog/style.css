@@ -7,6 +7,9 @@
 
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; overflow-x: hidden; }
+/* Скрываем кнопки «Войти» мгновенно после авторизации, и показываем приветственный текст только внутри */
+html:not(.classroom-pending) .guest-only { display: none !important; }
+html.classroom-pending .auth-only { display: none !important; }
 body {
   margin: 0;
   background: radial-gradient(85% 65% at 72% 14%, #5B21B6 0%, #2E1065 46%, #160736 100%);

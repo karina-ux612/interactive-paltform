@@ -3,15 +3,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#2E1065">
   <title>Учебная платформа — УП</title>
   <link rel="icon" type="image/svg+xml" href="catalog/logo-up.svg">
-  <link rel="stylesheet" href="catalog/style.css?v=6">
-  <link rel="stylesheet" href="catalog/accounts/account.css?v=6">
-  <script defer src="catalog/accounts/cloud.js?v=6"></script>
-  <script defer src="catalog/accounts/store.js?v=6"></script>
-  <script defer src="catalog/accounts/access.js?v=6"></script>
-  <script defer src="catalog/home.js?v=6"></script>
+  <link rel="stylesheet" href="catalog/style.css?v=7">
+  <link rel="stylesheet" href="catalog/accounts/account.css?v=7">
+  <script defer src="catalog/accounts/cloud.js?v=7"></script>
+  <script defer src="catalog/accounts/store.js?v=7"></script>
+  <script defer src="catalog/accounts/access.js?v=7"></script>
+  <script defer src="catalog/home.js?v=7"></script>
 </head>
 <body class="has-landing-hero">
   <noscript>Включите JavaScript для входа в учебную платформу.</noscript>
@@ -23,7 +24,7 @@
         <img class="brand-logo" src="catalog/logo-up.svg" width="40" height="40" alt="УП">
         <span class="brand-name">Учебная платформа</span>
       </a>
-      <a class="topbar-btn js-smart-jump" id="topbar-cta" href="#login-section">Войти</a>
+      <a class="topbar-btn guest-only" id="topbar-cta" href="#login-section">Войти</a>
     </div>
   </header>
 
@@ -56,9 +57,10 @@
           Личный учебный кабинет
         </div>
         <h1>Ваша орбита знаний и уверенных результатов</h1>
-        <p class="hero-lead">Войдите по личному логину и паролю, чтобы открыть доступные вам уроки, тесты и интерактивные тренажёры.</p>
-        <div class="hero-actions">
-          <a class="hero-cta js-smart-jump" id="hero-cta-btn" href="#login-section">Войти в личный кабинет ↓</a>
+        <p class="hero-lead guest-only">Войдите по личному логину и паролю, чтобы открыть доступные вам уроки, тесты и интерактивные тренажёры.</p>
+        <p class="hero-lead auth-only">Выберите нужный курс ниже, чтобы продолжить обучение и отслеживать свои результаты.</p>
+        <div class="hero-actions guest-only">
+          <a class="hero-cta" id="hero-cta-btn" href="#login-section">Войти в личный кабинет ↓</a>
         </div>
       </div>
 
