@@ -166,14 +166,18 @@
     const lec = D.LECTURES.find(l => l.pair === pairNum);
     const nextPair = pairNum === 1 ? 2 : 4;
     const nextLabel = pairNum === 1 ? 'Перейти к Паре 2: Онлайн-тестирование →' : 'Перейти к Паре 4: Учебный тренажёр →';
+    const slideStart = pairNum === 1 ? 1 : 11;
     stage.innerHTML = `
       <h2>${esc(lec.title)}</h2>
       <p class="panel-lead">${esc(lec.subtitle)}</p>
+      <div style="margin-bottom:18px;display:flex;gap:12px;flex-wrap:wrap;">
+        <a class="btn-primary" href="presentation.html?slide=${slideStart}" style="text-decoration:none;">📽️ Открыть презентацию для лекции (слайды Пары ${pairNum})</a>
+      </div>
       <ul class="lecture-list">
         ${lec.topics.map((t, i) => `<li><strong>${i + 1}.</strong> ${esc(t)}</li>`).join('')}
       </ul>
       <div style="margin-top:22px;">
-        <button type="button" class="btn-primary" id="goto-next-pair">${esc(nextLabel)}</button>
+        <button type="button" class="btn-secondary" id="goto-next-pair">${esc(nextLabel)}</button>
       </div>
     `;
     stage.querySelector('#goto-next-pair').onclick = () => switchPair(nextPair);
@@ -959,7 +963,11 @@
     document.querySelectorAll('.pair-btn').forEach(btn => {
       btn.onclick = () => switchPair(btn.dataset.pair);
     });
-    render();
+    if (location.hash === '#sim') {
+      switchPair(4);
+    } else {
+      render();
+    }
   }
 
   const obs = new MutationObserver(() => {

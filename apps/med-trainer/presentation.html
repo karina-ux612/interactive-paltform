@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Презентация · Медицинский тренажёр (Сестринское дело)</title>
+  <link rel="icon" type="image/svg+xml" href="../../catalog/logo-up.svg">
+  <style>
+    :root {
+      --bg: #EBF5FF;
+      --card: #FFFFFF;
+      --sky-50: #F0F9FF;
+      --sky-100: #E0F2FE;
+      --sky-200: #BAE6FD;
+      --sky-500: #0EA5E9;
+      --sky-600: #0284C7;
+      --sky-700: #0369A1;
+      --sky-900: #0C4A6E;
+      --ink: #0F2942;
+      --muted: #4D6882;
+      --border: #CBE2F6;
+      --ok-bg: #ECFDF5;
+      --ok-ink: #047857;
+      --err-bg: #FEF2F2;
+      --err-ink: #B91C1C;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(145deg, #E0F2FE 0%, #F0F9FF 55%, #E0F2FE 100%);
+      display: flex;
+      flex-direction: column;
+    }
+    .deck-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.92);
+      border-bottom: 1.5px solid var(--border);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .deck-left, .deck-jumps, .deck-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .bar-btn {
+      padding: 7px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #FFFFFF;
+      color: var(--sky-900);
+      font: 700 13.5px/1.2 inherit;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .bar-btn:hover { background: var(--sky-100); border-color: var(--sky-500); }
+    .bar-btn.active { background: var(--sky-600); border-color: var(--sky-600); color: #FFFFFF; }
+
+    .stage-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1120px;
+      min-height: 610px;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 30px;
+      padding: 36px 44px;
+      box-shadow: 0 24px 60px rgba(12, 74, 110, 0.12);
+      position: relative;
+      overflow: hidden;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: fadeIn 0.22s ease;
+    }
+    .slide.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+    .slide.cover {
+      background: linear-gradient(135deg, #0C4A6E 0%, #0369A1 50%, #0284C7 100%);
+      color: #FFFFFF;
+      border: none;
+    }
+    .slide.cover .muted { color: #BAE6FD; }
+    .slide.divider {
+      background: linear-gradient(135deg, #0369A1 0%, #0EA5E9 100%);
+      color: #FFFFFF;
+      border: none;
+      text-align: center;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 999px;
+      background: var(--sky-100);
+      color: var(--sky-700);
+      font-size: 13px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .slide.cover .eyebrow, .slide.divider .eyebrow {
+      background: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+    }
+
+    h1 { margin: 0 0 14px; font-size: clamp(30px, 4vw, 46px); line-height: 1.1; letter-spacing: -0.025em; }
+    h2 { margin: 0 0 14px; font-size: clamp(24px, 3vw, 34px); line-height: 1.15; color: var(--sky-900); letter-spacing: -0.02em; }
+    .slide.cover h2, .slide.divider h2 { color: #FFFFFF; }
+    p.lead { margin: 0 0 18px; font-size: 18px; color: var(--muted); line-height: 1.5; }
+    .slide.cover p.lead, .slide.divider p.lead { color: #E0F2FE; }
+
+    .split {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      flex: 1;
+    }
+    .photo-frame {
+      width: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 16px 36px rgba(12, 74, 110, 0.22);
+      border: 3px solid rgba(255, 255, 255, 0.7);
+    }
+    .photo-frame img {
+      display: block;
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+    .card {
+      background: var(--sky-50);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 18px;
+    }
+    .card h3 { margin: 0 0 6px; font-size: 17px; color: var(--sky-700); }
+    .card p, .card li { margin: 0; font-size: 15px; line-height: 1.48; }
+    .card ul { margin: 6px 0 0; padding-left: 18px; }
+    .card li { margin-bottom: 5px; }
+
+    .card-ok { background: var(--ok-bg); border-color: #A7F3D0; }
+    .card-ok h3 { color: var(--ok-ink); }
+    .card-err { background: var(--err-bg); border-color: #FECACA; }
+    .card-err h3 { color: var(--err-ink); }
+
+    table.clean {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 15px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+    }
+    table.clean th {
+      background: var(--sky-100);
+      color: var(--sky-900);
+      text-align: left;
+      padding: 10px 14px;
+      font-weight: 800;
+    }
+    table.clean td {
+      padding: 10px 14px;
+      border-top: 1px solid #E2EFFA;
+      vertical-align: top;
+    }
+
+    .cta-white {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-top: 22px;
+      padding: 14px 28px;
+      border-radius: 16px;
+      background: #FFFFFF;
+      color: var(--sky-900);
+      font-weight: 800;
+      font-size: 17px;
+      text-decoration: none;
+      box-shadow: 0 12px 28px rgba(12, 74, 110, 0.25);
+    }
+    .cta-white:hover { background: #F0F9FF; }
+
+    .slide-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(148, 163, 184, 0.28);
+      font-size: 13px;
+      opacity: 0.78;
+    }
+    .deck-controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 0 20px 18px;
+    }
+    .nav-arrow {
+      min-width: 140px;
+      padding: 11px 22px;
+      border-radius: 14px;
+      border: none;
+      background: var(--sky-600);
+      color: #FFFFFF;
+      font: 750 15px/1.2 inherit;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(2, 132, 199, 0.22);
+    }
+    .nav-arrow:disabled { opacity: 0.4; cursor: not-allowed; }
+    .slide-counter { font-weight: 800; color: var(--sky-900); min-width: 90px; text-align: center; }
+
+    @media (max-width: 860px) {
+      .split, .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .slide { padding: 24px 20px; min-height: 520px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="deck-bar">
+    <div class="deck-left">
+      <a class="bar-btn" href="index.html">← Вернуться в курс</a>
+    </div>
+    <div class="deck-jumps">
+      <button type="button" class="bar-btn" data-jump="0">Пара 1 (Лекция)</button>
+      <button type="button" class="bar-btn" data-jump="9">Пара 2 (Тест)</button>
+      <button type="button" class="bar-btn" data-jump="10">Пара 3 (Лекция)</button>
+    </div>
+    <div class="deck-right">
+      <button type="button" class="bar-btn" id="fs-btn">⛶ На весь экран</button>
+    </div>
+  </header>
+
+  <div class="stage-wrap">
+    <!-- ==================== ПАРА 1 ==================== -->
+
+    <!-- Слайд 1: Титульный Пара 1 -->
+    <section class="slide cover active" data-pair="1">
+      <div class="split">
+        <div>
+          <span class="eyebrow">Пара 1 · Лекция · Сестринское дело (34.02.01)</span>
+          <h1>Основы работы в медицинской информационной системе</h1>
+          <p class="lead">Устройство МИС и электронной медицинской карты, нормативная база (ФЗ и приказы Минздрава) и правила информационной безопасности медицинской сестры.</p>
+          <p class="muted" style="font-size:14px;">Учебный курс · Все клинические примеры и данные пациентов вымышлены</p>
+        </div>
+        <div class="photo-frame">
+          <img src="img/slide-desk.jpg" alt="Рабочее место медсестры">
+        </div>
+      </div>
+      <div class="slide-foot"><span>Пара 1 · Лекция 1</span><span>Слайд 1 из 18</span></div>
+    </section>
+
+    <!-- Слайд 2: Базовые понятия -->
+    <section class="slide" data-pair="1">
+      <div>
+        <span class="eyebrow">Пара 1 · Главные понятия</span>
+        <h2>Что такое МИС, ЭМК, АРМ и ТАП?</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>МИС — Медицинская информационная система</h3>
+            <p>Информационная система для автоматизации <strong>лечебно-диагностического процесса</strong> и управления деятельностью медицинской организации. Состоит из подсистем, модулей и рабочих мест.</p>
+          </div>
+          <div class="card">
+            <h3>ЭМК — Электронная медицинская карта</h3>
+            <p>Совокупность электронных записей о пациенте: <strong>посещения, осмотры, назначения, диагнозы, результаты исследований</strong>. Врач и медсестра видят обновления сразу.</p>
+          </div>
+          <div class="card">
+            <h3>АРМ — Автоматизированное рабочее место</h3>
+            <p>Набор функций и экранных форм системы для конкретной должности: <strong>АРМ врача</strong>, <strong>АРМ постовой медсестры</strong>, <strong>АРМ регистратора</strong>.</p>
+          </div>
+          <div class="card">
+            <h3>ТАП — Талон амбулаторного пациента</h3>
+            <p>Электронный документ амбулаторно-поликлинического приёма (в ЕЦП.МИС 3.0 предусмотрены добавление, поточный ввод и поиск ТАП).</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Пара 1 · Базовые определения</span><span>Слайд 2 из 18</span></div>
+    </section>
+
+    <!-- Слайд 3: История и экосистема МИС -->
+    <section class="slide" data-pair="1">
+      <div>
+        <span class="eyebrow">Пара 1 · Российские МИС</span>
+        <h2>От РИАМС «ПроМед» к ЕЦП.МИС 3.0</h2>
+        <p class="lead">Важные факты о развитии региональной медицинской системы, которые обязательно встречаются в тестировании:</p>
+        <div class="grid-3">
+          <div class="card">
+            <h3>1. РИАМС «ПроМед»</h3>
+            <p>Разработчик региональной информационно-аналитической медицинской системы «ПроМед» — <strong>ООО «СВАН»</strong>.</p>
+          </div>
+          <div class="card">
+            <h3>2. СП 2019 года — «РТ МИС»</h3>
+            <p>В 2019 году <strong>ООО «СВАН»</strong> и <strong>АО «РТ Лабс»</strong> создали совместное предприятие <strong>ООО «РТ МИС»</strong>.</p>
+          </div>
+          <div class="card">
+            <h3>3. Преемник — ЕЦП.МИС</h3>
+            <p>На основе <strong>РИАМС «ПроМед»</strong> и ИС МИС создана <strong>ЕЦП.МИС</strong> (Единая цифровая платформа.МИС).</p>
+          </div>
+        </div>
+        <div class="card" style="margin-top:16px;">
+          <h3>Основные подсистемы ЕЦП.МИС 3.0</h3>
+          <p><strong>«Поликлиника»</strong> · <strong>«Стационар»</strong> · <strong>«Регистратура»</strong> · <strong>«Профилактическая медицина»</strong>.<br>
+          <span style="color:var(--muted);">Обратите внимание: «Бухгалтерия предприятия» — это НЕ подсистема ЕЦП.МИС.</span></p>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Пара 1 · Экосистема МИС</span><span>Слайд 3 из 18</span></div>
+    </section>
+
+    <!-- Слайд 4: Шпаргалка по аббревиатурам -->
+    <section class="slide" data-pair="1">
+      <div>
+        <span class="eyebrow">Пара 1 · Шпаргалка к тесту</span>
+        <h2>Главные аббревиатуры цифрового здравоохранения</h2>
+        <table class="clean">
+          <thead><tr><th>Сокращение</th><th>Точная расшифровка</th><th>Зачем нужно</th></tr></thead>
+          <tbody>
+            <tr><td><strong>ЕГИСЗ</strong></td><td>Единая государственная информационная система в сфере здравоохранения</td><td>Федеральный контур, объединяющий регионы и медорганизации</td></tr>
+            <tr><td><strong>РЭМД</strong></td><td>Реестр электронных медицинских документов</td><td>Государственный реестр регистрации электронных меддокументов</td></tr>
+            <tr><td><strong>СЭМД</strong></td><td>Структурированный электронный медицинский документ</td><td>Унифицированный формат электронного меддокумента</td></tr>
+            <tr><td><strong>УКЭП</strong></td><td>Усиленная квалифицированная электронная подпись</td><td>Юридически значимая подпись медработника (приказ № 209н)</td></tr>
+            <tr><td><strong>ТАП</strong></td><td>Талон амбулаторного пациента</td><td>Учёт амбулаторных посещений в поликлинике</td></tr>
+            <tr><td><strong>ЕСИА</strong></td><td>Единая система идентификации и аутентификации</td><td>Государственный вход (учётная запись Госуслуг)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-foot"><span>Пара 1 · Сокращения и термины</span><span>Слайд 4 из 18</span></div>
+    </section>
+
+    <!-- Слайд 5: Законы и приказы -->
+    <section class="slide" data-pair="1">
+      <div>
+        <span class="eyebrow">Пара 1 · Нормативная база</span>
+        <h2>Главные федеральные законы и приказы Минздрава</h2>
+        <table class="clean">
+          <thead><tr><th>Документ</th><th>Что регулирует (запомнить для теста!)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Федеральный закон № 323-ФЗ</strong></td><td>Охрана здоровья граждан, в том числе <strong>врачебная тайна (ст. 13)</strong></td></tr>
+            <tr><td><strong>Федеральный закон № 152-ФЗ</strong></td><td><strong>Персональные данные</strong> (ст. 10 — специальные категории: здоровье, диагноз, лечение)</td></tr>
+            <tr><td><strong>Федеральный закон № 149-ФЗ</strong></td><td>Информация, информационные технологии и защита информации</td></tr>
+            <tr><td><strong>Федеральный закон № 63-ФЗ</strong></td><td><strong>Электронная подпись</strong></td></tr>
+            <tr><td><strong>Приказ Минздрава № 911н</strong><br><small>от 24.12.2018</small></td><td>Требования к ГИС субъектов РФ, МИС медицинских и ИС фармацевтических организаций</td></tr>
+            <tr><td><strong>Приказ Минздрава № 209н</strong><br><small>от 25.03.2026 (с 01.09.2026)</small></td><td>Порядок ведения <strong>электронной медицинской документации</strong> (заменил № 947н). Подписание <strong>УКЭП</strong>; исправление ошибки — <strong>новой версией документа</strong> с сохранением всех предыдущих версий!</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-foot"><span>Пара 1 · Законодательство</span><span>Слайд 5 из 18</span></div>
+    </section>
+
+    <!-- Слайд 6: Врачебная тайна -->
+    <section class="slide" data-pair="1">
+      <div>
+        <span class="eyebrow">Пара 1 · Защита пациента</span>
+        <h2>Врачебная тайна и специальные персональные данные</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Что составляет врачебную тайну (ст. 13 № 323-ФЗ)?</h3>
+            <ul>
+              <li>Сам <strong>факт обращения</strong> за медицинской помощью;</li>
+              <li><strong>Состояние здоровья</strong> и <strong>диагноз</strong>;</li>
+              <li>Иные сведения, полученные при обследовании и лечении (тайна сохраняется и после смерти пациента).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Спецкатегории ПДн (ст. 10 № 152-ФЗ)</h3>
+            <ul>
+              <li>Состояние здоровья;</li>
+              <li>Диагноз;</li>
+              <li>Сведения об истории болезни и лечении.</li>
+              <li style="color:var(--muted);">Любимый цвет или марка автомобиля к ним НЕ относятся.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:16px;">
+          <div class="card card-ok">
+            <h3>✓ Когда передача сведений допускается?</h3>
+            <p>Только с <strong>письменного согласия пациента</strong> либо в случаях, прямо предусмотренных законом (ч. 3–4 ст. 13 № 323-ФЗ).</p>
+          </div>
+          <div class="card card-err">
+            <h3>✕ Живой пример нарушения</h3>
+            <p>Медсестра открыла карту знакомого пациента <strong>«из любопытства»</strong> — это прямое нарушение! Доступ в ЭМК разрешён <strong>только по служебной необходимости</strong>.</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Пара 1 · Врачебная тайна</span><span>Слайд 6 из 18</span></div>
+    </section>
+
+    <!-- Слайд 7: Безопасность и риски -->
+    <section class="slide" data-pair="1">
+      <div class="split">
+        <div>
+          <span class="eyebrow">Пара 1 · Информационная безопасность</span>
+          <h2>Правила безопасности и риски цифровой медицины</h2>
+          <div class="card card-err" style="margin-bottom:14px;">
+            <h3>✕ Категорически запрещено:</h3>
+            <ul>
+              <li>Передавать свой логин и пароль коллеге (все действия протоколируются под вашей учёткой — ответственность несёте вы!);</li>
+              <li>Входить в систему под чужой учётной записью;</li>
+              <li>Фотографировать экран с данными пациента и отправлять в мессенджер;</li>
+              <li>Использовать реальные данные пациентов в учебных заданиях.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Ограничения и риски цифровой медицины</h3>
+            <ul>
+              <li>Зависимость от сети, серверов и электропитания;</li>
+              <li>Риск утечки данных при нарушении правил доступа;</li>
+              <li>Необходимость регулярного обучения персонала.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="photo-frame">
+          <img src="img/slide-nurse.jpg" alt="Медсестра с планшетом">
+        </div>
+      </div>
+      <div class="slide-foot"><span>Пара 1 · Информационная безопасность</span><span>Слайд 7 из 18</span></div>
+    </section>
+
+    <!-- Слайд 8: Живые кейсы Пары 1 -->
+    <section class="slide" data-pair="1">
+      <div>
+        <span class="eyebrow">Пара 1 · Разбор живых ситуаций</span>
+        <h2>Как поступить правильно? (Кейсы из практики)</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Кейс 1. Уход на обед и чужой логин</h3>
+            <p><em>«Медсестра ушла на обед, оставив карту открытой на экране, и разрешила коллеге работать под её логином».</em></p>
+            <p style="margin-top:10px;"><strong>Два нарушения:</strong></p>
+            <ul>
+              <li>Не заблокирован экран / не выполнен выход из системы при уходе;</li>
+              <li>Передача учётной записи коллеге (у каждого сотрудника должен быть свой вход).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Кейс 2. Коллега уже внесла записи под вашим паролем</h3>
+            <p><em>«Сотрудница отдала пароль коллеге, и та внесла записи в карты пациентов».</em></p>
+            <p style="margin-top:10px;"><strong>Правильный алгоритм действий:</strong></p>
+            <ul>
+              <li>Признать нарушение (ответственность за все записи лежит на владельце учётки);</li>
+              <li><strong>Срочно сменить пароль</strong>;</li>
+              <li><strong>Сообщить руководителю / администратору МО</strong>;</li>
+              <li>Коллеге оформить <strong>собственную учётную запись</strong> у администратора МО.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Пара 1 · Практические кейсы</span><span>Слайд 8 из 18</span></div>
+    </section>
+
+    <!-- Слайд 9: Спасибо за внимание — конец Пары 1 -->
+    <section class="slide divider" data-pair="1">
+      <span class="eyebrow">Пара 1 завершена</span>
+      <h1>Спасибо за внимание!</h1>
+      <p class="lead" style="max-width:600px;">Мы разобрали устройство МИС, законы № 323-ФЗ, 152-ФЗ, 149-ФЗ, 63-ФЗ, приказы № 911н и № 209н и правила информационной безопасности.<br><strong>Переходим к Паре 2 — Онлайн-тестирование.</strong></p>
+      <a class="cta-white" href="index.html">Перейти к онлайн-тестированию →</a>
+    </section>
+
+    <!-- ==================== ПАРА 2 ==================== -->
+
+    <!-- Слайд 10: Инструктаж перед Парой 2 -->
+    <section class="slide" data-pair="2">
+      <div>
+        <span class="eyebrow">Пара 2 · Контроль знаний</span>
+        <h2>Инструктаж перед онлайн-тестированием</h2>
+        <p class="lead">Откройте вкладку <strong>«Пара 2 · Онлайн-тестирование»</strong> в вашем личном кабинете на платформе.</p>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Правила проведения</h3>
+            <ul>
+              <li>Работа выполняется <strong>самостоятельно</strong> (телефоны и конспекты убраны);</li>
+              <li>Всего <strong>38 заданий</strong> (части А, Б, В, Г, Д), максимум <strong>77 баллов</strong>;</li>
+              <li>Пройти тест можно <strong>только 1 раз</strong>;</li>
+              <li>Система не подсказывает и не объясняет ошибки во время теста — сразу после сдачи вы увидите балл и оценку.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Шкала оценивания</h3>
+            <table class="clean">
+              <tbody>
+                <tr><td><strong>Оценка 5 (отлично)</strong></td><td>70–77 баллов (≥ 90%)</td></tr>
+                <tr><td><strong>Оценка 4 (хорошо)</strong></td><td>58–69 баллов (75–89%)</td></tr>
+                <tr><td><strong>Оценка 3 (удовл.)</strong></td><td>47–57 баллов (60–74%)</td></tr>
+                <tr><td><strong>Оценка 2 (неудовл.)</strong></td><td>0–46 баллов (&lt; 60%)</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Пара 2 · Онлайн-тестирование</span><span>Слайд 10 из 18</span></div>
+    </section>
+
+    <!-- ==================== ПАРА 3 ==================== -->
+
+    <!-- Слайд 11: Титульный Пара 3 -->
+    <section class="slide cover" data-pair="3">
+      <div class="split">
+        <div>
+          <span class="eyebrow">Пара 3 · Лекция · Практика в МИС</span>
+          <h1>Работа медицинской сестры в электронной системе</h1>
+          <p class="lead">АРМ постовой медсестры, идентификация пациента, заполнение ЭМК, выполнение назначений, работа с лабораторией и передача смены.</p>
+          <p class="muted" style="font-size:14px;">После этой лекции — практическая работа на учебном медицинском тренажёре (Пара 4)</p>
+        </div>
+        <div class="photo-frame">
+          <img src="img/slide-post.jpg" alt="Пост медсестры с компьютером">
+        </div>
+      </div>
+      <div class="slide-foot"><span>Пара 3 · Лекция 2</span><span>Слайд 11 из 18</span></div>
+    </section>
+
+    <!-- Слайд 12: Вход и роли сотрудников -->
+    <section class="slide" data-pair="3">
+      <div>
+        <span class="eyebrow">Пара 3 · Доступ и распределение ролей</span>
+        <h2>Способы входа и обязанности сотрудников в МИС</h2>
+        <div class="card" style="margin-bottom:16px;">
+          <h3>3 официальных способа входа (руководство ЕЦП.МИС 3.0)</h3>
+          <p><strong>1.</strong> Логин и пароль &nbsp;·&nbsp; <strong>2.</strong> Токен с электронной подписью и ПИН-кодом &nbsp;·&nbsp; <strong>3.</strong> Вход через ЕСИА.<br>
+          <span style="color:var(--muted);">Вход по отпечатку пальца или по QR-коду из мессенджера не применяется.</span></p>
+        </div>
+        <table class="clean">
+          <thead><tr><th>Сотрудник</th><th>Характерное действие в системе</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Регистратор</strong></td><td>Работает с расписанием и записью пациентов на приём</td></tr>
+            <tr><td><strong>Врач</strong></td><td>Оформляет назначения, осмотры и клинические заключения</td></tr>
+            <tr><td><strong>Постовая медсестра</strong></td><td>Записывает выполнение назначений врача, ведёт сестринские записи и пост</td></tr>
+            <tr><td><strong>Лаборант</strong></td><td>Вносит результаты лабораторных исследований</td></tr>
+            <tr><td><strong>Администратор МО</strong></td><td>Создаёт учётные записи и настраивает рабочие места сотрудников</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-foot"><span>Пара 3 · Роли в системе</span><span>Слайд 12 из 18</span></div>
+    </section>
+
+    <!-- Слайд 13: АРМ постовой медсестры -->
+    <section class="slide" data-pair="3">
+      <div>
+        <span class="eyebrow">Пара 3 · Рабочее место в стационаре</span>
+        <h2>Модуль «АРМ постовой медсестры»</h2>
+        <div class="grid-2" style="margin-bottom:14px;">
+          <div class="card">
+            <h3>Кто получает доступ?</h3>
+            <p>Сотрудник <strong>штата отделения стационара</strong> с подходящей должностью (медицинская сестра палатная / постовая) и <strong>учётной записью, привязанной к этому отделению</strong>.</p>
+          </div>
+          <div class="card">
+            <h3>Главные функции модуля</h3>
+            <p>Обработка поступивших и выполненных назначений: <strong>запись выполнения</strong>, <strong>удаление отметки</strong>, <strong>перевод в палату</strong>, <strong>печать журнала назначений</strong>. <em>Диагноз и льготные рецепты — НЕ функции медсестры!</em></p>
+          </div>
+        </div>
+        <table class="clean">
+          <thead><tr><th>Кнопка в АРМ</th><th>Что происходит при нажатии</th></tr></thead>
+          <tbody>
+            <tr><td><strong>«Выполнить»</strong></td><td>В столбце «Выполнено» ставится <strong>«Да»</strong>, сведения попадают в ЭМК пациента</td></tr>
+            <tr><td><strong>«Отменить выполнение»</strong></td><td>Снимает отметку о выполнении (если препарат ещё не списан)</td></tr>
+            <tr><td><strong>«Причина невыполнения»</strong></td><td>Позволяет указать причину для назначения без отметки о выполнении</td></tr>
+            <tr><td><strong>«Выбрать размещение»</strong></td><td>Открывает форму размещения пациента в палате</td></tr>
+            <tr><td><strong>«Печать листа назначений (530н)»</strong></td><td>Открывает печатную форму листа назначений в новой вкладке</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="slide-foot"><span>Пара 3 · АРМ постовой медсестры</span><span>Слайд 13 из 18</span></div>
+    </section>
+
+    <!-- Слайд 14: Идентификация и ЭМК -->
+    <section class="slide" data-pair="3">
+      <div>
+        <span class="eyebrow">Пара 3 · Безопасная работа с ЭМК</span>
+        <h2>Идентификация пациента и контроль показателей</h2>
+        <div class="grid-2">
+          <div class="card card-err">
+            <h3>⚠ Опасность однофамильцев (живой пример)</h3>
+            <p>В нашей учебной базе есть <strong>две Ивановы Анны</strong>: <strong>П-003</strong> (1990 г.р., Сергеевна) и <strong>П-011</strong> (1983 г.р., Павловна).</p>
+            <ul style="margin-top:8px;">
+              <li>Если дата рождения не совпадает — <strong>немедленно закройте неверную карту</strong> и ничего в неё не вносите;</li>
+              <li>Всегда сверяйте <strong>минимум два идентификатора</strong>: ФИО, дату рождения, ID / номер карты;</li>
+              <li>Если данные уже успели внести не туда — сразу сообщите врачу/ответственному.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Ввод показателей в ЭМК</h3>
+            <p>Медсестра фиксирует: температуру (°C), пульс, АД систолическое и диастолическое, сатурацию SpO₂, рост и массу (ИМТ система считает сама).</p>
+            <p style="margin-top:10px;"><strong>Пример опечатки из тренажёра:</strong> у пациента <strong>П-009</strong> введена температура <strong>366</strong> вместо <strong>36,6</strong> — система сразу подсвечивает строку красным значком <strong>⚠ Проверьте значения</strong>!</p>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Пара 3 · Идентификация и ЭМК</span><span>Слайд 14 из 18</span></div>
+    </section>
+
+    <!-- Слайд 15: Ошибки и лаборатория -->
+    <section class="slide" data-pair="3">
+      <div class="split">
+        <div>
+          <span class="eyebrow">Пара 3 · Достоверность данных</span>
+          <h2>Исправление ошибок и лабораторные результаты</h2>
+          <div class="card" style="margin-bottom:14px;">
+            <h3>Как исправить ошибку в карте (приказ № 209н)?</h3>
+            <ul>
+              <li><strong>Не скрывать</strong> ошибку и не пытаться бесследно «стереть» запись;</li>
+              <li><strong>Сообщить ответственному</strong> (врачу / старшей медсестре);</li>
+              <li>Оформить исправление установленным способом — <strong>новая версия документа с сохранением истории</strong>.</li>
+            </ul>
+          </div>
+          <div class="card card-ok">
+            <h3>Если результат анализа ещё не пришёл</h3>
+            <p>Пациент просит <em>«сказать хотя бы приблизительно»</em>. <strong>Правильно:</strong> проверить статус направления («Направлено» / «Выполнено, результат ожидается»), <strong>не вносить и не озвучивать предположений</strong>, объяснить порядок получения результата и при задержке уточнить в лаборатории.</p>
+          </div>
+        </div>
+        <div class="photo-frame">
+          <img src="img/slide-lab.jpg" alt="Медицинская лаборатория">
+        </div>
+      </div>
+      <div class="slide-foot"><span>Пара 3 · Ошибки и лаборатория</span><span>Слайд 15 из 18</span></div>
+    </section>
+
+    <!-- Слайд 16: Назначения и передача смены -->
+    <section class="slide" data-pair="3">
+      <div>
+        <span class="eyebrow">Пара 3 · Алгоритмы медсестры</span>
+        <h2>Выполнение назначений и передача смены</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>3 проверки перед выполнением назначения</h3>
+            <ul>
+              <li><strong>1. Идентификация пациента</strong> (сверить ФИО и данные);</li>
+              <li><strong>2. Содержание назначения</strong> (что, когда, как) и <strong>аллергологический анамнез</strong> в ЭМК;</li>
+              <li><strong>3. При любом сомнении</strong> — НЕ выполнять самовольно! Уточнить у врача, а после выполнения отметить в системе «Выполнить» (или указать причину невыполнения).</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Передача смены на посту (Стационар)</h3>
+            <ul>
+              <li>Идём <strong>по списку пациентов отделения</strong> в электронной системе;</li>
+              <li>Передаём: состояние, выполненные и невыполненные назначения (и почему), ожидаемые анализы, срочные отметки;</li>
+              <li>Дополняем записи <strong>устным сообщением</strong> и убеждаемся, что сменщица всё уточнила и подтвердила.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="slide-foot"><span>Пара 3 · Назначения и смена</span><span>Слайд 16 из 18</span></div>
+    </section>
+
+    <!-- Слайд 17: Как работать в тренажёре (Пара 4) -->
+    <section class="slide" data-pair="3">
+      <div>
+        <span class="eyebrow">Пара 3 · Подготовка к практике</span>
+        <h2>Как выполнить 8 заданий на учебном тренажёре (Пара 4)</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Задания № 1–4 (Пациенты и ЭМК)</h3>
+            <ul>
+              <li><strong>№ 1:</strong> Вкладка «Пациенты» → поиск по фамилии <em>«Соколова»</em> → выписать ID;</li>
+              <li><strong>№ 2–3:</strong> Вкладка «ЭМК» → фильтр по этому ID → дата первого обращения и аллергологический анамнез;</li>
+              <li><strong>№ 4:</strong> Нажать «+ Добавить запись в ЭМК», ввести t, пульс и АД → указать ID в ответе.</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Задания № 5–8 (Назначения, Лаб., Записи, Ошибка)</h3>
+            <ul>
+              <li><strong>№ 5:</strong> Вкладка «Назначения» → статус первой строки для <em>П-002</em>;</li>
+              <li><strong>№ 6:</strong> Вкладка «Лаборатория» → посчитать строки <em>«Результат получен»</em>;</li>
+              <li><strong>№ 7:</strong> Вкладка «Сестринские записи» → «+ Добавить» с отметкой <em>«Да»</em>;</li>
+              <li><strong>№ 8:</strong> Вкладка «ЭМК» → найти красную строку <strong>⚠</strong> → нажать «Исправить t» → вписать ID.</li>
+            </ul>
+          </div>
+        </div>
+        <p style="margin:14px 0 0;font-weight:700;color:var(--sky-700);">После нажатия «Проверить 8 заданий» платформа выставит оценку за тренажёр и сразу рассчитает вашу среднюю итоговую оценку по курсу!</p>
+      </div>
+      <div class="slide-foot"><span>Пара 3 · Инструкция к тренажёру</span><span>Слайд 17 из 18</span></div>
+    </section>
+
+    <!-- Слайд 18: Спасибо за внимание — конец Пары 3 -->
+    <section class="slide divider" data-pair="3">
+      <span class="eyebrow">Лекционная часть завершена</span>
+      <h1>Спасибо за внимание!</h1>
+      <p class="lead" style="max-width:620px;">Теперь вы полностью готовы к практической работе.<br><strong>Переходим к Паре 4 — Учебный медицинский тренажёр (8 заданий с автопроверкой).</strong></p>
+      <a class="cta-white" href="index.html#sim">Открыть учебный тренажёр →</a>
+    </section>
+  </div>
+
+  <div class="deck-controls">
+    <button type="button" class="nav-arrow" id="prev-slide">← Назад</button>
+    <span class="slide-counter" id="slide-counter">1 / 18</span>
+    <button type="button" class="nav-arrow" id="next-slide">Далее →</button>
+  </div>
+
+  <script>
+    (() => {
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const prevBtn = document.getElementById('prev-slide');
+      const nextBtn = document.getElementById('next-slide');
+      const counter = document.getElementById('slide-counter');
+      const jumpBtns = Array.from(document.querySelectorAll('[data-jump]'));
+
+      const urlSlide = Number(new URLSearchParams(location.search).get('slide'));
+      let idx = (!isNaN(urlSlide) && urlSlide >= 1 && urlSlide <= slides.length) ? (urlSlide - 1) : 0;
+
+      function show(n) {
+        idx = Math.max(0, Math.min(slides.length - 1, n));
+        slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+        counter.textContent = (idx + 1) + ' / ' + slides.length;
+        prevBtn.disabled = idx === 0;
+        nextBtn.disabled = idx === slides.length - 1;
+        const activePair = slides[idx].dataset.pair;
+        jumpBtns.forEach(b => {
+          const targetPair = slides[Number(b.dataset.jump)].dataset.pair;
+          b.classList.toggle('active', targetPair === activePair);
+        });
+      }
+
+      prevBtn.onclick = () => show(idx - 1);
+      nextBtn.onclick = () => show(idx + 1);
+      jumpBtns.forEach(b => { b.onclick = () => show(Number(b.dataset.jump)); });
+
+      document.addEventListener('keydown', e => {
+        if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); show(idx + 1); }
+        else if (e.key === 'ArrowLeft') { e.preventDefault(); show(idx - 1); }
+      });
+
+      document.getElementById('fs-btn').onclick = () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.().catch(() => {});
+      };
+
+      show(idx);
+    })();
+  </script>
+</body>
+</html>
