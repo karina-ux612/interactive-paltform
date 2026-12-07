@@ -1,0 +1,85 @@
+/* Живое приветствие и полоски прогресса на главной странице каталога */
+(() => {
+  'use strict';
+
+  function initHomeProgress() {
+    if (!window.Classroom) return;
+    const user = Classroom.current?.();
+    if (!user) return;
+
+    const greetEl = document.getElementById('hero-greeting');
+    if (greetEl) {
+      const firstName = String(user.name || '').trim().split(/\s+/)[0] || user.name;
+      greetEl.textContent = Classroom.isTeacher(user)
+        ? `С возвращением, ${user.name}! 👋`
+        : `Привет, ${firstName}! Рады видеть тебя снова 👋`;
+      greetEl.hidden = false;
+    }
+
+    const prefix = Classroom.prefix(user.id);
+    const readJson = (suffix) => {
+      try { return JSON.parse(localStorage.getItem(prefix + suffix) || 'null'); }
+      catch { return null; }
+    };
+
+    const setCardProgress = (courseId, done, total, label) => {
+      const card = document.querySelector(`li[data-course="${courseId}"]`);
+      if (!card) return;
+      const box = card.querySelector('.course-progress');
+      if (!box) return;
+      const pct = total > 0 ? Math.min(100, Math.round((done / total) * 100)) : 0;
+      box.hidden = false;
+      const fill = box.querySelector('.cp-fill');
+      const text = box.querySelector('.cp-text');
+      if (fill) fill.style.width = pct + '%';
+      if (text) text.textContent = label;
+    };
+
+    // 1. Школа открытий
+    const edu = readJson('eduquest_platform');
+    const profiles = Array.isArray(edu?.profiles) ? edu.profiles : [];
+    const eduLessons = profiles.flatMap(p => Object.values(p.lessons || {}));
+    const eduPassed = eduLessons.filter(l => l.status === 'done' || l.everDone || l.mandatoryDone).length;
+    if (eduPassed > 0) {
+      setCardProgress('school-discoveries', Math.min(eduPassed, 36), 36, `Пройдено уроков: ${eduPassed}`);
+    }
+
+    // 2. Начальные классы
+    const prim = readJson('primary-classes:v1');
+    const primDone = prim?.lessons ? Object.values(prim.lessons).filter(l => l?.done).length : 0;
+    const primStars = prim?.stars || 0;
+    if (primDone > 0 || primStars > 0) {
+      setCardProgress('primary-classes', primDone, 6, `Уроков: ${primDone} из 6 · ⭐ ${primStars}`);
+    }
+
+    // 3. Компьютерные курсы
+    const csKeys = ['word', 'excel', 'powerpoint', 'ai', 'scratch-move', 'scratch-score'];
+    let csStarted = 0;
+    for (const k of csKeys) {
+      const w = readJson('computer-skills:workshop:v1:' + k);
+      const q = readJson('computer-skills:progress:v1:' + k);
+      if ((w && w.step > 0) || (typeof q === 'number' && q > 0)) csStarted++;
+    }
+    if (csStarted > 0) {
+      setCardProgress('computer-skills', csStarted, csKeys.length, `Тем в работе: ${csStarted} из ${csKeys.length}`);
+    }
+
+    // 4. Подготовка к ОГЭ
+    const oge = readJson('oge-prep:v1');
+    const ogeDone = oge?.modules ? Object.values(oge.modules).filter(m => m?.done).length : 0;
+    const ogePts = oge?.points || 0;
+    if (ogeDone > 0 || ogePts > 0) {
+      setCardProgress('oge-prep', ogeDone, 8, `Модулей: ${ogeDone} из 8 · ${ogePts} б.`);
+    }
+  }
+
+  // Запускаем после того как access.js разблокирует страницу
+  const obs = new MutationObserver(() => {
+    if (!document.documentElement.classList.contains('classroom-pending')) {
+      obs.disconnect();
+      initHomeProgress();
+    }
+  });
+  obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+  if (!document.documentElement.classList.contains('classroom-pending')) initHomeProgress();
+})();
