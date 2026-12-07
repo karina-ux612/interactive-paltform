@@ -171,7 +171,8 @@
       <h2>${esc(lec.title)}</h2>
       <p class="panel-lead">${esc(lec.subtitle)}</p>
       <div style="margin-bottom:18px;display:flex;gap:12px;flex-wrap:wrap;">
-        <a class="btn-primary" href="presentation.html?slide=${slideStart}" style="text-decoration:none;">📽️ Открыть презентацию для лекции (слайды Пары ${pairNum})</a>
+        <a class="btn-primary" href="presentation.html?slide=${slideStart}" style="text-decoration:none;">📽️ Открыть презентацию в браузере (Пара ${pairNum})</a>
+        <a class="btn-secondary" href="Медицинский_тренажер_презентация.pptx" download style="text-decoration:none;">📥 Скачать PowerPoint (.pptx)</a>
       </div>
       <ul class="lecture-list">
         ${lec.topics.map((t, i) => `<li><strong>${i + 1}.</strong> ${esc(t)}</li>`).join('')}
