@@ -88,6 +88,14 @@
         : (med.test?.grade != null ? `Тестирование сдано · Оценка: ${med.test.grade}` : `Тренажёр проверен · Оценка: ${med.sim.grade}`);
       setCardProgress('med-trainer', doneParts, 2, txt);
     }
+
+    // 6. Индивидуальные занятия
+    const ind = readJson('individual-lessons:v1');
+    const indDone = ind?.doneLessons ? Object.values(ind.doneLessons).filter(Boolean).length : 0;
+    const indQuiz = ind?.quizSolved ? Object.values(ind.quizSolved).filter(Boolean).length : 0;
+    if (indDone > 0 || indQuiz > 0) {
+      setCardProgress('individual-lessons', indDone, 10, `Занятий: ${indDone} из 10 · Тесты: ${indQuiz} из 12`);
+    }
   }
 
   // Интерактивный 3D-наклон орбиты при движении мышки
