@@ -39,7 +39,10 @@
     const ind = data('individual-lessons:v1');
     const indDone = ind?.doneLessons ? Object.values(ind.doneLessons).filter(Boolean).length : 0;
     const indQuiz = ind?.quizSolved ? Object.values(ind.quizSolved).filter(Boolean).length : 0;
-    return { passed, topics, ogeDone, ogePoints, primDone, primStars, medTestGrade, medTestScore, medSimGrade, medSimDone, medAvg, indDone, indQuiz };
+    const off = data('office-individual:v1');
+    const offDone = off?.doneLessons ? Object.values(off.doneLessons).filter(Boolean).length : 0;
+    const offQuiz = off?.quizSolved ? Object.values(off.quizSolved).filter(Boolean).length : 0;
+    return { passed, topics, ogeDone, ogePoints, primDone, primStars, medTestGrade, medTestScore, medSimGrade, medSimDone, medAvg, indDone, indQuiz, offDone, offQuiz };
   }
   function table(titles) {
     const table = el('table'), head = table.createTHead().insertRow();
@@ -177,7 +180,8 @@
       const ogeInfo = el('p', `Подготовка к ОГЭ (9 класс): пройдено модулей — ${p.ogeDone} из 8, набрано баллов — ${p.ogePoints}.`);
       const medInfo = el('p', `Медицинский тренажёр (медсёстры): тест — ${p.medTestGrade != null ? p.medTestGrade + ' (' + p.medTestScore + '/77)' : 'не пройден'}, тренажёр — ${p.medSimGrade != null ? p.medSimGrade + ' (' + p.medSimDone + '/8)' : 'не проверен'}, средняя оценка — ${p.medAvg != null ? String(p.medAvg).replace('.', ',') : '—'}.`);
       const indInfo = el('p', `Индивидуальные занятия (Google Документы, Word, Canva, PowerPoint): выполнено занятий — ${p.indDone} из 10, тестов решено — ${p.indQuiz} из 12.`);
-      detail.append(primInfo, ogeInfo, medInfo, indInfo);
+      const offInfo = el('p', `Индивидуальный курс (Word, Excel, PowerPoint): выполнено занятий — ${p.offDone} из 10, тестов решено — ${p.offQuiz} из 15.`);
+      detail.append(primInfo, ogeInfo, medInfo, indInfo, offInfo);
       const t = table(['Компьютерный курс','Шаги практикума','Вопросы теста']), body = t.createTBody();
       for (const topic of p.topics) {
         const row = body.insertRow();

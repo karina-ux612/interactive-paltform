@@ -96,6 +96,14 @@
     if (indDone > 0 || indQuiz > 0) {
       setCardProgress('individual-lessons', indDone, 10, `Занятий: ${indDone} из 10 · Тесты: ${indQuiz} из 12`);
     }
+
+    // 7. Индивидуальный курс. Word, Excel, PowerPoint
+    const off = readJson('office-individual:v1');
+    const offDone = off?.doneLessons ? Object.values(off.doneLessons).filter(Boolean).length : 0;
+    const offQuiz = off?.quizSolved ? Object.values(off.quizSolved).filter(Boolean).length : 0;
+    if (offDone > 0 || offQuiz > 0) {
+      setCardProgress('office-individual', offDone, 10, `Занятий: ${offDone} из 10 · Тесты: ${offQuiz} из 15`);
+    }
   }
 
   // Интерактивный 3D-наклон орбиты при движении мышки

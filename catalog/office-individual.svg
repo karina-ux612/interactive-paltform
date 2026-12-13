@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 560">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FAF7F2"/>
+      <stop offset="0.5" stop-color="#EEF2FF"/>
+      <stop offset="1" stop-color="#ECFDF5"/>
+    </linearGradient>
+    <radialGradient id="ob" cx=".38" cy=".28" r=".72">
+      <stop offset="0" stop-color="#D28E5D"/>
+      <stop offset=".55" stop-color="#A66138"/>
+      <stop offset="1" stop-color="#763F21"/>
+    </radialGradient>
+    <radialGradient id="ov" cx=".5" cy=".35" r=".7">
+      <stop offset="0" stop-color="#FFF7E8"/>
+      <stop offset="1" stop-color="#F6D5B0"/>
+    </radialGradient>
+    <linearGradient id="ow" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#C67B4B"/>
+      <stop offset="1" stop-color="#7B4121"/>
+    </linearGradient>
+    <linearGradient id="lap" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E2E8F0"/>
+      <stop offset="1" stop-color="#94A3B8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="560" fill="url(#bg)"/>
+  <circle cx="140" cy="110" r="145" fill="#DBEAFE" opacity=".55"/>
+  <circle cx="770" cy="440" r="165" fill="#D1FAE5" opacity=".55"/>
+
+  <!-- 3 Office app badges -->
+  <g transform="translate(84, 118) rotate(-5)">
+    <rect width="170" height="170" rx="28" fill="#185ABD"/>
+    <text x="85" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="76" font-weight="800" fill="#FFFFFF">W</text>
+    <text x="85" y="146" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#DBEAFE">Word</text>
+  </g>
+  <g transform="translate(646, 108) rotate(5)">
+    <rect width="170" height="170" rx="28" fill="#107C41"/>
+    <text x="85" y="102" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="76" font-weight="800" fill="#FFFFFF">X</text>
+    <text x="85" y="146" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#DCFCE7">Excel</text>
+  </g>
+  <g transform="translate(662, 316) rotate(-4)">
+    <rect width="150" height="150" rx="26" fill="#C2410C"/>
+    <text x="75" y="92" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="68" font-weight="800" fill="#FFFFFF">P</text>
+    <text x="75" y="130" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="16" font-weight="700" fill="#FFEDD5">PowerPoint</text>
+  </g>
+
+  <!-- Center: Wise IT-Owl with glasses & laptop -->
+  <g transform="translate(310, 96) scale(1.38)">
+    <ellipse cx="100" cy="224" rx="58" ry="8" fill="#1E293B" opacity=".14"/>
+    <!-- Wings -->
+    <path d="M46 134 C16 122 14 96 28 92 C40 98 50 112 56 130Z" fill="url(#ow)"/>
+    <path d="M154 134 C184 122 186 96 172 92 C160 98 150 112 144 130Z" fill="url(#ow)"/>
+    <!-- Ears -->
+    <path d="M46 72 L36 32 C38 24 46 24 52 30 L80 54Z" fill="url(#ob)"/>
+    <path d="M154 72 L164 32 C162 24 154 24 148 30 L120 54Z" fill="url(#ob)"/>
+    <!-- Body -->
+    <path d="M100 42 C148 42 168 80 166 132 C164 178 138 214 100 214 C62 214 36 178 34 132 C32 80 52 42 100 42Z" fill="url(#ob)"/>
+    <ellipse cx="100" cy="60" rx="44" ry="14" fill="#FFFFFF" opacity=".16"/>
+    <path d="M100 124 C128 124 144 148 142 174 C140 198 122 210 100 210 C78 210 60 198 58 174 C56 148 72 124 100 124Z" fill="url(#ov)"/>
+    <!-- Eyes + Stylish IT Glasses -->
+    <circle cx="76" cy="94" r="25" fill="#FFF9F0" stroke="#7A4424" stroke-width="2"/>
+    <circle cx="124" cy="94" r="25" fill="#FFF9F0" stroke="#7A4424" stroke-width="2"/>
+    <ellipse cx="76" cy="94" rx="11.5" ry="13.5" fill="#2B1810"/>
+    <ellipse cx="124" cy="94" rx="11.5" ry="13.5" fill="#2B1810"/>
+    <circle cx="80" cy="88" r="4.5" fill="#FFFFFF"/>
+    <circle cx="128" cy="88" r="4.5" fill="#FFFFFF"/>
+    <circle cx="76" cy="94" r="27" fill="none" stroke="#312E81" stroke-width="4.5"/>
+    <circle cx="124" cy="94" r="27" fill="none" stroke="#312E81" stroke-width="4.5"/>
+    <path d="M103 92 Q100 88 97 92" stroke="#312E81" stroke-width="4.5" fill="none"/>
+    <!-- Beak -->
+    <path d="M91 109 Q100 103 109 109 L100 123 Z" fill="#FBBF24" stroke="#D97706" stroke-width="1.5" stroke-linejoin="round"/>
+    <!-- Sleek Laptop held in front -->
+    <rect x="42" y="144" width="116" height="72" rx="10" fill="#1E293B" stroke="#94A3B8" stroke-width="3"/>
+    <rect x="49" y="151" width="102" height="58" rx="6" fill="#312E81"/>
+    <circle cx="100" cy="180" r="14" fill="#A78BFA" opacity=".85"/>
+    <text x="100" y="185" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="13" font-weight="800" fill="#FFFFFF">IT</text>
+    <rect x="30" y="214" width="140" height="8" rx="4" fill="url(#lap)"/>
+  </g>
+
+  <rect x="230" y="462" width="440" height="54" rx="27" fill="#312E81"/>
+  <text x="450" y="496" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="20" font-weight="700" fill="#FFFFFF">10 занятий · Мудрая сова-айтишник</text>
+</svg>
