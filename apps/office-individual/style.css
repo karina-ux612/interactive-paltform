@@ -418,6 +418,72 @@ body {
 }
 .btn-nav:hover:not(:disabled) { background: var(--indigo-soft); }
 .btn-nav:disabled { opacity: .45; cursor: not-allowed; }
+.btn-nav.is-next-ready {
+  background: var(--indigo);
+  border-color: var(--indigo);
+  color: #FFFFFF;
+}
+
+/* Плашка запуска готового файла задания (.docx / .xlsx / .pptx) */
+.file-launch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 16px 20px;
+  border-radius: 16px;
+  margin-bottom: 16px;
+  border: 2px solid #93C5FD;
+  background: #EFF6FF;
+  flex-wrap: wrap;
+}
+.file-launch-bar.theme-excel { border-color: #6EE7B7; background: #ECFDF5; }
+.file-launch-bar.theme-ppt { border-color: #FDBA74; background: #FFF7ED; }
+.file-launch-bar.theme-final { border-color: #C7D2FE; background: #EEF2FF; }
+.file-launch-bar strong { display: block; font-size: 16.5px; color: var(--ink); margin-bottom: 3px; }
+.file-launch-bar p { margin: 0; font-size: 14.5px; color: var(--muted); }
+
+.btn-file {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 20px;
+  border-radius: 12px;
+  background: var(--word);
+  color: #FFFFFF;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 15.5px;
+  white-space: nowrap;
+  box-shadow: 0 4px 12px rgba(24, 90, 189, 0.22);
+}
+.btn-file.theme-excel { background: var(--excel); box-shadow: 0 4px 12px rgba(16, 124, 65, 0.22); }
+.btn-file.theme-ppt { background: var(--ppt); box-shadow: 0 4px 12px rgba(194, 65, 12, 0.22); }
+.btn-file.theme-final { background: var(--indigo); }
+.btn-file:hover { opacity: .92; }
+
+/* Полоска шагов пошагового теста */
+.q-dots {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.q-dot {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: #FFFFFF;
+  color: var(--muted);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.q-dot.is-cur { border-color: var(--indigo); background: var(--indigo); color: #FFFFFF; }
+.q-dot.is-ok { border-color: #10B981; background: var(--excel-soft); color: var(--excel); }
+.q-dot.is-cur.is-ok { background: var(--excel); color: #FFFFFF; }
 
 /* Тесты с подробным разбором «что, как и почему» */
 .quiz-wrap {

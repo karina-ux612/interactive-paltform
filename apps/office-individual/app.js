@@ -1,4 +1,4 @@
-/* Логика курса «Индивидуальный курс. Word, Excel, PowerPoint» с Мудрой совой-айтишником */
+/* Логика курса «Индивидуальный курс. Word, Excel, PowerPoint» — кнопки файлов + автопереход в тестах */
 (() => {
   'use strict';
 
@@ -11,6 +11,10 @@
     checkedSteps: {},
     quizSolved: {}
   };
+
+  // Текущий отображаемый вопрос в каждом тесте (пошаговый режим с автопереходом!)
+  const quizCursor = { 'quiz-word': 0, 'quiz-excel': 0, 'quiz-ppt': 0 };
+  let autoAdvanceTimer = null;
 
   function getStorageKey() {
     try {
@@ -36,6 +40,11 @@
         };
       }
     } catch {}
+    // Ставим курсор каждого теста на первый нерешённый вопрос
+    Object.entries(COURSE.quizzes).forEach(([key, quiz]) => {
+      const idx = quiz.questions.findIndex(q => !state.quizSolved[q.id]);
+      quizCursor[key] = idx >= 0 ? idx : quiz.questions.length;
+    });
   }
 
   function saveState() {
@@ -71,7 +80,7 @@
       if (mode === 'praise') stage.classList.add('is-cheer');
       if (mode === 'explain') stage.classList.add('is-explain');
       clearTimeout(owlTimer);
-      owlTimer = setTimeout(() => stage.classList.remove('is-cheer', 'is-explain'), 1800);
+      owlTimer = setTimeout(() => stage.classList.remove('is-cheer', 'is-explain'), 1600);
     }
   }
 
@@ -102,7 +111,7 @@
         renderLessonNav();
         renderLessonStage();
         const l = COURSE.lessons.find(x => x.num === state.activeLesson);
-        if (l) owlSay(`Занятие ${l.num} (${l.slides}): «${l.title}». Открывайте нужные слайды презентации и отмечайте шаги!`, 'normal');
+        if (l) owlSay(`Занятие ${l.num} (${l.slides}): нажмите кнопку файла задания — он сразу откроется в нужной программе!`, 'normal');
       });
     });
   }
@@ -123,6 +132,15 @@
     }).join('');
 
     const hwHtml = l.homework.map(h => `<li>${h}</li>`).join('');
+    const fileBoxHtml = l.fileUrl ? `
+      <div class="file-launch-bar theme-${l.theme}">
+        <div>
+          <strong>Файл практики для этого занятия готов!</strong>
+          <p>${l.fileHint}</p>
+        </div>
+        <a class="btn-file theme-${l.theme}" href="${l.fileUrl}" download>${l.fileLabel}</a>
+      </div>
+    ` : '';
 
     stage.innerHTML = `
       <article class="lesson-card">
@@ -137,9 +155,11 @@
           </div>
         </div>
 
+        ${fileBoxHtml}
+
         <div class="lc-grid">
           <div class="lc-box">
-            <h3>Практика на занятии (отмечайте ✓)</h3>
+            <h3>Практическое задание (отмечайте выполненные пункты)</h3>
             ${stepsHtml}
           </div>
 
@@ -155,18 +175,34 @@
           <button type="button" class="btn-done ${isDone ? 'is-done' : ''}" id="btn-mark-done">
             ${isDone ? '✓ Занятие выполнено!' : 'Отметить занятие выполненным ✓'}
           </button>
-          <button type="button" class="btn-nav" id="btn-next-l" ${l.num >= 10 ? 'disabled' : ''}>Следующее →</button>
+          <button type="button" class="btn-nav ${isDone && l.num < 10 ? 'is-next-ready' : ''}" id="btn-next-l" ${l.num >= 10 ? 'disabled' : ''}>
+            ${l.num < 10 ? `Перейти к Занятию ${l.num + 1} →` : 'Финал курса'}
+          </button>
         </div>
       </article>
     `;
 
+    // Автоматический зачёт занятия, когда все шаги отмечены!
     stage.querySelectorAll('input[data-step]').forEach(cb => {
       cb.addEventListener('change', () => {
         state.checkedSteps[cb.dataset.step] = cb.checked;
         cb.closest('.step-check')?.classList.toggle('is-checked', cb.checked);
+        const allStepsDone = l.steps.every((_, idx) => !!state.checkedSteps[`${l.num}_${idx}`]);
+        if (allStepsDone && !state.doneLessons[String(l.num)]) {
+          state.doneLessons[String(l.num)] = true;
+          saveState();
+          renderLessonNav();
+          renderLessonStage();
+          owlSay(pick(COURSE.praiseLesson), 'praise');
+          return;
+        }
         saveState();
         if (cb.checked) owlSay(pick(COURSE.praiseStep), 'praise');
       });
+    });
+
+    stage.querySelector('.btn-file')?.addEventListener('click', () => {
+      owlSay('Файл задания скачивается! Нажмите на него в браузере — он сразу откроется в нужной программе на компьютере.', 'praise');
     });
 
     document.getElementById('btn-mark-done')?.addEventListener('click', () => {
@@ -175,7 +211,7 @@
       saveState();
       renderLessonNav();
       renderLessonStage();
-      owlSay(nextVal ? pick(COURSE.praiseLesson) : `Сняли отметку с Занятия ${l.num} — можно вернуться к нему в любой момент.`, nextVal ? 'praise' : 'normal');
+      owlSay(nextVal ? pick(COURSE.praiseLesson) : `Сняли отметку с Занятия ${l.num}.`, nextVal ? 'praise' : 'normal');
     });
 
     document.getElementById('btn-prev-l')?.addEventListener('click', () => {
@@ -190,81 +226,126 @@
     return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/\n/g, '<br>');
   }
 
+  // Пошаговый тест (1 вопрос на экране) с автоматическим переключением при верном ответе!
   function renderQuiz(quizKey) {
     const panel = document.getElementById('panel-' + quizKey);
     const quiz = COURSE.quizzes[quizKey];
     if (!panel || !quiz) return;
 
+    const total = quiz.questions.length;
     const solvedCount = quiz.questions.filter(q => state.quizSolved[q.id]).length;
-    const allSolved = solvedCount === quiz.questions.length;
+    const curIdx = quizCursor[quizKey] ?? 0;
 
-    const qHtml = quiz.questions.map((q, idx) => {
-      const solved = !!state.quizSolved[q.id];
-      const opts = q.options.map((opt, oi) => {
-        const cls = solved && oi === q.correct ? 'is-correct' : '';
-        return `<button type="button" class="q-opt ${cls}" data-qid="${q.id}" data-oi="${oi}" ${solved ? 'disabled' : ''}>
-          ${oi + 1}. ${opt}
-        </button>`;
-      }).join('');
-
-      const fb = solved
-        ? `<div class="explain-box ok">
-             <p class="explain-title">✓ Верно! ${q.praise}</p>
-             <div class="explain-grid">
-               <div class="explain-text"><p><strong>Как делать на практике:</strong> ${q.howToDo}</p></div>
-               <div class="explain-demo">${escapeHtml(q.visualDemo)}</div>
-             </div>
-           </div>`
-        : `<div class="explain-box" id="fb-${q.id}" hidden></div>`;
-
-      return `<div class="q-card ${solved ? 'is-solved' : ''}">
-        <div class="q-meta">
-          <span class="q-num">Вопрос ${idx + 1} из ${quiz.questions.length}</span>
-          <span class="q-slide">По презентации: ${q.slide}</span>
-        </div>
-        <p class="q-prompt">${q.prompt}</p>
-        <div class="q-options">${opts}</div>
-        ${fb}
-      </div>`;
+    // Полоска шагов теста (можно перепрыгнуть на любой вопрос кликом)
+    const dotsHtml = quiz.questions.map((q, i) => {
+      const isS = !!state.quizSolved[q.id];
+      const isC = i === curIdx;
+      return `<button type="button" class="q-dot ${isC ? 'is-cur' : ''} ${isS ? 'is-ok' : ''}" data-jump="${i}">${i + 1}</button>`;
     }).join('');
 
-    const finishHtml = allSolved ? `
-      <div class="quiz-finish">
-        <h3>Отличный результат! Все ${quiz.questions.length} вопросов решены!</h3>
-        <p>Мудрая сова-айтишник ставит высший балл — вы отлично разобрались в этой программе!</p>
-        <button type="button" class="btn-nav" id="reset-${quizKey}">Пройти тест заново</button>
-      </div>
-    ` : '';
+    if (curIdx >= total) {
+      panel.innerHTML = `
+        <div class="quiz-wrap">
+          <div class="quiz-head">
+            <div><h2>${quiz.title}</h2></div>
+            <span class="quiz-score">Решено: ${solvedCount} из ${total}</span>
+          </div>
+          <div class="q-dots">${dotsHtml}</div>
+          <div class="quiz-finish">
+            <h3>Отличный результат! Все ${total} вопросов решены!</h3>
+            <p>Мудрая сова ставит зачёт — можно переходить к следующему тесту или вернуться к практике.</p>
+            <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+              <button type="button" class="btn-nav" id="reset-${quizKey}">Пройти этот тест ещё раз</button>
+              <button type="button" class="btn-primary" id="next-tab-${quizKey}">К следующему разделу →</button>
+            </div>
+          </div>
+        </div>
+      `;
+      bindQuizDots(panel, quizKey);
+      document.getElementById('reset-' + quizKey)?.addEventListener('click', () => {
+        quiz.questions.forEach(q => { delete state.quizSolved[q.id]; });
+        quizCursor[quizKey] = 0;
+        saveState();
+        renderQuiz(quizKey);
+        owlSay('Пройдём тест ещё разок на скорость!', 'normal');
+      });
+      document.getElementById('next-tab-' + quizKey)?.addEventListener('click', () => {
+        const order = ['quiz-word', 'quiz-excel', 'quiz-ppt', 'lessons'];
+        const nextTab = order[(order.indexOf(quizKey) + 1) % order.length];
+        document.querySelector(`.tab-btn[data-tab="${nextTab}"]`)?.click();
+      });
+      return;
+    }
+
+    const q = quiz.questions[curIdx];
+    const solved = !!state.quizSolved[q.id];
+    const opts = q.options.map((opt, oi) => {
+      const cls = solved && oi === q.correct ? 'is-correct' : '';
+      return `<button type="button" class="q-opt ${cls}" data-oi="${oi}" ${solved ? 'disabled' : ''}>${opt}</button>`;
+    }).join('');
+
+    const fb = solved
+      ? `<div class="explain-box ok">
+           <p class="explain-title">✓ Верно! ${q.praise}</p>
+           <div class="explain-grid">
+             <div class="explain-text"><p>${q.howToDo}</p></div>
+             <div class="explain-demo">${escapeHtml(q.visualDemo)}</div>
+           </div>
+           <div style="margin-top:12px">
+             <button type="button" class="btn-primary" id="btn-q-next">Следующий вопрос →</button>
+           </div>
+         </div>`
+      : `<div class="explain-box" id="fb-${q.id}" hidden></div>`;
 
     panel.innerHTML = `
       <div class="quiz-wrap">
         <div class="quiz-head">
           <div>
             <h2>${quiz.title}</h2>
-            <p style="margin:6px 0 0;color:var(--muted);font-size:15.5px">${quiz.subtitle}</p>
+            <p style="margin:4px 0 0;color:var(--muted);font-size:15px">${quiz.subtitle}</p>
           </div>
-          <span class="quiz-score">Решено: ${solvedCount} из ${quiz.questions.length}</span>
+          <span class="quiz-score">Решено: ${solvedCount} из ${total}</span>
         </div>
-        ${qHtml}
-        ${finishHtml}
+        <div class="q-dots">${dotsHtml}</div>
+        <div class="q-card ${solved ? 'is-solved' : ''}">
+          <div class="q-meta">
+            <span class="q-num">Вопрос ${curIdx + 1} из ${total}</span>
+            <span class="q-slide">По презентации: ${q.slide}</span>
+          </div>
+          <p class="q-prompt">${q.prompt}</p>
+          <div class="q-options">${opts}</div>
+          ${fb}
+        </div>
       </div>
     `;
 
+    bindQuizDots(panel, quizKey);
+
+    document.getElementById('btn-q-next')?.addEventListener('click', () => {
+      clearTimeout(autoAdvanceTimer);
+      quizCursor[quizKey] = curIdx + 1;
+      renderQuiz(quizKey);
+    });
+
     panel.querySelectorAll('.q-opt').forEach(btn => {
       btn.addEventListener('click', () => {
-        const qid = btn.dataset.qid;
         const oi = Number(btn.dataset.oi);
-        const q = quiz.questions.find(x => x.id === qid);
-        if (!q) return;
-
         if (oi === q.correct) {
-          state.quizSolved[qid] = true;
+          state.quizSolved[q.id] = true;
           saveState();
-          owlSay(q.praise, 'praise');
+          owlSay(q.praise + ' Переключаю на следующий вопрос…', 'praise');
           renderQuiz(quizKey);
+          // Плавный автопереход через 1.4 секунды!
+          clearTimeout(autoAdvanceTimer);
+          autoAdvanceTimer = setTimeout(() => {
+            if (quizCursor[quizKey] === curIdx) {
+              quizCursor[quizKey] = curIdx + 1;
+              renderQuiz(quizKey);
+            }
+          }, 1400);
         } else {
           btn.classList.add('is-wrong');
-          const fb = document.getElementById('fb-' + qid);
+          const fb = document.getElementById('fb-' + q.id);
           if (fb) {
             fb.hidden = false;
             fb.className = 'explain-box';
@@ -273,23 +354,25 @@
               <div class="explain-grid">
                 <div class="explain-text">
                   <p><strong>Почему не этот вариант:</strong> ${q.whyWrong}</p>
-                  <p><strong>Как сделать правильно:</strong> ${q.howToDo}</p>
-                  <p style="color:#92400E;font-weight:700">Попробуйте теперь выбрать правильный ответ выше!</p>
+                  <p><strong>Как правильно:</strong> ${q.howToDo}</p>
                 </div>
                 <div class="explain-demo">${escapeHtml(q.visualDemo)}</div>
               </div>
             `;
           }
-          owlSay(`Не страшно! ${q.whyWrong} Смотрите подсказку в жёлтой карточке и выбирайте верный вариант!`, 'explain');
+          owlSay(`Разбираем: ${q.whyWrong} Выбирайте правильный вариант!`, 'explain');
         }
       });
     });
+  }
 
-    document.getElementById('reset-' + quizKey)?.addEventListener('click', () => {
-      quiz.questions.forEach(q => { delete state.quizSolved[q.id]; });
-      saveState();
-      renderQuiz(quizKey);
-      owlSay('Повторение — мать мастерства! Пройдём тест ещё разок на скорость!', 'normal');
+  function bindQuizDots(panel, quizKey) {
+    panel.querySelectorAll('.q-dot').forEach(dot => {
+      dot.addEventListener('click', () => {
+        clearTimeout(autoAdvanceTimer);
+        quizCursor[quizKey] = Number(dot.dataset.jump);
+        renderQuiz(quizKey);
+      });
     });
   }
 
@@ -298,6 +381,7 @@
     const panels = ['lessons', 'quiz-word', 'quiz-excel', 'quiz-ppt'];
     tabs.forEach(btn => {
       btn.addEventListener('click', () => {
+        clearTimeout(autoAdvanceTimer);
         const target = btn.dataset.tab;
         tabs.forEach(t => {
           const act = t.dataset.tab === target;
@@ -308,10 +392,10 @@
           const p = document.getElementById('panel-' + id);
           if (p) p.hidden = id !== target;
         });
-        if (target === 'quiz-word') owlSay('Проверяем Word! Если ошибётесь — не беда, я тут же покажу, что, как и почему.', 'normal');
-        else if (target === 'quiz-excel') owlSay('Тест по Excel: формулы, знак $ и фильтры! Мой ноутбук уже готов подсказывать.', 'normal');
-        else if (target === 'quiz-ppt') owlSay('Тест по PowerPoint: дизайн, «Пипетка», «Трансформация» и показ F5. Поехали!', 'normal');
-        else owlSay(`Открыто Занятие ${state.activeLesson}. Отмечайте шаги галочкой по мере выполнения!`, 'normal');
+        if (target === 'quiz-word') owlSay('Тест по Word: горячие клавиши и рабочие стандарты. При верном ответе переключу дальше сам!', 'normal');
+        else if (target === 'quiz-excel') owlSay('Тест по Excel: формулы, F4 ($) и печать. Если ошибётесь — сразу объясню что, как и почему!', 'normal');
+        else if (target === 'quiz-ppt') owlSay('Тест по PowerPoint: F5, «Пипетка», «Трансформация» и PDF. Погнали!', 'normal');
+        else owlSay(`Занятие ${state.activeLesson}. Открывайте файл практики и отмечайте выполненные пункты!`, 'normal');
       });
     });
 
