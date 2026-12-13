@@ -1214,3 +1214,24 @@ html, body {
   0%, 100% { transform: translateY(0) scale(1); }
   50% { transform: translateY(-5px) scale(1.02); }
 }
+
+
+/* ====== 100% адаптивность и плавность на телефонах и планшетах (вкл. режим ПК) ====== */
+@media (max-width: 640px) {
+  .subject-card, .card, .panel, .topbar {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .subjects, .grid-subjects, .cards {
+    grid-template-columns: 1fr !important;
+  }
+  .char-wrap svg, .owl-wrap svg {
+    max-width: 150px;
+    height: auto;
+  }
+}
+@media (min-width: 641px) and (max-width: 1080px) {
+  .subjects, .grid-subjects {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}

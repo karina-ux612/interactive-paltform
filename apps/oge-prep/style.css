@@ -586,3 +586,15 @@ body.oge-body .account-bar button {
   color: transparent;
   margin: 8px 0;
 }
+
+
+/* ====== 100% адаптивность под телефоны, планшеты и режим ПК ====== */
+@media (max-width: 1024px) {
+  .oge-wrap, main { padding-left: 14px; padding-right: 14px; }
+}
+@media (max-width: 560px) {
+  h1 { font-size: clamp(22px, 6.5vw, 30px); }
+  .oge-grid, .modules-grid, .cards-grid { grid-template-columns: 1fr !important; }
+  .oge-card, .module-card { padding: 16px 14px; }
+  table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+}

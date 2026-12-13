@@ -491,3 +491,16 @@ body.primary-body {
 .rule-card .rc-rule { background: #fff; border-left: 6px solid var(--hard); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; font-size: 16.5px; font-weight: 750; }
 .rule-card ol { margin: 0 0 12px; padding-left: 22px; font-size: 15.5px; font-weight: 700; }
 .rule-card .rc-sol { font-size: 17.5px; font-weight: 850; margin-bottom: 12px; }
+
+
+/* ====== 100% адаптивность под телефоны, планшеты и режим ПК ====== */
+@media (max-width: 1024px) {
+  .prim-wrap, main { padding-left: 14px; padding-right: 14px; }
+}
+@media (max-width: 560px) {
+  .prim-hero { padding: 18px 14px; border-radius: 20px; }
+  .prim-hero h1 { font-size: clamp(22px, 6.8vw, 30px); }
+  .opt-grid, .options, .quiz-options { grid-template-columns: 1fr !important; }
+  .opt-card img { max-height: 110px; width: auto; }
+  .lesson-card, .task-card { padding: 14px; border-radius: 16px; }
+}

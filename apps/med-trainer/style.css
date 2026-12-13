@@ -641,3 +641,20 @@ body {
   .btn-primary, .btn-secondary, .btn-danger { width: 100%; }
   .btn-sm { width: auto; }
 }
+
+
+/* ====== 100% адаптивность под телефоны, планшеты и режим ПК ====== */
+@media (max-width: 1024px) {
+  .med-wrap { padding: 16px 14px 48px; }
+  .mis-table-wrap, .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  table { max-width: 100%; }
+}
+@media (max-width: 560px) {
+  .med-hero { padding: 18px 14px; border-radius: 18px; }
+  .med-hero h1 { font-size: clamp(22px, 6.5vw, 28px); }
+  .grade-row { flex-direction: column; gap: 10px; }
+  .med-tabs, .mis-tabs { gap: 8px; }
+  .med-tab, .mis-tab { flex: 1 1 140px; padding: 10px 12px; font-size: 14px; text-align: center; }
+  .med-card, .q-card { padding: 14px; border-radius: 16px; }
+  .med-btn, .btn-primary { width: 100%; justify-content: center; text-align: center; }
+}

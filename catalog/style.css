@@ -452,45 +452,82 @@ main#courses {
 .course.oge-card .cp-text { color: #FDA4AF; }
 .course.oge-card .open { background: linear-gradient(135deg, #7C3AED, #BE123C); }
 
-/* ====== Адаптация под планшеты и телефоны ====== */
-@media (max-width: 900px) {
-  .orbit-hero-grid { grid-template-columns: 1fr; text-align: center; gap: 18px; }
-  .hero-lead { margin-left: auto; margin-right: auto; }
-  .hero-actions { display: flex; justify-content: center; }
-  .courses { grid-template-columns: 1fr; }
+/* ====== Адаптация под большие мониторы, планшеты (вкл. режим ПК) и телефоны ====== */
+.courses > li {
+  content-visibility: auto;
+  contain-intrinsic-size: 360px;
 }
 
-@media (max-width: 560px) {
+@media (min-width: 1280px) {
+  .courses {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+  }
+}
+
+@media (min-width: 641px) and (max-width: 1080px) {
+  .orbit-hero-grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 22px;
+  }
+  .hero-lead { margin-left: auto; margin-right: auto; }
+  .hero-actions { display: flex; justify-content: center; }
+  .courses {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  main#courses { padding: 34px 20px 56px; }
+}
+
+@media (max-width: 640px) {
+  .orbit-hero-grid { grid-template-columns: 1fr; text-align: center; gap: 16px; }
+  .hero-lead { margin-left: auto; margin-right: auto; font-size: 15.5px; }
+  .hero-copy h1 { font-size: clamp(24px, 7.2vw, 34px); }
+  .hero-actions { display: flex; justify-content: center; }
+  .courses { grid-template-columns: 1fr; gap: 16px; }
+
   .topbar-inner { padding: 10px 14px; }
-  .hero-showcase { padding: 22px 16px 12px; }
+  .brand-name { font-size: 15px; }
+  .hero-showcase { padding: 20px 14px 12px; }
   .hero-cta { width: 100%; max-width: 320px; }
-  .gs-heart { width: 30px; height: 30px; top: 10px; left: 82%; }
-  .gs-star  { width: 28px; height: 28px; bottom: 8px; left: 6%; }
+  .gs-heart { width: 28px; height: 28px; top: 10px; left: 82%; }
+  .gs-star  { width: 26px; height: 26px; bottom: 8px; left: 6%; }
   .gs-square, .gs-tri { display: none; }
 
-  /* Аккуратная компактная орбита на узком экране телефона */
-  .orbit-stage { height: 268px; }
-  .orbit-ambient { width: 210px; height: 210px; }
-  .ring-outer { width: 230px; height: 230px; }
-  .ring-inner { width: 152px; height: 152px; }
-  .orbit-orb { width: 38px; height: 38px; border-radius: 12px; }
-  .orbit-orb svg { width: 21px; height: 21px; }
-  .orbit-orb.orb-sm { width: 30px; height: 30px; }
-  .orbit-orb.orb-sm svg { width: 17px; height: 17px; }
-  .orb-top    { top: -19px; margin-left: -19px; }
-  .orb-bottom { bottom: -19px; margin-left: -19px; }
-  .orb-left   { left: -19px; margin-top: -19px; }
-  .orb-right  { right: -19px; margin-top: -19px; }
-  .orb-sm.orb-top    { top: -15px; margin-left: -15px; }
-  .orb-sm.orb-bottom { bottom: -15px; margin-left: -15px; }
-  .orb-sm.orb-left   { left: -15px; margin-top: -15px; }
-  .orb-sm.orb-right  { right: -15px; margin-top: -15px; }
-  .orbit-core { width: 82px; height: 82px; }
-  .orbit-core img { width: 80px; height: 80px; }
+  /* Облегчённая орбита на телефонах — 60 fps без лагов */
+  .orbit-stage { height: 256px; }
+  .orbit-ambient { width: 196px; height: 196px; filter: blur(28px); }
+  .ring-outer { width: 224px; height: 224px; }
+  .ring-inner { width: 148px; height: 148px; }
+  .orbit-orb { width: 36px; height: 36px; border-radius: 11px; backdrop-filter: none; -webkit-backdrop-filter: none; }
+  .orbit-orb svg { width: 20px; height: 20px; }
+  .orbit-orb.orb-sm { width: 28px; height: 28px; }
+  .orbit-orb.orb-sm svg { width: 16px; height: 16px; }
+  .orb-top    { top: -18px; margin-left: -18px; }
+  .orb-bottom { bottom: -18px; margin-left: -18px; }
+  .orb-left   { left: -18px; margin-top: -18px; }
+  .orb-right  { right: -18px; margin-top: -18px; }
+  .orb-sm.orb-top    { top: -14px; margin-left: -14px; }
+  .orb-sm.orb-bottom { bottom: -14px; margin-left: -14px; }
+  .orb-sm.orb-left   { left: -14px; margin-top: -14px; }
+  .orb-sm.orb-right  { right: -14px; margin-top: -14px; }
+  .orbit-core { width: 78px; height: 78px; }
+  .orbit-core img { width: 76px; height: 76px; }
 
-  main#courses { padding: 26px 14px 48px; border-radius: 26px 26px 0 0; }
-  .course-body { padding: 18px 18px 20px; }
+  main#courses { padding: 24px 12px 46px; border-radius: 24px 24px 0 0; }
+  .course-body { padding: 16px 16px 18px; }
   .open { width: 100%; justify-content: center; }
+}
+
+/* Ультракомпактные телефоны (320px–380px, iPhone SE / mini) */
+@media (max-width: 380px) {
+  .orbit-stage { height: 224px; }
+  .ring-outer { width: 192px; height: 192px; }
+  .ring-inner { width: 126px; height: 126px; }
+  .orbit-core { width: 66px; height: 66px; }
+  .orbit-core img { width: 64px; height: 64px; }
+  .topbar-btn { padding: 7px 12px; font-size: 13.5px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

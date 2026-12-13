@@ -313,8 +313,82 @@ html.classroom-pending:has(body.has-landing-hero) {
 .courses > li[hidden] { display:none !important; }
 
 @media (max-width:550px) {
-  .teacher-main section { padding:12px; }
-  .teacher-main table { font-size:13px; }
+  .teacher-main section, .management { padding:14px 12px; border-radius:16px; }
+  .teacher-main table { font-size:13.5px; display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
+  .teacher-main td:first-child { width:auto; min-width:120px; }
   .owl-greet { left: 102px; font-size: 12.5px; }
 }
+
+/* ====== Глобальная 100% адаптивность и плавность без лагов (телефоны, планшеты, ПК) ====== */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  overflow-x: clip;
+}
+body {
+  overflow-x: clip;
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+img, svg, video, canvas, iframe {
+  max-width: 100%;
+}
+img { height: auto; }
+h1, h2, h3, h4, p, li, td, th, button, a {
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+}
+
+/* Предотвращаем случайный автозум в iOS Safari при вводе текста и делаем удобные кнопки */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type=checkbox]):not([type=radio]), select, textarea {
+    font-size: max(16px, 1em) !important;
+  }
+  button, a, summary, label {
+    -webkit-tap-highlight-color: rgba(109, 40, 217, 0.14);
+  }
+}
+
+/* Убираем тяжёлый blur на слабых телефонах, чтобы прокрутка шла в 60 fps без лагов */
+@media (max-width: 640px) {
+  .teacher-main section, .management, .account-card {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+  .account-bar {
+    padding: 8px 12px;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13.5px;
+  }
+  .account-screen {
+    padding: 16px 12px;
+  }
+  .account-card {
+    padding: 20px 16px;
+    border-radius: 20px;
+  }
+  .teacher-main {
+    padding: 14px 12px 44px;
+  }
+  .teacher-main .pw-wrap {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
+
+/* Планшеты (портрет и режим ПК) */
+@media (min-width: 641px) and (max-width: 1180px) {
+  .teacher-main {
+    max-width: 960px;
+    padding: 20px 22px 52px;
+  }
+  .teacher-main table {
+    display: block;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
 @media print { .account-bar, .account-screen button, .account-screen a, .login-orbs { display:none!important; } }

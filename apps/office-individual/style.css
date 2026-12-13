@@ -601,12 +601,38 @@ body {
 .quiz-finish h3 { margin: 0 0 6px; font-size: 22px; color: var(--excel); }
 .quiz-finish p { margin: 0 0 12px; font-size: 16.5px; }
 
+@media (max-width: 1024px) and (min-width: 641px) {
+  .off-wrap { padding: 18px 18px 56px; }
+  .lesson-nav { grid-template-columns: repeat(3, 1fr); }
+  .lc-grid { grid-template-columns: 1fr; }
+}
+
 @media (max-width: 860px) {
   .owl-hero { grid-template-columns: 1fr; text-align: center; padding: 20px 16px; }
-  .owl-svg { width: 158px; }
+  .owl-svg { width: 152px; }
   .owl-actions { justify-content: center; }
   .keys-grid { grid-template-columns: 1fr; }
   .lesson-nav { grid-template-columns: repeat(2, 1fr); }
   .lc-grid { grid-template-columns: 1fr; }
   .explain-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 520px) {
+  body { font-size: 15.5px; }
+  .off-wrap { padding: 14px 12px 48px; }
+  .owl-content h1 { font-size: clamp(20px, 6vw, 26px); }
+  .tab-btn { min-width: 0; width: 100%; font-size: 15px; padding: 12px 12px; }
+  .lesson-card, .quiz-wrap { padding: 16px 14px; border-radius: 18px; }
+  .lc-head h2, .quiz-head h2 { font-size: 19.5px; }
+  .file-launch-bar { padding: 14px; }
+  .btn-file, .btn-done, .btn-nav, .btn-primary, .btn-ghost { width: 100%; justify-content: center; white-space: normal; text-align: center; }
+  .lc-footer { flex-direction: column; align-items: stretch; }
+  .q-card { padding: 14px; }
+  .q-prompt { font-size: 16.5px; }
+  .q-opt { padding: 12px 14px; font-size: 15px; }
+  .explain-demo { min-width: 0; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .owl-wing-left, .owl-wing-right, .owl-head, .owl-eyes, .owl-svg { animation: none !important; }
 }
