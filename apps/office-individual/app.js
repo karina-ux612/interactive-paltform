@@ -138,7 +138,10 @@
           <strong>Файл практики для этого занятия готов!</strong>
           <p>${l.fileHint}</p>
         </div>
-        <a class="btn-file theme-${l.theme}" href="${l.fileUrl}" download>${l.fileLabel}</a>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <a class="btn-file theme-${l.theme}" href="${l.fileUrl}" download>${l.fileLabel}</a>
+          ${l.file2Url ? `<a class="btn-file theme-excel" href="${l.file2Url}" download>${l.file2Label}</a>` : ''}
+        </div>
       </div>
     ` : '';
 
